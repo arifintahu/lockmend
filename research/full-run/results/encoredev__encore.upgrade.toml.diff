@@ -1,0 +1,26 @@
+diff --git a/crates/encore_cli/Cargo.toml b/crates/encore_cli/Cargo.toml
+index 7ecd986..6ece35c 100644
+--- a/crates/encore_cli/Cargo.toml
++++ b/crates/encore_cli/Cargo.toml
+@@ -62,7 +62,7 @@ encore-daemon-api = { path = "../encore_daemon_api" }
+ encore-devdash = { path = "../encore_devdash" }
+ # The daemon's API is served and called with connectrpc: see `encore_daemon_api`,
+ # which pins the same version.
+-connectrpc = { version = "=0.7.0", default-features = false, features = ["server", "client", "axum"] }
++connectrpc = { version = "=0.10.0", default-features = false, features = ["server", "client", "axum"] }
+ buffa = "=0.7.1"
+ # The part of the API a browser reaches: the routes beside the dashboard's
+ # frontend, and which origins may call them. axum is what `encore_devdash`
+diff --git a/crates/encore_daemon_api/Cargo.toml b/crates/encore_daemon_api/Cargo.toml
+index 27a5d22..3c254a6 100644
+--- a/crates/encore_daemon_api/Cargo.toml
++++ b/crates/encore_daemon_api/Cargo.toml
+@@ -8,7 +8,7 @@ edition = "2024"
+ # the dev dashboard in a browser (Connect, over localhost) from one set of
+ # handlers, which is what connectrpc gives. Pinned exactly: connectrpc is
+ # pre-1.0, and a minor bump may reshape the generated handler traits.
+-connectrpc = { version = "=0.7.0", default-features = false, features = ["server", "client"] }
++connectrpc = { version = "=0.10.0", default-features = false, features = ["server", "client"] }
+ buffa = "=0.7.1"
+ buffa-types = { version = "=0.7.1", features = ["json"] }
+ # The buffa-generated code references `::serde` and `::http_body` at the crate

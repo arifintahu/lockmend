@@ -1,8 +1,17 @@
 # Full run
 
-Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of the 17 projects are eligible. No upgrade or patch has run yet.
+Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of the 17 projects are eligible, and the first two baselines. No patch has been written.
 
 **Result, 23 Dec 2026:** 11 of 17 are eligible (`eligible.csv`). The plan needs 8.
+
+**Baselines 1 and 2, 23 Dec 2026:** both fail on all 11.
+
+| Project | `cargo update` | `cargo upgrade --incompatible`, then `cargo update` |
+|---|---|---|
+| actix-web, atuin, deno, EasyTier, hyperswitch, wealthfolio | still vulnerable | does not resolve |
+| harper, surrealdb | still vulnerable | still vulnerable, through another package |
+| gitbutler | still vulnerable | does not compile, in its own code |
+| encore, swc | still vulnerable | does not compile, in an unrelated package that `cargo update` moved |
 
 | File | What it holds |
 |---|---|
@@ -13,6 +22,9 @@ Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of 
 | `fixes.sh` | Files a project's own setup would create or download |
 | `base.sh` | Build and test the original commit twice |
 | `passes.py` | Tests that passed in both runs, by name |
+| `upgrade.sh`, `check.sh` | Apply one automatic upgrade, then build and test it |
+| `verdict.py` | Compare each upgrade with the original, in the order of the plan's checks |
+| `results/` | Lockfile, manifest diff and audit after each upgrade. The files belong to the projects and follow their licences |
 | `logs/` | Raw output, created by a run and not published |
 
 ## Choices the plan did not cover
