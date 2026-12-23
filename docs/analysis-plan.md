@@ -89,4 +89,4 @@ For each project and new advisory that match, we report the share still matching
 - Patches by one AI model show what is possible at least. `Unsolved` does not mean impossible.
 
 ## Changes
-None.
+**23 Dec 2026, before any baseline or patch ran on these projects.** If a test run for a baseline or a patch hits the 20-minute limit, it is repeated once and the repeat is used. If the repeat also hits the limit, the result is a fail. Reason: at the original commit, one of the two test runs of `swc` and of `wealthfolio` hit the limit, so a slow run could look like a broken patch.
