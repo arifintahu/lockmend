@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Lockmend: Verdict</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#04140d}a:hover{color:#00603d}
+</style>
+</head>
+<body>
+<div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; color: #04140d; background: #ffffff; font-size: 17px; line-height: 1.5">
+<header style="padding: 18px clamp(16px, 5vw, 64px); display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; border-bottom: 2px solid #04140d">
+<a href="index.html" style="font-weight: 800; font-size: 22px; text-decoration: none; min-height: 44px; display: flex; align-items: center">Lockmend</a>
+<span style="font-size: 14px">Mockup. Projects, miners and verdicts below are samples.</span>
+</header>
+<section style="background: #00a86b; padding: clamp(32px, 5vw, 64px) clamp(16px, 5vw, 64px); display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: clamp(34px, 4.4vw, 56px); line-height: 1.05; font-weight: 800">This patch removes the zip advisories and keeps every test passing</h1>
+<p style="margin: 0; max-width: 64ch">sample-archiver, zip 2.6.1 to 9.0.5. Submitted by miner 14 and checked by 3 validators, who all got the same result.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button type="button" style="min-height: 48px; padding: 0 24px; font: 600 17px 'Schibsted Grotesk', system-ui, sans-serif; background: #04140d; color: #ffffff; border: 0; cursor: pointer">Copy the patch</button>
+<a href="index.html" style="min-height: 44px; display: flex; align-items: center; padding: 0 20px; border: 2px solid #04140d; font-weight: 600; text-decoration: none; color: #04140d">Check another project</a>
+</div>
+</section>
+<section style="padding: clamp(28px, 4vw, 52px) clamp(16px, 5vw, 64px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 48px">
+<div>
+<h2 style="margin: 0 0 14px; font-size: 32px; line-height: 1.1">What the validators checked</h2>
+
+<div style="display: flex; gap: 16px; padding: 14px 0; border-top: 2px solid #04140d">
+<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><rect width="26" height="26" fill="#00a86b"></rect><path d="M6 13l5 5 9-10" fill="none" stroke="#04140d" stroke-width="3"></path></svg>
+<div><strong>The patch only touches allowed files</strong><br>No test, build script or CI file was changed.</div>
+</div>
+
+<div style="display: flex; gap: 16px; padding: 14px 0; border-top: 2px solid #04140d">
+<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><rect width="26" height="26" fill="#00a86b"></rect><path d="M6 13l5 5 9-10" fill="none" stroke="#04140d" stroke-width="3"></path></svg>
+<div><strong>Dependencies resolve offline</strong><br>Only crates.io releases, no forks or git links.</div>
+</div>
+
+<div style="display: flex; gap: 16px; padding: 14px 0; border-top: 2px solid #04140d">
+<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><rect width="26" height="26" fill="#00a86b"></rect><path d="M6 13l5 5 9-10" fill="none" stroke="#04140d" stroke-width="3"></path></svg>
+<div><strong>The advisories are gone</strong><br>6 matched before, 0 after, and no new ones appeared.</div>
+</div>
+
+<div style="display: flex; gap: 16px; padding: 14px 0; border-top: 2px solid #04140d">
+<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><rect width="26" height="26" fill="#00a86b"></rect><path d="M6 13l5 5 9-10" fill="none" stroke="#04140d" stroke-width="3"></path></svg>
+<div><strong>It builds without network access</strong><br>Same toolchain and features as the original commit.</div>
+</div>
+
+<div style="display: flex; gap: 16px; padding: 14px 0; border-top: 2px solid #04140d">
+<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style="flex: none"><rect width="26" height="26" fill="#00a86b"></rect><path d="M6 13l5 5 9-10" fill="none" stroke="#04140d" stroke-width="3"></path></svg>
+<div><strong>The original tests still pass</strong><br>All tests that passed before the patch pass after it.</div>
+</div>
+
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 32px; line-height: 1.1">The change</h2>
+<pre style="margin: 0; padding: 18px; background: #04140d; color: #ffffff; font: 15px/1.6 'JetBrains Mono', monospace; overflow-x: auto">Cargo.toml
+- zip = "2.6"
++ zip = "9.0.5"
+
+src/extract.rs     12 lines changed
+Cargo.lock         updated</pre>
+<h2 style="margin: 18px 0 0; font-size: 32px; line-height: 1.1">Would a bot have done it?</h2>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="background: #ffd6e0; padding: 14px 18px"><strong>cargo update:</strong> leaves zip at 2.6.1.</div>
+<div style="background: #ffd6e0; padding: 14px 18px"><strong>cargo upgrade --incompatible:</strong> installs 9.0.5, but the build fails.</div>
+<div style="background: #00a86b; padding: 14px 18px"><strong>This patch:</strong> installs 9.0.5 and passes the tests.</div>
+</div>
+</div>
+</section>
+<section style="background: #ffd6e0; padding: clamp(28px, 4vw, 52px) clamp(16px, 5vw, 64px); display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 32px; line-height: 1.1">Don't trust us, run it again</h2>
+<p style="margin: 0; max-width: 66ch">This rebuilds the same sandbox from the published commit, patch and advisory snapshot, then prints the verdict. No key or wallet needed.</p>
+<pre style="margin: 0; padding: 18px; background: #04140d; color: #ffffff; font: 16px/1.6 'JetBrains Mono', monospace; overflow-x: auto">replay verdicts/sample-0142.json</pre>
+</section>
+</div>
+</body>
+</html>

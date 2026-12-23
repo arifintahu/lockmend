@@ -1,0 +1,35 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 6fd2ebd..2d0c0a1 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -18,7 +18,7 @@ xz2 = "0.1.7"
+ node-semver = "2.1.0"
+ etcetera = "0.8.0"
+ colored = "2.1.0"
+-zip = "2.1.0"
++zip = "9.0.5"
+ tempfile = "3.10.1"
+ fastrand = "2.1.1"
+ indoc = "2.0.5"
+diff --git a/src/archive/zip.rs b/src/archive/zip.rs
+index 61cda65..c03263e 100644
+--- a/src/archive/zip.rs
++++ b/src/archive/zip.rs
+@@ -32,7 +32,7 @@ impl<R: Read> Extract for Zip<R> {
+ 
+         for i in 0..archive.len() {
+             let mut file = archive.by_index(i)?;
+-            let outpath = path.join(file.mangled_name());
++            let outpath = path.join(file.mangled_name()?);
+ 
+             {
+                 let comment = file.comment();
+@@ -41,7 +41,7 @@ impl<R: Read> Extract for Zip<R> {
+                 }
+             }
+ 
+-            if file.name().ends_with('/') {
++            if file.name()?.ends_with('/') {
+                 debug!(
+                     "File {} extracted to \"{}\"",
+                     i,

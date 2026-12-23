@@ -1,0 +1,57 @@
+diff --git a/crates/dbx-formats/Cargo.toml b/crates/dbx-formats/Cargo.toml
+index 7895566..eb116dd 100644
+--- a/crates/dbx-formats/Cargo.toml
++++ b/crates/dbx-formats/Cargo.toml
+@@ -9,11 +9,11 @@ publish = false
+ serde = { version = "1.0", features = ["derive"] }
+ serde_json = { version = "1.0", features = ["arbitrary_precision", "preserve_order"] }
+ chrono = { version = "0.4", features = ["serde"] }
+-zip = { version = "4", default-features = false, features = ["deflate"] }
++zip = { version = "9.0.5", default-features = false, features = ["deflate"] }
+ hex = "0.4"
+ png = "0.18"
+ tempfile = "3"
+ 
+ [dev-dependencies]
+ uuid = { version = "1", features = ["v4"] }
+-calamine = { version = "0.30.1", features = ["dates"] }
++calamine = { version = "0.40", features = ["dates"] }
+diff --git a/crates/dbx-formats/src/export_split_zip.rs b/crates/dbx-formats/src/export_split_zip.rs
+index 6a58bc7..98d5102 100644
+--- a/crates/dbx-formats/src/export_split_zip.rs
++++ b/crates/dbx-formats/src/export_split_zip.rs
+@@ -251,7 +251,7 @@ mod tests {
+             let mut entry = archive.by_index(index).unwrap();
+             let mut contents = Vec::new();
+             entry.read_to_end(&mut contents).unwrap();
+-            entries.push((entry.name().to_string(), contents));
++            entries.push((entry.name().unwrap().to_string(), contents));
+         }
+         entries
+     }
+diff --git a/crates/dbx-formats/src/sql_file_zip_package.rs b/crates/dbx-formats/src/sql_file_zip_package.rs
+index 6f16db4..b8637d7 100644
+--- a/crates/dbx-formats/src/sql_file_zip_package.rs
++++ b/crates/dbx-formats/src/sql_file_zip_package.rs
+@@ -100,7 +100,7 @@ pub fn extract_sql_file_zip_package(path: &Path, destination: &Path) -> Result<S
+         let declared = entry.size();
+         let mut bounded = entry.take(declared + 1);
+         let copied =
+-            std::io::copy(&mut bounded, &mut target).map_err(|error| format!("Failed to extract SQL part: {error}"))?;
++            std::io::copy(&mut bounded, &mut target).map_err(|error| format!("Failed to fully extract SQL part: {part}: {error}"))?;
+         if copied != declared {
+             return Err(format!("Failed to fully extract SQL part: {part}"));
+         }
+diff --git a/crates/dbx-formats/src/xlsx_export.rs b/crates/dbx-formats/src/xlsx_export.rs
+index f5b9624..0ff9a79 100644
+--- a/crates/dbx-formats/src/xlsx_export.rs
++++ b/crates/dbx-formats/src/xlsx_export.rs
+@@ -1617,7 +1617,7 @@ mod tests {
+                 entry.compression(),
+                 zip::CompressionMethod::Deflated,
+                 "entry {} should be Deflate-compressed",
+-                entry.name()
++                entry.name().unwrap()
+             );
+         }
+     }

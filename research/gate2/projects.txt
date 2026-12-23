@@ -1,0 +1,10 @@
+rust-lang/rust-analyzer|zip|-p xtask
+storytold/craft-anything|rsa|-p craft-anything-testkit -p craft-anything-formats
+t8y2/dbx|zip calamine|-p dbx-formats
+storytold/wordcraft|zip|-p wordcraft-validate
+PyO3/pyo3|time|-p pyo3 --features time
+vi/websocat|hyper tokio url|
+bee-san/RustScan|hickory-resolver|
+storytold/pdfcraft|rsa|-p pdfcraft-sign
+bee-san/Ciphey|rmcp|--features mcp
+Schniz/fnm|zip|

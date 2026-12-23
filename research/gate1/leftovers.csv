@@ -1,0 +1,411 @@
+repo,package,version,advisory,fixed_in,dependency
+1jehuang/jcode,rquickjs-sys,0.14.0,RUSTSEC-2026-0709,">=0.15.0",upstream
+Automattic/harper,zip,7.4.0,RUSTSEC-2026-0367,">=9.0.0",upstream
+Automattic/harper,zip,7.4.0,RUSTSEC-2026-0368,">=9.0.0",upstream
+Automattic/harper,zip,7.4.0,RUSTSEC-2026-0369,">=9.0.0",upstream
+Automattic/harper,zip,7.4.0,RUSTSEC-2026-0429,">=9.0.0",upstream
+Automattic/harper,zip,7.4.0,RUSTSEC-2026-0545,">=9.0.0",upstream
+Automattic/harper,zip,7.4.0,RUSTSEC-2026-0546,">=9.0.0",upstream
+Automattic/harper,zip,7.4.0,RUSTSEC-2026-0547,">=9.0.0",upstream
+Automattic/harper,zip,7.4.0,RUSTSEC-2026-0548,">=9.0.5",upstream
+Automattic/harper,zip,8.6.0,RUSTSEC-2026-0367,">=9.0.0",direct
+Automattic/harper,zip,8.6.0,RUSTSEC-2026-0368,">=9.0.0",direct
+Automattic/harper,zip,8.6.0,RUSTSEC-2026-0369,">=9.0.0",direct
+Automattic/harper,zip,8.6.0,RUSTSEC-2026-0429,">=9.0.0",direct
+Automattic/harper,zip,8.6.0,RUSTSEC-2026-0545,">=9.0.0",direct
+Automattic/harper,zip,8.6.0,RUSTSEC-2026-0546,">=9.0.0",direct
+Automattic/harper,zip,8.6.0,RUSTSEC-2026-0547,">=9.0.0",direct
+Automattic/harper,zip,8.6.0,RUSTSEC-2026-0548,">=9.0.5",direct
+DioxusLabs/dioxus,libsqlite3-sys,0.30.1,RUSTSEC-2026-0459,">=0.39.0",upstream
+DioxusLabs/dioxus,ruzstd,0.8.3,RUSTSEC-2026-0344,">=0.9.1",upstream
+EasyTier/EasyTier,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0118,"none",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0119,">=0.26.1",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0487,">=0.26.2",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0489,">=0.26.2",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0490,">=0.26.2",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0491,">=0.26.2",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0504,"none",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0505,"none",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0511,"none",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0512,"none",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0530,"none",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0531,"none",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0532,"none",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0549,"none",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0550,"none",direct
+EasyTier/EasyTier,hickory-proto,0.25.2,RUSTSEC-2026-0551,"none",direct
+EasyTier/EasyTier,hickory-resolver,0.25.2,RUSTSEC-2026-0514,">=0.26.2",direct
+EasyTier/EasyTier,zip,8.6.0,RUSTSEC-2026-0367,">=9.0.0",direct
+EasyTier/EasyTier,zip,8.6.0,RUSTSEC-2026-0368,">=9.0.0",direct
+EasyTier/EasyTier,zip,8.6.0,RUSTSEC-2026-0369,">=9.0.0",direct
+EasyTier/EasyTier,zip,8.6.0,RUSTSEC-2026-0429,">=9.0.0",direct
+EasyTier/EasyTier,zip,8.6.0,RUSTSEC-2026-0545,">=9.0.0",direct
+EasyTier/EasyTier,zip,8.6.0,RUSTSEC-2026-0546,">=9.0.0",direct
+EasyTier/EasyTier,zip,8.6.0,RUSTSEC-2026-0547,">=9.0.0",direct
+EasyTier/EasyTier,zip,8.6.0,RUSTSEC-2026-0548,">=9.0.5",direct
+HuhDept/WinRust,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+LGUG2Z/komorebi,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+LemmyNet/lemmy,cookie,0.16.2,RUSTSEC-2026-0594,">=0.18.3",upstream
+LemmyNet/lemmy,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+LemmyNet/lemmy,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+LemmyNet/lemmy,idna,0.3.0,RUSTSEC-2024-0421,">=1.0.0",upstream
+LemmyNet/lemmy,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+Morganamilo/paru,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",upstream
+Nasiko-Labs/nasiko,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+Nasiko-Labs/nasiko,libsqlite3-sys,0.30.1,RUSTSEC-2026-0459,">=0.39.0",upstream
+Nasiko-Labs/nasiko,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+PyO3/pyo3,time,0.3.45,RUSTSEC-2026-0009,">=0.3.47",direct
+RustPython/RustPython,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+RustPython/RustPython,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+RustPython/RustPython,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+RustPython/RustPython,rustls-webpki,0.102.8,RUSTSEC-2026-0049,">=0.103.10",upstream
+RustPython/RustPython,rustls-webpki,0.102.8,RUSTSEC-2026-0098,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+RustPython/RustPython,rustls-webpki,0.102.8,RUSTSEC-2026-0099,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+RustPython/RustPython,rustls-webpki,0.102.8,RUSTSEC-2026-0104,">=0.103.13, <0.104.0-alpha.1 or >=0.104.0-alpha.7",upstream
+RustPython/RustPython,rustls-webpki,0.102.8,RUSTSEC-2026-0382,">=0.103.16, <0.104.0-alpha.1 or >=0.104.0-alpha.8",upstream
+Schniz/fnm,zip,2.6.1,RUSTSEC-2026-0367,">=9.0.0",direct
+Schniz/fnm,zip,2.6.1,RUSTSEC-2026-0368,">=9.0.0",direct
+Schniz/fnm,zip,2.6.1,RUSTSEC-2026-0369,">=9.0.0",direct
+Schniz/fnm,zip,2.6.1,RUSTSEC-2026-0429,">=9.0.0",direct
+Schniz/fnm,zip,2.6.1,RUSTSEC-2026-0545,">=9.0.0",direct
+Schniz/fnm,zip,2.6.1,RUSTSEC-2026-0548,">=9.0.5",direct
+Zackriya-Solutions/meetily,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",upstream
+Zackriya-Solutions/meetily,libsqlite3-sys,0.30.1,RUSTSEC-2026-0459,">=0.39.0",upstream
+Zackriya-Solutions/meetily,ringbuf,0.4.8,RUSTSEC-2026-0293,">=0.5.2",direct
+Zackriya-Solutions/meetily,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+Zackriya-Solutions/meetily,rustls,0.21.12,RUSTSEC-2026-0346,">=0.23.46",upstream
+Zackriya-Solutions/meetily,rustls,0.21.12,RUSTSEC-2026-0349,">=0.23.46",upstream
+Zackriya-Solutions/meetily,rustls-webpki,0.101.7,RUSTSEC-2026-0098,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+Zackriya-Solutions/meetily,rustls-webpki,0.101.7,RUSTSEC-2026-0099,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+Zackriya-Solutions/meetily,rustls-webpki,0.101.7,RUSTSEC-2026-0104,">=0.103.13, <0.104.0-alpha.1 or >=0.104.0-alpha.7",upstream
+Zackriya-Solutions/meetily,rustls-webpki,0.101.7,RUSTSEC-2026-0382,">=0.103.16, <0.104.0-alpha.1 or >=0.104.0-alpha.8",upstream
+Zackriya-Solutions/meetily,webpki-roots,0.25.4,RUSTSEC-2026-0381,">=1.0.10",upstream
+Zackriya-Solutions/meetily,zip,2.6.1,RUSTSEC-2026-0367,">=9.0.0",direct
+Zackriya-Solutions/meetily,zip,2.6.1,RUSTSEC-2026-0368,">=9.0.0",direct
+Zackriya-Solutions/meetily,zip,2.6.1,RUSTSEC-2026-0369,">=9.0.0",direct
+Zackriya-Solutions/meetily,zip,2.6.1,RUSTSEC-2026-0429,">=9.0.0",direct
+Zackriya-Solutions/meetily,zip,2.6.1,RUSTSEC-2026-0545,">=9.0.0",direct
+Zackriya-Solutions/meetily,zip,2.6.1,RUSTSEC-2026-0548,">=9.0.5",direct
+actix/actix-web,cookie,0.16.2,RUSTSEC-2026-0594,">=0.18.3",direct
+actix/actix-web,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",direct
+actix/actix-web,ring,0.16.20,RUSTSEC-2025-0009,">=0.17.12",upstream
+actix/actix-web,rustls,0.20.9,RUSTSEC-2024-0336,">=0.23.5 or >=0.22.4, <0.23.0 or >=0.21.11, <0.22.0",direct
+actix/actix-web,rustls,0.20.9,RUSTSEC-2026-0349,">=0.23.46",direct
+actix/actix-web,rustls,0.21.12,RUSTSEC-2026-0346,">=0.23.46",direct
+actix/actix-web,rustls,0.21.12,RUSTSEC-2026-0349,">=0.23.46",direct
+actix/actix-web,rustls,0.22.4,RUSTSEC-2026-0346,">=0.23.46",direct
+actix/actix-web,rustls,0.22.4,RUSTSEC-2026-0349,">=0.23.46",direct
+actix/actix-web,rustls-webpki,0.101.7,RUSTSEC-2026-0098,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+actix/actix-web,rustls-webpki,0.101.7,RUSTSEC-2026-0099,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+actix/actix-web,rustls-webpki,0.101.7,RUSTSEC-2026-0104,">=0.103.13, <0.104.0-alpha.1 or >=0.104.0-alpha.7",upstream
+actix/actix-web,rustls-webpki,0.101.7,RUSTSEC-2026-0382,">=0.103.16, <0.104.0-alpha.1 or >=0.104.0-alpha.8",upstream
+actix/actix-web,rustls-webpki,0.102.8,RUSTSEC-2026-0049,">=0.103.10",upstream
+actix/actix-web,rustls-webpki,0.102.8,RUSTSEC-2026-0098,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+actix/actix-web,rustls-webpki,0.102.8,RUSTSEC-2026-0099,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+actix/actix-web,rustls-webpki,0.102.8,RUSTSEC-2026-0104,">=0.103.13, <0.104.0-alpha.1 or >=0.104.0-alpha.7",upstream
+actix/actix-web,rustls-webpki,0.102.8,RUSTSEC-2026-0382,">=0.103.16, <0.104.0-alpha.1 or >=0.104.0-alpha.8",upstream
+actix/actix-web,webpki-roots,0.22.6,RUSTSEC-2026-0381,">=1.0.10",upstream
+actix/actix-web,webpki-roots,0.25.4,RUSTSEC-2026-0381,">=1.0.10",upstream
+actix/actix,cookie,0.16.2,RUSTSEC-2026-0594,">=0.18.3",upstream
+actix/actix,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",upstream
+alphaXiv/OpenResearch,libsqlite3-sys,0.30.1,RUSTSEC-2026-0459,">=0.39.0",upstream
+alphaXiv/OpenResearch,zip,2.6.1,RUSTSEC-2026-0367,">=9.0.0",direct
+alphaXiv/OpenResearch,zip,2.6.1,RUSTSEC-2026-0368,">=9.0.0",direct
+alphaXiv/OpenResearch,zip,2.6.1,RUSTSEC-2026-0369,">=9.0.0",direct
+alphaXiv/OpenResearch,zip,2.6.1,RUSTSEC-2026-0429,">=9.0.0",direct
+alphaXiv/OpenResearch,zip,2.6.1,RUSTSEC-2026-0545,">=9.0.0",direct
+alphaXiv/OpenResearch,zip,2.6.1,RUSTSEC-2026-0548,">=9.0.5",direct
+astral-sh/uv,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+atuinsh/atuin,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+atuinsh/atuin,libsqlite3-sys,0.37.0,RUSTSEC-2026-0459,">=0.39.0",direct
+atuinsh/atuin,rusty_paseto,0.8.0,RUSTSEC-2026-0714,">=0.10.2",direct
+bee-san/Ciphey,rmcp,3.8.0,RUSTSEC-2026-0462,">=3.9.0",direct
+bee-san/RustScan,hickory-proto,0.24.4,RUSTSEC-2026-0119,">=0.26.1",upstream
+bee-san/RustScan,hickory-proto,0.24.4,RUSTSEC-2026-0487,">=0.26.2",upstream
+bee-san/RustScan,hickory-proto,0.24.4,RUSTSEC-2026-0489,">=0.26.2",upstream
+bee-san/RustScan,hickory-proto,0.24.4,RUSTSEC-2026-0490,">=0.26.2",upstream
+bee-san/RustScan,hickory-proto,0.24.4,RUSTSEC-2026-0491,">=0.26.2",upstream
+bee-san/RustScan,hickory-proto,0.24.4,RUSTSEC-2026-0505,"none",upstream
+bee-san/RustScan,hickory-proto,0.24.4,RUSTSEC-2026-0511,"none",upstream
+bee-san/RustScan,hickory-proto,0.24.4,RUSTSEC-2026-0512,"none",upstream
+bee-san/RustScan,hickory-proto,0.24.4,RUSTSEC-2026-0530,"none",upstream
+bee-san/RustScan,hickory-proto,0.24.4,RUSTSEC-2026-0531,"none",upstream
+bee-san/RustScan,hickory-proto,0.24.4,RUSTSEC-2026-0550,"none",upstream
+bee-san/RustScan,hickory-proto,0.24.4,RUSTSEC-2026-0551,"none",upstream
+bee-san/RustScan,hickory-resolver,0.24.4,RUSTSEC-2026-0514,">=0.26.2",direct
+bee-san/RustScan,rustls,0.21.12,RUSTSEC-2026-0346,">=0.23.46",upstream
+bee-san/RustScan,rustls,0.21.12,RUSTSEC-2026-0349,">=0.23.46",upstream
+bee-san/RustScan,rustls-webpki,0.101.7,RUSTSEC-2026-0098,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+bee-san/RustScan,rustls-webpki,0.101.7,RUSTSEC-2026-0099,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+bee-san/RustScan,rustls-webpki,0.101.7,RUSTSEC-2026-0104,">=0.103.13, <0.104.0-alpha.1 or >=0.104.0-alpha.7",upstream
+bee-san/RustScan,rustls-webpki,0.101.7,RUSTSEC-2026-0382,">=0.103.16, <0.104.0-alpha.1 or >=0.104.0-alpha.8",upstream
+clap-rs/clap,calamine,0.22.1,RUSTSEC-2026-0436,">=0.38.0",upstream
+clap-rs/clap,calamine,0.22.1,RUSTSEC-2026-0628,">=0.39.0",upstream
+clap-rs/clap,libsqlite3-sys,0.26.0,RUSTSEC-2026-0459,">=0.39.0",upstream
+clap-rs/clap,quick-xml,0.30.0,RUSTSEC-2026-0194,">=0.41.0",upstream
+clap-rs/clap,quick-xml,0.30.0,RUSTSEC-2026-0195,">=0.41.0",upstream
+clap-rs/clap,zip,0.6.6,RUSTSEC-2026-0367,">=9.0.0",upstream
+clap-rs/clap,zip,0.6.6,RUSTSEC-2026-0368,">=9.0.0",upstream
+clap-rs/clap,zip,0.6.6,RUSTSEC-2026-0369,">=9.0.0",upstream
+clap-rs/clap,zip,0.6.6,RUSTSEC-2026-0429,">=9.0.0",upstream
+clap-rs/clap,zip,0.6.6,RUSTSEC-2026-0545,">=9.0.0",upstream
+clap-rs/clap,zip,0.6.6,RUSTSEC-2026-0548,">=9.0.5",upstream
+clockworklabs/SpacetimeDB,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+clockworklabs/SpacetimeDB,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+clockworklabs/SpacetimeDB,libsqlite3-sys,0.26.0,RUSTSEC-2026-0459,">=0.39.0",upstream
+clockworklabs/SpacetimeDB,remove_dir_all,0.5.3,RUSTSEC-2023-0018,">=0.8.0",upstream
+clockworklabs/SpacetimeDB,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+crmne/spotifast,quick-xml,0.38.4,RUSTSEC-2026-0194,">=0.41.0",upstream
+crmne/spotifast,quick-xml,0.38.4,RUSTSEC-2026-0195,">=0.41.0",upstream
+crmne/spotifast,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+denoland/deno,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+denoland/deno,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0118,"none",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0119,">=0.26.1",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0487,">=0.26.2",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0489,">=0.26.2",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0490,">=0.26.2",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0491,">=0.26.2",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0504,"none",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0505,"none",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0511,"none",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0512,"none",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0530,"none",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0531,"none",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0532,"none",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0549,"none",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0550,"none",direct
+denoland/deno,hickory-proto,0.25.2,RUSTSEC-2026-0551,"none",direct
+denoland/deno,hickory-resolver,0.25.2,RUSTSEC-2026-0514,">=0.26.2",direct
+denoland/deno,libsqlite3-sys,0.38.2,RUSTSEC-2026-0459,">=0.39.0",upstream
+denoland/deno,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",direct
+denoland/deno,zip,2.6.1,RUSTSEC-2026-0367,">=9.0.0",direct
+denoland/deno,zip,2.6.1,RUSTSEC-2026-0368,">=9.0.0",direct
+denoland/deno,zip,2.6.1,RUSTSEC-2026-0369,">=9.0.0",direct
+denoland/deno,zip,2.6.1,RUSTSEC-2026-0429,">=9.0.0",direct
+denoland/deno,zip,2.6.1,RUSTSEC-2026-0545,">=9.0.0",direct
+denoland/deno,zip,2.6.1,RUSTSEC-2026-0548,">=9.0.5",direct
+denoland/deno,zstd,0.13.2,RUSTSEC-2026-0391,"^0.13.4 or >=0.14.3",direct
+encoredev/encore,connectrpc,0.7.0,RUSTSEC-2026-0304,">=0.8.2, <0.9.0 or >=0.9.1",direct
+encoredev/encore,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0118,"none",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0119,">=0.26.1",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0487,">=0.26.2",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0489,">=0.26.2",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0490,">=0.26.2",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0491,">=0.26.2",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0504,"none",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0505,"none",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0511,"none",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0512,"none",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0530,"none",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0531,"none",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0532,"none",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0549,"none",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0550,"none",upstream
+encoredev/encore,hickory-proto,0.25.2,RUSTSEC-2026-0551,"none",upstream
+encoredev/encore,hickory-resolver,0.25.2,RUSTSEC-2026-0514,">=0.26.2",upstream
+encoredev/encore,libsqlite3-sys,0.28.0,RUSTSEC-2026-0459,">=0.39.0",upstream
+encoredev/encore,rustc-serialize,0.3.25,RUSTSEC-2022-0004,"none",upstream
+foundry-rs/foundry,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+foundry-rs/foundry,quick-xml,0.39.4,RUSTSEC-2026-0194,">=0.41.0",upstream
+foundry-rs/foundry,quick-xml,0.39.4,RUSTSEC-2026-0195,">=0.41.0",upstream
+getzola/zola,rkyv,0.7.46,RUSTSEC-2026-0235,">=0.8.17",upstream
+gitbutlerapp/gitbutler,libsqlite3-sys,0.37.0,RUSTSEC-2026-0459,">=0.39.0",upstream
+gitbutlerapp/gitbutler,rmcp,0.16.0,RUSTSEC-2026-0189,">=1.4.0",direct
+gitbutlerapp/gitbutler,rmcp,0.16.0,RUSTSEC-2026-0462,">=3.9.0",direct
+gitbutlerapp/gitbutler,zip,4.6.1,RUSTSEC-2026-0367,">=9.0.0",direct
+gitbutlerapp/gitbutler,zip,4.6.1,RUSTSEC-2026-0368,">=9.0.0",direct
+gitbutlerapp/gitbutler,zip,4.6.1,RUSTSEC-2026-0369,">=9.0.0",direct
+gitbutlerapp/gitbutler,zip,4.6.1,RUSTSEC-2026-0429,">=9.0.0",direct
+gitbutlerapp/gitbutler,zip,4.6.1,RUSTSEC-2026-0545,">=9.0.0",direct
+gitbutlerapp/gitbutler,zip,4.6.1,RUSTSEC-2026-0548,">=9.0.5",direct
+gleam-lang/gleam,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+gleam-lang/gleam,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+hatoo/oha,cookie,0.16.2,RUSTSEC-2026-0594,">=0.18.3",upstream
+hatoo/oha,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",upstream
+hydra-db/hydradb,rustpython-vm,0.5.0,RUSTSEC-2026-0394,">=0.6.0",upstream
+hydra-db/hydradb,shlex,0.1.1,RUSTSEC-2024-0006,">=1.3.0",upstream
+hydralauncher/hydra,rquickjs-sys,0.14.0,RUSTSEC-2026-0709,">=0.15.0",upstream
+jdx/mise,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+jlcodes99/cockpit-tools,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+jlcodes99/cockpit-tools,libsqlite3-sys,0.30.1,RUSTSEC-2026-0459,">=0.39.0",upstream
+jlcodes99/cockpit-tools,quick-xml,0.40.1,RUSTSEC-2026-0194,">=0.41.0",direct
+jlcodes99/cockpit-tools,quick-xml,0.40.1,RUSTSEC-2026-0195,">=0.41.0",direct
+jlcodes99/cockpit-tools,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",direct
+jlcodes99/cockpit-tools,zip,4.6.1,RUSTSEC-2026-0367,">=9.0.0",direct
+jlcodes99/cockpit-tools,zip,4.6.1,RUSTSEC-2026-0368,">=9.0.0",direct
+jlcodes99/cockpit-tools,zip,4.6.1,RUSTSEC-2026-0369,">=9.0.0",direct
+jlcodes99/cockpit-tools,zip,4.6.1,RUSTSEC-2026-0429,">=9.0.0",direct
+jlcodes99/cockpit-tools,zip,4.6.1,RUSTSEC-2026-0545,">=9.0.0",direct
+jlcodes99/cockpit-tools,zip,4.6.1,RUSTSEC-2026-0548,">=9.0.5",direct
+jpochyla/psst,cookie,0.14.4,RUSTSEC-2026-0594,">=0.18.3",upstream
+jpochyla/psst,gix-date,0.10.7,RUSTSEC-2025-0140,">=0.12.0",upstream
+jpochyla/psst,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",upstream
+jpochyla/psst,idna,0.2.3,RUSTSEC-2024-0421,">=1.0.0",upstream
+jpochyla/psst,ring,0.16.20,RUSTSEC-2025-0009,">=0.17.12",upstream
+jpochyla/psst,rustls,0.19.1,RUSTSEC-2024-0336,">=0.23.5 or >=0.22.4, <0.23.0 or >=0.21.11, <0.22.0",upstream
+jpochyla/psst,rustls,0.19.1,RUSTSEC-2026-0349,">=0.23.46",upstream
+jpochyla/psst,rustls,0.21.12,RUSTSEC-2026-0346,">=0.23.46",upstream
+jpochyla/psst,rustls,0.21.12,RUSTSEC-2026-0349,">=0.23.46",upstream
+jpochyla/psst,rustls-webpki,0.101.7,RUSTSEC-2026-0098,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+jpochyla/psst,rustls-webpki,0.101.7,RUSTSEC-2026-0099,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+jpochyla/psst,rustls-webpki,0.101.7,RUSTSEC-2026-0104,">=0.103.13, <0.104.0-alpha.1 or >=0.104.0-alpha.7",upstream
+jpochyla/psst,rustls-webpki,0.101.7,RUSTSEC-2026-0382,">=0.103.16, <0.104.0-alpha.1 or >=0.104.0-alpha.8",upstream
+jpochyla/psst,webpki,0.21.4,RUSTSEC-2023-0052,">=0.22.2",upstream
+jpochyla/psst,webpki-roots,0.21.1,RUSTSEC-2026-0381,">=1.0.10",upstream
+jpochyla/psst,webpki-roots,0.25.4,RUSTSEC-2026-0381,">=1.0.10",upstream
+juspay/hyperswitch,ammonia,3.3.6,RUSTSEC-2021-0157,">=4.2.3 or >=4.1.7, <4.2.0",direct
+juspay/hyperswitch,ammonia,3.3.6,RUSTSEC-2021-0158,">=4.2.3 or >=4.1.7, <4.2.0",direct
+juspay/hyperswitch,ammonia,3.3.6,RUSTSEC-2026-0373,">=4.2.4 or >=4.1.8, <4.2.0",direct
+juspay/hyperswitch,cookie,0.16.2,RUSTSEC-2026-0594,">=0.18.3",upstream
+juspay/hyperswitch,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+juspay/hyperswitch,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+juspay/hyperswitch,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",upstream
+juspay/hyperswitch,idna,0.5.0,RUSTSEC-2024-0421,">=1.0.0",upstream
+juspay/hyperswitch,libsqlite3-sys,0.30.1,RUSTSEC-2026-0459,">=0.39.0",upstream
+juspay/hyperswitch,rkyv,0.7.46,RUSTSEC-2026-0235,">=0.8.17",upstream
+juspay/hyperswitch,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",direct
+kata-containers/kata-containers,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",upstream
+kata-containers/kata-containers,zstd-safe,5.0.2+zstd.1.5.2,RUSTSEC-2026-0403,"^7.4.0 or >=8.2.0",upstream
+lancedb/lancedb,fast-float,0.2.0,RUSTSEC-2025-0003,"none",upstream
+lancedb/lancedb,quick-xml,0.26.0,RUSTSEC-2026-0194,">=0.41.0",upstream
+lancedb/lancedb,quick-xml,0.26.0,RUSTSEC-2026-0195,">=0.41.0",upstream
+lancedb/lancedb,quick-xml,0.40.1,RUSTSEC-2026-0194,">=0.41.0",upstream
+lancedb/lancedb,quick-xml,0.40.1,RUSTSEC-2026-0195,">=0.41.0",upstream
+lancedb/lancedb,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+leptos-rs/leptos,cookie,0.16.2,RUSTSEC-2026-0594,">=0.18.3",upstream
+leptos-rs/leptos,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",upstream
+longbridge/gpui-kit,nix,0.19.1,RUSTSEC-2021-0119,"^0.20.2 or ^0.21.2 or ^0.22.2 or >=0.23.0",upstream
+longbridge/gpui-kit,rsa,0.10.0-rc.19,RUSTSEC-2023-0071,">=0.10.0",upstream
+louis-e/arnis,libsqlite3-sys,0.38.2,RUSTSEC-2026-0459,">=0.39.0",upstream
+meilisearch/meilisearch,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",upstream
+meilisearch/meilisearch,quick-xml,0.38.4,RUSTSEC-2026-0194,">=0.41.0",upstream
+meilisearch/meilisearch,quick-xml,0.38.4,RUSTSEC-2026-0195,">=0.41.0",upstream
+mountain-loop/yaak,libsqlite3-sys,0.36.0,RUSTSEC-2026-0459,">=0.39.0",upstream
+pnpm/pnpm,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+pnpm/pnpm,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",upstream
+pnpm/pnpm,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+pydantic/monty,quick-xml,0.26.0,RUSTSEC-2026-0194,">=0.41.0",upstream
+pydantic/monty,quick-xml,0.26.0,RUSTSEC-2026-0195,">=0.41.0",upstream
+rerun-io/rerun,pyo3,0.28.3,RUSTSEC-2026-0176,">=0.29.0",direct
+rerun-io/rerun,pyo3,0.28.3,RUSTSEC-2026-0177,">=0.29.0",direct
+rerun-io/rerun,quick-xml,0.36.2,RUSTSEC-2026-0194,">=0.41.0",upstream
+rerun-io/rerun,quick-xml,0.36.2,RUSTSEC-2026-0195,">=0.41.0",upstream
+rerun-io/rerun,quick-xml,0.39.4,RUSTSEC-2026-0194,">=0.41.0",upstream
+rerun-io/rerun,quick-xml,0.39.4,RUSTSEC-2026-0195,">=0.41.0",upstream
+rust-lang/rust-analyzer,zip,4.6.1,RUSTSEC-2026-0367,">=9.0.0",direct
+rust-lang/rust-analyzer,zip,4.6.1,RUSTSEC-2026-0368,">=9.0.0",direct
+rust-lang/rust-analyzer,zip,4.6.1,RUSTSEC-2026-0369,">=9.0.0",direct
+rust-lang/rust-analyzer,zip,4.6.1,RUSTSEC-2026-0429,">=9.0.0",direct
+rust-lang/rust-analyzer,zip,4.6.1,RUSTSEC-2026-0545,">=9.0.0",direct
+rust-lang/rust-analyzer,zip,4.6.1,RUSTSEC-2026-0548,">=9.0.5",direct
+slint-ui/slint,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+stalwartlabs/stalwart,lz4_flex,0.10.0,RUSTSEC-2026-0041,">=0.11.6, <0.12.0 or >=0.12.1",upstream
+stalwartlabs/stalwart,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+storytold/craft-anything,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+storytold/craft-anything,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+storytold/craft-anything,rsa,0.10.0-rc.18,RUSTSEC-2023-0071,">=0.10.0",upstream
+storytold/craft-anything,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0633,">=36.0.24, <37.0.0 or >=48.0.11, <49.0.0 or >=50.0.4, <51.0.0 or >=51.0.1",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0634,">=36.0.24, <37.0.0 or >=48.0.11, <49.0.0 or >=50.0.4, <51.0.0 or >=51.0.1",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0635,">=48.0.11, <49.0.0 or >=50.0.4",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0636,">=48.0.11, <49.0.0 or >=50.0.4, <51.0.0 or >=51.0.1",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0637,">=36.0.24, <37.0.0 or >=48.0.11, <49.0.0 or >=50.0.4, <51.0.0 or >=51.0.1",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0638,">=36.0.24, <37.0.0 or >=48.0.11, <49.0.0 or >=50.0.4, <51.0.0 or >=51.0.1",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0639,">=36.0.24, <37.0.0 or >=48.0.11, <49.0.0 or >=50.0.4, <51.0.0 or >=51.0.1",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0640,">=36.0.24, <37.0.0 or >=48.0.11, <49.0.0 or >=50.0.4, <51.0.0 or >=51.0.1",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0641,">=48.0.11, <49.0.0 or >=50.0.4, <51.0.0 or >=51.0.1",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0642,">=36.0.24, <37.0.0 or >=48.0.11, <49.0.0 or >=50.0.4, <51.0.0 or >=51.0.1",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0643,">=48.0.11, <49.0.0 or >=50.0.4, <51.0.0 or >=51.0.1",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0646,">=36.0.24, <37.0.0 or >=48.0.11, <49.0.0 or >=50.0.4, <51.0.0 or >=51.0.1",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0647,">=48.0.11, <49.0.0 or >=50.0.4",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0648,">=36.0.24, <37.0.0 or >=48.0.11, <49.0.0 or >=50.0.4, <51.0.0 or >=51.0.1",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0691,">=36.0.25, <37.0.0 or >=48.0.12, <49.0.0 or >=50.0.5, <51.0.0 or >=51.0.2",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0692,">=48.0.12, <49.0.0 or >=50.0.5, <51.0.0 or >=51.0.2",direct
+storytold/craft-anything,wasmtime,49.0.7,RUSTSEC-2026-0693,">=36.0.25, <37.0.0 or >=48.0.12, <49.0.0 or >=50.0.5, <51.0.0 or >=51.0.2",direct
+storytold/filmcraft,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+storytold/filmcraft,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+storytold/filmcraft,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+storytold/filmcraft,rustls-webpki,0.102.8,RUSTSEC-2026-0049,">=0.103.10",upstream
+storytold/filmcraft,rustls-webpki,0.102.8,RUSTSEC-2026-0098,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+storytold/filmcraft,rustls-webpki,0.102.8,RUSTSEC-2026-0099,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+storytold/filmcraft,rustls-webpki,0.102.8,RUSTSEC-2026-0104,">=0.103.13, <0.104.0-alpha.1 or >=0.104.0-alpha.7",upstream
+storytold/filmcraft,rustls-webpki,0.102.8,RUSTSEC-2026-0382,">=0.103.16, <0.104.0-alpha.1 or >=0.104.0-alpha.8",upstream
+storytold/pdfcraft,rsa,0.10.0-rc.18,RUSTSEC-2023-0071,">=0.10.0",direct
+storytold/wordcraft,zip,3.0.0,RUSTSEC-2026-0367,">=9.0.0",direct
+storytold/wordcraft,zip,3.0.0,RUSTSEC-2026-0368,">=9.0.0",direct
+storytold/wordcraft,zip,3.0.0,RUSTSEC-2026-0369,">=9.0.0",direct
+storytold/wordcraft,zip,3.0.0,RUSTSEC-2026-0429,">=9.0.0",direct
+storytold/wordcraft,zip,3.0.0,RUSTSEC-2026-0545,">=9.0.0",direct
+storytold/wordcraft,zip,3.0.0,RUSTSEC-2026-0548,">=9.0.5",direct
+surrealdb/surrealdb,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+surrealdb/surrealdb,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+surrealdb/surrealdb,rquickjs-sys,0.14.0,RUSTSEC-2026-0709,">=0.15.0",upstream
+surrealdb/surrealdb,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",direct
+swc-project/swc,ruzstd,0.5.0,RUSTSEC-2026-0344,">=0.9.1",upstream
+swc-project/swc,serde_json,1.0.140,RUSTSEC-2026-0649,">=1.0.157",direct
+swc-project/swc,serde_json,1.0.140,RUSTSEC-2026-0650,">=1.0.157",direct
+swc-project/swc,serde_json,1.0.140,RUSTSEC-2026-0659,">=1.0.156",direct
+t8y2/dbx,calamine,0.30.1,RUSTSEC-2026-0436,">=0.38.0",direct
+t8y2/dbx,calamine,0.30.1,RUSTSEC-2026-0628,">=0.39.0",direct
+t8y2/dbx,crypto-bigint,0.7.0-rc.28,RUSTSEC-2026-0387,">=0.7.6",upstream
+t8y2/dbx,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+t8y2/dbx,curve25519-dalek,5.0.0-pre.6,RUSTSEC-2026-0620,">=5.1.0",upstream
+t8y2/dbx,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",upstream
+t8y2/dbx,libsqlite3-sys,0.30.1,RUSTSEC-2026-0459,">=0.39.0",upstream
+t8y2/dbx,quick-xml,0.37.5,RUSTSEC-2026-0194,">=0.41.0",direct
+t8y2/dbx,quick-xml,0.37.5,RUSTSEC-2026-0195,">=0.41.0",direct
+t8y2/dbx,rsa,0.10.0-rc.16,RUSTSEC-2023-0071,">=0.10.0",upstream
+t8y2/dbx,russh,0.60.3,RUSTSEC-2026-0492,">=0.63.1",direct
+t8y2/dbx,russh,0.60.3,RUSTSEC-2026-0493,">=0.61.1",direct
+t8y2/dbx,russh,0.60.3,RUSTSEC-2026-0494,">=0.61.0",direct
+t8y2/dbx,russh,0.60.3,RUSTSEC-2026-0495,">=0.65.0",direct
+t8y2/dbx,rustls,0.21.12,RUSTSEC-2026-0346,">=0.23.46",upstream
+t8y2/dbx,rustls,0.21.12,RUSTSEC-2026-0349,">=0.23.46",upstream
+t8y2/dbx,rustls,0.22.4,RUSTSEC-2026-0346,">=0.23.46",upstream
+t8y2/dbx,rustls,0.22.4,RUSTSEC-2026-0349,">=0.23.46",upstream
+t8y2/dbx,rustls-webpki,0.101.7,RUSTSEC-2026-0098,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+t8y2/dbx,rustls-webpki,0.101.7,RUSTSEC-2026-0099,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",upstream
+t8y2/dbx,rustls-webpki,0.101.7,RUSTSEC-2026-0104,">=0.103.13, <0.104.0-alpha.1 or >=0.104.0-alpha.7",upstream
+t8y2/dbx,rustls-webpki,0.101.7,RUSTSEC-2026-0382,">=0.103.16, <0.104.0-alpha.1 or >=0.104.0-alpha.8",upstream
+t8y2/dbx,rustls-webpki,0.102.8,RUSTSEC-2026-0049,">=0.103.10",direct
+t8y2/dbx,rustls-webpki,0.102.8,RUSTSEC-2026-0098,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",direct
+t8y2/dbx,rustls-webpki,0.102.8,RUSTSEC-2026-0099,">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",direct
+t8y2/dbx,rustls-webpki,0.102.8,RUSTSEC-2026-0104,">=0.103.13, <0.104.0-alpha.1 or >=0.104.0-alpha.7",direct
+t8y2/dbx,rustls-webpki,0.102.8,RUSTSEC-2026-0382,">=0.103.16, <0.104.0-alpha.1 or >=0.104.0-alpha.8",direct
+t8y2/dbx,ws_stream_tungstenite,0.13.0,RUSTSEC-2026-0694,">=0.15.1",direct
+t8y2/dbx,zip,4.6.1,RUSTSEC-2026-0367,">=9.0.0",direct
+t8y2/dbx,zip,4.6.1,RUSTSEC-2026-0368,">=9.0.0",direct
+t8y2/dbx,zip,4.6.1,RUSTSEC-2026-0369,">=9.0.0",direct
+t8y2/dbx,zip,4.6.1,RUSTSEC-2026-0429,">=9.0.0",direct
+t8y2/dbx,zip,4.6.1,RUSTSEC-2026-0545,">=9.0.0",direct
+t8y2/dbx,zip,4.6.1,RUSTSEC-2026-0548,">=9.0.5",direct
+tikv/tikv,h2,0.3.27,RUSTSEC-2026-0258,">=0.4.16",upstream
+tracel-ai/burn,quick-xml,0.39.4,RUSTSEC-2026-0194,">=0.41.0",upstream
+tracel-ai/burn,quick-xml,0.39.4,RUSTSEC-2026-0195,">=0.41.0",upstream
+tree-sitter/tree-sitter,rquickjs-sys,0.14.0,RUSTSEC-2026-0709,">=0.15.0",upstream
+tursodatabase/turso,libsqlite3-sys,0.35.0,RUSTSEC-2026-0459,">=0.39.0",upstream
+vectordotdev/vector,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+vectordotdev/vector,libsqlite3-sys,0.30.1,RUSTSEC-2026-0459,">=0.39.0",upstream
+vectordotdev/vector,maxminddb,0.28.1,RUSTSEC-2026-0712,">=0.31.0",direct
+vectordotdev/vector,rkyv,0.7.46,RUSTSEC-2026-0235,">=0.8.17",direct
+vectordotdev/vector,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+vi/websocat,hyper,0.10.16,RUSTSEC-2021-0078,">=0.14.10",direct
+vi/websocat,hyper,0.10.16,RUSTSEC-2021-0079,">=0.14.10",direct
+vi/websocat,idna,0.1.5,RUSTSEC-2024-0421,">=1.0.0",upstream
+vi/websocat,time,0.1.45,RUSTSEC-2020-0071,">=0.2.23",upstream
+vi/websocat,tokio,0.1.22,RUSTSEC-2021-0124,">=1.8.4, <1.9.0 or >=1.13.1",direct
+vi/websocat,url,1.7.2,RUSTSEC-2026-0592,">=2.5.9",direct
+warpdotdev/warp,crypto-bigint,0.5.5,RUSTSEC-2026-0387,">=0.7.6",upstream
+warpdotdev/warp,curve25519-dalek,4.1.3,RUSTSEC-2026-0620,">=5.1.0",upstream
+warpdotdev/warp,libsqlite3-sys,0.33.0,RUSTSEC-2026-0459,">=0.39.0",direct
+wealthfolio/wealthfolio,libsqlite3-sys,0.38.2,RUSTSEC-2026-0459,">=0.39.0",direct
+wealthfolio/wealthfolio,rsa,0.9.10,RUSTSEC-2023-0071,">=0.10.0",upstream
+web-infra-dev/rspack,rkyv,0.7.46,RUSTSEC-2026-0235,">=0.8.17",upstream
+wezterm/wezterm,libsqlite3-sys,0.30.1,RUSTSEC-2026-0459,">=0.39.0",upstream
+wezterm/wezterm,quick-xml,0.38.4,RUSTSEC-2026-0194,">=0.41.0",upstream
+wezterm/wezterm,quick-xml,0.38.4,RUSTSEC-2026-0195,">=0.41.0",upstream
+wezterm/wezterm,zstd-safe,5.0.2+zstd.1.5.2,RUSTSEC-2026-0403,"^7.4.0 or >=8.2.0",upstream
+zeroclaw-labs/zeroclaw,cookie,0.16.2,RUSTSEC-2026-0594,">=0.18.3",upstream

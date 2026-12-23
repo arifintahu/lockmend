@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Lockmend: Home</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#04140d}a:hover{color:#00603d}
+</style>
+</head>
+<body>
+<div style="font-family: 'Schibsted Grotesk', system-ui, sans-serif; color: #04140d; background: #ffffff; font-size: 17px; line-height: 1.5">
+<header style="padding: 18px clamp(16px, 5vw, 64px); display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; border-bottom: 2px solid #04140d">
+<a href="index.html" style="font-weight: 800; font-size: 22px; text-decoration: none; min-height: 44px; display: flex; align-items: center">Lockmend</a>
+<span style="font-size: 14px">Mockup. Projects, miners and verdicts below are samples.</span>
+</header>
+<section style="background: #00a86b; padding: clamp(32px, 5vw, 64px) clamp(16px, 5vw, 64px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px; align-items: end">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: clamp(34px, 4.4vw, 56px); line-height: 1.05; font-weight: 800">61% of affected Rust projects stay vulnerable after cargo update</h1>
+<p style="margin: 0; max-width: 56ch">We updated 108 popular projects that had known vulnerabilities. 66 still had at least one of them. Miners here compete to write the patches that update command can't, and every patch is re-tested before it counts.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 18px; font-weight: 600">
+<div><div style="display: flex; justify-content: space-between; gap: 12px"><span>Before</span><span>108 projects</span></div><div style="height: 40px; background: #04140d"></div></div>
+<div><div style="display: flex; justify-content: space-between; gap: 12px"><span>After cargo update</span><span>66 projects</span></div><div style="height: 40px; width: 61%; background: #04140d"></div></div>
+<div><div style="display: flex; justify-content: space-between; gap: 12px"><span>After subnet patches</span><span>not measured yet</span></div><div style="height: 40px; box-sizing: border-box; border: 2px dashed #04140d"></div></div>
+</div>
+</section>
+<section style="background: #ffd6e0; padding: clamp(28px, 4vw, 52px) clamp(16px, 5vw, 64px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 32px; line-height: 1.1">Check your project</h2>
+<label for="lock">Paste your Cargo.lock. It is checked in your browser and never uploaded.</label>
+<textarea id="lock" rows="9" style="font-family: 'JetBrains Mono', monospace; font-size: 16px; line-height: 1.5; padding: 14px; border: 2px solid #04140d; background: #ffffff; color: #04140d; width: 100%; box-sizing: border-box; border-radius: 0">[[package]]
+name = "zip"
+version = "2.6.1"
+
+[[package]]
+name = "url"
+version = "1.7.2"</textarea>
+<button type="button" style="align-self: flex-start; min-height: 48px; padding: 0 24px; font: 600 17px 'Schibsted Grotesk', system-ui, sans-serif; background: #04140d; color: #ffffff; border: 0; cursor: pointer">Check this file</button>
+</div>
+<div aria-live="polite" style="display: flex; flex-direction: column; gap: 14px">
+
+<h2 style="margin: 0; font-size: 32px; line-height: 1.1">2 packages need a bigger change</h2>
+<div style="background: #ffffff; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+<strong style="font-size: 20px">zip 2.6.1</strong><span>Extraction can create unsafe symbolic links. Fixed in 9.0.0, which cargo update won't pick.</span>
+<a href="verdict.html" style="font-weight: 600; min-height: 44px; display: flex; align-items: center">Get the tested patch</a>
+</div>
+<div style="background: #ffffff; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+<strong style="font-size: 20px">url 1.7.2</strong><span>Fixed in 2.5.9. No patch has passed yet, so this is open for miners.</span>
+<button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 18px; font: 600 16px 'Schibsted Grotesk', system-ui, sans-serif; background: #ffffff; color: #04140d; border: 2px solid #04140d; cursor: pointer">Tell me when one passes</button>
+</div>
+
+
+</div>
+</section>
+<section style="padding: clamp(28px, 4vw, 52px) clamp(16px, 5vw, 64px); display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0 0 8px; font-size: 32px; line-height: 1.1">Latest verdicts</h2>
+
+<div style="display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 14px 0; border-top: 2px solid #04140d; align-items: baseline">
+<strong style="flex: 1 1 220px">sample-archiver</strong><span style="flex: 1 1 200px">zip 2.6.1 to 9.0.5</span><span style="flex: 2 1 300px"><strong>Accepted.</strong> All original tests pass.</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 14px 0; border-top: 2px solid #04140d; align-items: baseline">
+<strong style="flex: 1 1 220px">sample-gateway</strong><span style="flex: 1 1 200px">hyper 0.10 to 1.x</span><span style="flex: 2 1 300px"><strong>Rejected.</strong> The patch deleted two failing tests.</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 14px 0; border-top: 2px solid #04140d; align-items: baseline">
+<strong style="flex: 1 1 220px">sample-vault</strong><span style="flex: 1 1 200px">rsa behind another crate</span><span style="flex: 2 1 300px"><strong>Open.</strong> Needs a change in the other crate first.</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 14px 0; border-top: 2px solid #04140d; align-items: baseline">
+<strong style="flex: 1 1 220px">sample-notes</strong><span style="flex: 1 1 200px">quick-xml to 0.41</span><span style="flex: 2 1 300px"><strong>Rejected.</strong> The advisory still matches the lockfile.</span>
+</div>
+
+</section>
+</div>
+</body>
+</html>

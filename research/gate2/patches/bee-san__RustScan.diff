@@ -1,0 +1,163 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 758526d..befa001 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -37,7 +37,7 @@ serde_derive = "1.0.116"
+ serde_json = "1.0.139"
+ cidr-utils = "0.7.1"
+ itertools = "0.15.0"
+-hickory-resolver = { version = "0.24.3", features = ["dns-over-rustls"] }
++hickory-resolver = { version = "0.26.2", features = ["tls-ring", "webpki-roots"] }
+ anyhow = "1.0.40"
+ once_cell = "1.21.4"
+ # For `--proxy` URLs. hickory-resolver already depends on both.
+diff --git a/src/address.rs b/src/address.rs
+index 80cb621..0993244 100644
+--- a/src/address.rs
++++ b/src/address.rs
+@@ -3,20 +3,64 @@ use std::cell::LazyCell;
+ use std::collections::{BTreeSet, HashMap};
+ use std::fs::{self, File};
+ use std::io::{prelude::*, BufReader};
+-use std::net::{IpAddr, SocketAddr, ToSocketAddrs};
++use std::net::{IpAddr, ToSocketAddrs};
+ use std::path::Path;
+ use std::str::FromStr;
++use std::sync::Mutex;
+ 
+ use cidr_utils::cidr::{IpCidr, IpInet};
+ use hickory_resolver::{
+-    config::{NameServerConfig, Protocol, ResolverConfig, ResolverOpts},
+-    Resolver,
++    config::{NameServerConfig, ResolveHosts, ResolverConfig, ResolverOpts, CLOUDFLARE},
++    lookup_ip::LookupIp,
++    net::runtime::TokioRuntimeProvider,
++    TokioResolver,
+ };
+ use log::debug;
+ 
+ use crate::input::Opts;
+ use crate::warning;
+ 
++/// Blocking DNS resolver. hickory-resolver only has an asynchronous one since
++/// 0.25, so this runs it on a Tokio runtime of its own.
++pub struct Resolver {
++    inner: TokioResolver,
++    runtime: Mutex<tokio::runtime::Runtime>,
++}
++
++impl Resolver {
++    pub fn new(config: ResolverConfig, options: ResolverOpts) -> std::io::Result<Self> {
++        let inner = TokioResolver::builder_with_config(config, TokioRuntimeProvider::default())
++            .with_options(options)
++            .build()
++            .map_err(std::io::Error::other)?;
++        Self::with_runtime(inner)
++    }
++
++    fn from_system_conf() -> std::io::Result<Self> {
++        let inner = TokioResolver::builder_tokio()
++            .and_then(|builder| builder.build())
++            .map_err(std::io::Error::other)?;
++        Self::with_runtime(inner)
++    }
++
++    fn with_runtime(inner: TokioResolver) -> std::io::Result<Self> {
++        let runtime = tokio::runtime::Builder::new_current_thread()
++            .enable_all()
++            .build()?;
++        Ok(Self {
++            inner,
++            runtime: Mutex::new(runtime),
++        })
++    }
++
++    fn lookup_ip(&self, host: &str) -> std::io::Result<LookupIp> {
++        let runtime = self.runtime.lock().unwrap_or_else(|e| e.into_inner());
++        runtime
++            .block_on(self.inner.lookup_ip(host))
++            .map_err(std::io::Error::other)
++    }
++}
++
+ /// The addresses to scan.
+ #[derive(Debug, Default, Clone, PartialEq, Eq)]
+ pub struct Targets {
+@@ -59,7 +103,7 @@ impl Targets {
+ /// # Blocking
+ ///
+ /// This function blocks: it reads files and resolves host names, and
+-/// hickory's synchronous [`Resolver`] runs a Tokio runtime of its own, which
++/// the synchronous [`Resolver`] runs a Tokio runtime of its own, which
+ /// Tokio refuses to drop inside an asynchronous context. Call it before you
+ /// start your runtime (as the `rustscan` binary does) or from
+ /// `tokio::task::spawn_blocking`, not directly from async code.
+@@ -153,8 +197,8 @@ fn parse_targets_with_resolver(
+ ///
+ /// ```rust
+ /// # use rustscan::address::parse_address;
+-/// # use hickory_resolver::Resolver;
+-/// let ips = parse_address("127.0.0.1", &Resolver::default().unwrap());
++/// # use rustscan::address::Resolver;
++/// let ips = parse_address("127.0.0.1", &Resolver::new(Default::default(), Default::default()).unwrap());
+ /// ```
+ pub fn parse_address(address: &str, resolver: &Resolver) -> Vec<IpAddr> {
+     parse_address_with_resolver(address, &|| resolver)
+@@ -232,8 +276,8 @@ fn resolve_ips_from_host<'a>(
+ ///
+ /// ```rust
+ /// # use rustscan::address::parse_excluded_networks;
+-/// # use hickory_resolver::Resolver;
+-/// let resolver = Resolver::default().unwrap();
++/// # use rustscan::address::Resolver;
++/// let resolver = Resolver::new(Default::default(), Default::default()).unwrap();
+ /// let excluded = parse_excluded_networks(&Some(vec!["192.168.0.0/24".to_owned()]), &resolver);
+ /// ```
+ pub fn parse_excluded_networks(
+@@ -288,7 +332,6 @@ fn parse_single_excluded_address<'a>(
+ fn get_resolver(resolver: &Option<String>) -> Resolver {
+     match resolver {
+         Some(r) => {
+-            let mut config = ResolverConfig::new();
+             let resolver_ips = match read_resolver_from_file(r) {
+                 Ok(ips) => ips,
+                 Err(_) => r
+@@ -296,17 +339,13 @@ fn get_resolver(resolver: &Option<String>) -> Resolver {
+                     .filter_map(|r| IpAddr::from_str(r).ok())
+                     .collect::<Vec<_>>(),
+             };
+-            for ip in resolver_ips {
+-                config.add_name_server(NameServerConfig::new(
+-                    SocketAddr::new(ip, 53),
+-                    Protocol::Udp,
+-                ));
+-            }
++            let servers = resolver_ips.into_iter().map(NameServerConfig::udp).collect();
++            let config = ResolverConfig::from_name_servers(servers);
+             Resolver::new(config, resolver_opts()).unwrap()
+         }
+         None => match system_resolver() {
+             Ok(resolver) => resolver,
+-            Err(_) => Resolver::new(ResolverConfig::cloudflare_tls(), resolver_opts()).unwrap(),
++            Err(_) => Resolver::new(ResolverConfig::tls(&CLOUDFLARE), resolver_opts()).unwrap(),
+         },
+     }
+ }
+@@ -347,7 +386,7 @@ fn system_resolver() -> std::io::Result<Resolver> {
+ fn resolver_opts() -> ResolverOpts {
+     let mut opts = ResolverOpts::default();
+     if windows_system_root_missing() {
+-        opts.use_hosts_file = false;
++        opts.use_hosts_file = ResolveHosts::Never;
+     }
+     opts
+ }
+@@ -387,7 +426,7 @@ fn read_targets_from_file<'a>(
+ #[cfg(test)]
+ mod tests {
+     use super::{cidr_size, parse_addresses, parse_targets_with_resolver, Opts, Targets};
+-    use hickory_resolver::Resolver;
++    use super::Resolver;
+     use std::net::{IpAddr, Ipv4Addr};
+ 
+     fn parse_addresses_with_resolver(

@@ -1,0 +1,45 @@
+name: collect
+
+on:
+  schedule:
+    - cron: "23 1 * * *" # 08:23 UTC+7
+    - cron: "41 13 * * *" # backup: does nothing if the day is already collected
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: collect
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # the collector never sees the write token
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/cargo-audit
+          key: cargo-audit-0.23.0-${{ runner.os }}
+
+      - name: Install cargo-audit
+        run: test -x ~/.cargo/bin/cargo-audit || cargo install --locked cargo-audit@0.23.0
+
+      - name: Collect
+        run: python3 collector/collect.py --db "$RUNNER_TEMP/advisory-db"
+
+      - name: Commit the new day
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git add collector/data
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(collector): add $(date -u +%F) snapshot"
+          git remote set-url origin "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

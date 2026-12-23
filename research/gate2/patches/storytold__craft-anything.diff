@@ -1,0 +1,154 @@
+diff --git a/crates/formats/Cargo.toml b/crates/formats/Cargo.toml
+index 0da90b7..188b0fa 100644
+--- a/crates/formats/Cargo.toml
++++ b/crates/formats/Cargo.toml
+@@ -36,12 +36,12 @@ miniz_oxide = { workspace = true }
+ object = { workspace = true }
+ rustc-demangle = { workspace = true }
+ semver = "1"
+-sha2 = { workspace = true }
++sha2 = "0.11"
+ # Signature verification (pure Rust, verified wasm32-unknown-unknown-safe).
+-rsa = { version = "0.9", default-features = false, features = ["sha2"] }
+-p256 = { version = "0.13", default-features = false, features = ["ecdsa", "sha256"] }
+-p384 = { version = "0.13", default-features = false, features = ["ecdsa"] }
+-sha1 = { version = "0.10", default-features = false, features = ["oid"] }
++rsa = { version = "0.10", default-features = false, features = ["std", "encoding", "pkcs1v15"] }
++p256 = { version = "0.14", default-features = false, features = ["ecdsa", "sha256"] }
++p384 = { version = "0.14", default-features = false, features = ["ecdsa"] }
++sha1 = { version = "0.11", default-features = false, features = ["oid"] }
+ # Firmware decompressors (pure Rust, verified wasm32-unknown-unknown-safe).
+ lzma-rs = "0.3"
+ bzip2-rs = "0.1"
+@@ -53,3 +53,5 @@ texture2ddecoder = "0.1.2"
+ wasmparser = { workspace = true }
+ wasmprinter = { workspace = true }
+ craft-anything-testkit = { workspace = true }
++p384 = { version = "0.14", default-features = false, features = ["ecdsa", "getrandom"] }
++rand = "0.10"
+diff --git a/crates/formats/src/verify.rs b/crates/formats/src/verify.rs
+index 557797f..30f2ec6 100644
+--- a/crates/formats/src/verify.rs
++++ b/crates/formats/src/verify.rs
+@@ -1362,19 +1362,19 @@ mod tests {
+         use craft_anything_testkit::{android::der_oid, crypto};
+         use p384::{
+             ecdsa::{Signature, SigningKey, signature::Signer},
+-            elliptic_curve::rand_core::OsRng,
++            elliptic_curve::Generate as _,
+         };
+         let message = b"both supported named curves retain both SEC1 encodings";
+         let original = crypto::p256_spki();
+         let (_, point) = der::spki_parts(&original).unwrap();
+         let p256_key = p256::ecdsa::VerifyingKey::from_sec1_bytes(point).unwrap();
+         let p256_signature = crypto::p256_sign_sha256(message);
+-        let p384_key = SigningKey::random(&mut OsRng);
++        let p384_key = SigningKey::generate();
+         let p384_signature: Signature = p384_key.sign(message);
+         for compressed in [false, true] {
+-            let spki = ec_spki_with_parameters(&der_oid("1.2.840.10045.3.1.7"), p256_key.to_encoded_point(compressed).as_bytes());
++            let spki = ec_spki_with_parameters(&der_oid("1.2.840.10045.3.1.7"), p256_key.to_sec1_point(compressed).as_bytes());
+             assert!(verify_signature(&spki, SigScheme::Ecdsa(Digest::Sha256), message, &p256_signature).is_valid());
+-            let spki = ec_spki_with_parameters(&der_oid("1.3.132.0.34"), p384_key.verifying_key().to_encoded_point(compressed).as_bytes());
++            let spki = ec_spki_with_parameters(&der_oid("1.3.132.0.34"), p384_key.verifying_key().to_sec1_point(compressed).as_bytes());
+             assert!(verify_signature(&spki, SigScheme::Ecdsa(Digest::Sha384), message, p384_signature.to_der().as_bytes()).is_valid());
+             assert_eq!(verify_signature(&spki, SigScheme::Ecdsa(Digest::Sha384), b"changed", p384_signature.to_der().as_bytes()), Verified::Invalid);
+         }
+@@ -1404,10 +1404,10 @@ mod tests {
+         };
+         use p256::{
+             ecdsa::{Signature, SigningKey, signature::Signer},
+-            elliptic_curve::rand_core::OsRng,
++            elliptic_curve::Generate as _,
+         };
+-        let decoy_key = SigningKey::random(&mut OsRng);
+-        let point = decoy_key.verifying_key().to_encoded_point(false);
++        let decoy_key = SigningKey::generate();
++        let point = decoy_key.verifying_key().to_sec1_point(false);
+         let algorithm = der(0x30, &[der_oid(EC_PUBLIC_KEY), der_oid("1.2.840.10045.3.1.7")].concat());
+         let spki = der(0x30, &[algorithm, der(0x03, &[&[0], point.as_bytes()].concat())].concat());
+         let decoy = crypto::make_cert("Shared CA", "Fixture Org", "Shared CA", &spki, "1.2.840.10045.4.3.2", &|message| {
+diff --git a/crates/formats/tests/rsa_pss_parameters.rs b/crates/formats/tests/rsa_pss_parameters.rs
+index 6e49a91..38667e5 100644
+--- a/crates/formats/tests/rsa_pss_parameters.rs
++++ b/crates/formats/tests/rsa_pss_parameters.rs
+@@ -17,7 +17,7 @@ const SHA512: &str = "2.16.840.1.101.3.4.2.3";
+ 
+ fn key() -> &'static RsaPrivateKey {
+     static KEY: OnceLock<RsaPrivateKey> = OnceLock::new();
+-    KEY.get_or_init(|| RsaPrivateKey::new(&mut p256::elliptic_curve::rand_core::OsRng, 2048).unwrap())
++    KEY.get_or_init(|| RsaPrivateKey::new(&mut rand::rng(), 2048).unwrap())
+ }
+ 
+ fn seq(fields: &[Vec<u8>]) -> Vec<u8> {
+@@ -53,7 +53,7 @@ fn cert(inner: &[u8], outer: &[u8], public_key: &[u8], digest: verify::Digest, s
+ }
+ 
+ fn sign(message: &[u8], digest: verify::Digest, salt: usize) -> Vec<u8> {
+-    let mut rng = p256::elliptic_curve::rand_core::OsRng;
++    let mut rng = rand::rng();
+     match digest {
+         verify::Digest::Sha256 => rsa::pss::SigningKey::<sha2::Sha256>::new_with_salt_len(key().clone(), salt).sign_with_rng(&mut rng, message).to_vec(),
+         verify::Digest::Sha384 => rsa::pss::SigningKey::<sha2::Sha384>::new_with_salt_len(key().clone(), salt).sign_with_rng(&mut rng, message).to_vec(),
+diff --git a/crates/testkit/Cargo.toml b/crates/testkit/Cargo.toml
+index d8f11d2..2056b85 100644
+--- a/crates/testkit/Cargo.toml
++++ b/crates/testkit/Cargo.toml
+@@ -14,11 +14,11 @@ workspace = true
+ serde_json = { workspace = true }
+ miniz_oxide = { workspace = true }
+ # In-test signing: generate keys and produce real signatures for signature-verification fixtures.
+-rsa = { version = "0.9", features = ["sha2"] }
+-p256 = { version = "0.13", features = ["ecdsa", "sha256", "pem"] }
+-sha2 = "0.10"
+-sha1 = "0.10"
+-rand = "0.8"
++rsa = { version = "0.10", features = ["pkcs1v15"] }
++p256 = { version = "0.14", features = ["ecdsa", "sha256", "pem", "getrandom"] }
++sha2 = "0.11"
++sha1 = "0.11"
++rand = "0.10"
+ 
+ [dev-dependencies]
+ tempfile = "3"
+diff --git a/crates/testkit/src/crypto.rs b/crates/testkit/src/crypto.rs
+index 4aeec26..20fdfea 100644
+--- a/crates/testkit/src/crypto.rs
++++ b/crates/testkit/src/crypto.rs
+@@ -5,6 +5,7 @@
+ //! verifier in `craft-anything-formats` can check round-trip. Test-time only.
+ 
+ use crate::android::{der, der_oid};
++use p256::elliptic_curve::Generate as _;
+ use p256::ecdsa::{Signature as P256Sig, SigningKey as P256Sk, VerifyingKey as P256Vk};
+ use rsa::pkcs1::EncodeRsaPublicKey;
+ use rsa::signature::{SignatureEncoding, Signer};
+@@ -33,7 +34,7 @@ fn dn(cn: &str, o: &str) -> Vec<u8> {
+ fn rsa_key() -> &'static RsaPrivateKey {
+     static KEY: OnceLock<RsaPrivateKey> = OnceLock::new();
+     KEY.get_or_init(|| {
+-        let mut rng = rand::thread_rng();
++        let mut rng = rand::rng();
+         RsaPrivateKey::new(&mut rng, 2048).expect("rsa keygen")
+     })
+ }
+@@ -41,8 +42,8 @@ fn rsa_key() -> &'static RsaPrivateKey {
+ fn p256_key() -> &'static P256Sk {
+     static KEY: OnceLock<P256Sk> = OnceLock::new();
+     KEY.get_or_init(|| {
+-        let mut rng = rand::thread_rng();
+-        P256Sk::random(&mut rng)
++        let mut rng = rand::rng();
++        P256Sk::generate_from_rng(&mut rng)
+     })
+ }
+ 
+@@ -55,7 +56,7 @@ pub fn rsa_spki() -> Vec<u8> {
+ /// The P-256 key's `subjectPublicKeyInfo` (DER).
+ pub fn p256_spki() -> Vec<u8> {
+     let vk = P256Vk::from(p256_key());
+-    let point = vk.to_encoded_point(false);
++    let point = vk.to_sec1_point(false);
+     seq(&[seq(&[der_oid("1.2.840.10045.2.1"), der_oid("1.2.840.10045.3.1.7")]), bit_string(point.as_bytes())])
+ }
+ 
