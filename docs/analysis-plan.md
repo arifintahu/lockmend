@@ -90,3 +90,7 @@ For each project and new advisory that match, we report the share still matching
 
 ## Changes
 **23 Dec 2026, before any baseline or patch ran on these projects.** If a test run for a baseline or a patch hits the 20-minute limit, it is repeated once and the repeat is used. If the repeat also hits the limit, the result is a fail. Reason: at the original commit, one of the two test runs of `swc` and of `wealthfolio` hit the limit, so a slow run could look like a broken patch.
+
+**24 Dec 2026, after both baselines ran and before any patch was written.** A third baseline is added: the same `cargo upgrade` command without the full `cargo update`, so only the versions that must change do. A patch counts only if all three baselines fail. Reason: in `encore` and `swc`, the second baseline failed because `cargo update` moved an unrelated package.
+
+**Correction, 24 Dec 2026.** A second package also brings in a target package in 10 of the 11 eligible projects, not only in `Automattic/harper`. The first check missed copies that share the same version. The rule is unchanged: every copy must be fixed.
