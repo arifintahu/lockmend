@@ -1,0 +1,30 @@
+# Full run
+
+Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of the 17 projects are eligible. No upgrade or patch has run yet.
+
+**Result, 23 Dec 2026:** 11 of 17 are eligible (`eligible.csv`). The plan needs 8.
+
+| File | What it holds |
+|---|---|
+| `projects.txt` | Projects, commits and target packages from the plan |
+| `crates.txt` | Rust version and test arguments per project |
+| `Dockerfile` | Adds system libraries, Rust versions and a newer Git to the Gate 2 image (build that first, tagged `lockmend-gate2`) |
+| `fetch.sh`, `affected.py` | Clone at the planned commit and list the affected crates |
+| `fixes.sh` | Files a project's own setup would create or download |
+| `base.sh` | Build and test the original commit twice |
+| `passes.py` | Tests that passed in both runs, by name |
+| `logs/` | Raw output, created by a run and not published |
+
+## Choices the plan did not cover
+- Each project uses the Rust version it pins; no pin, or `stable`, means 1.100.1.
+- Optional features that pull in a target package are switched on. actix-web uses all features, as its own CI does.
+- `easytier-ohrs` is left out because it targets HarmonyOS.
+
+## Reruns
+The first pass found 6 eligible projects. Faults in our container were then fixed and those projects rerun: missing protobuf files, an old Git, files that builds download, linked test data, and wrong features for actix-web. Limits, source code, dependency versions and tests were never changed.
+
+warp and cockpit-tools were retried with fewer parallel jobs. Their main crate was still killed at 8 GB. meetily failed on setup, not size: more work might make it build.
+
+## Limits
+- Some failing tests come from the container, such as swc tests that need `mocha` and deno tests that need a helper program. They are not counted, so those projects are tested less than in their own CI.
+- wealthfolio's first test run and swc's second hit the 20-minute limit, so tests that had not finished are not counted.

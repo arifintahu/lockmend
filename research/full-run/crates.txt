@@ -1,0 +1,17 @@
+actix/actix-web|1.100.1|--workspace --all-features
+alphaXiv/OpenResearch|1.100.0|-p projects -p agents -p openresearch-cli
+atuinsh/atuin|1.98.0|-p atuin-client -p atuin-common --features atuin-common/sqlite
+Automattic/harper|1.100.1|-p harper-core
+EasyTier/EasyTier|1.95|-p easytier-core -p easytier-proto -p easytier --features easytier/dns-resolver
+encoredev/encore|1.100.1|-p encore-cli -p encore-daemon-api
+juspay/hyperswitch|1.100.1|-p common_utils -p oci_kms
+wealthfolio/wealthfolio|1.99.1|-p workspace-hack -p wealthfolio-storage-sqlite
+jlcodes99/cockpit-tools|1.100.1|-p cockpit-tools -p cockpit-core
+Zackriya-Solutions/meetily|1.100.1|-p meetily
+gitbutlerapp/gitbutler|1.98|-p but-feedback -p but-debug -p but
+surrealdb/surrealdb|1.95|-p surrealdb-mywire
+rerun-io/rerun|1.98.1|-p re_protos -p rerun_py --features re_protos/py
+vectordotdev/vector|1.100.0|-p vector -p vector-buffers --features vector/enrichment-tables-geoip,vector/enrichment-tables-mmdb
+warpdotdev/warp|1.100.1|-p warp
+denoland/deno|1.95.0|-p deno -p deno_node -p deno_net -p deno_node_crypto -p deno_crypto -p deno_fetch -p integration_tests -p test_server -p bsdiff_helper
+swc-project/swc|nightly-2026-10-08|-p xtask -p binding_core_node -p swc -p hstr -p swc_common -p swc_sourcemap -p swc_compiler_base -p swc_config -p swc_ecma_ast -p swc_ecma_codegen -p swc_ecma_parser -p testing -p swc_ecma_minifier -p swc_ecma_transforms_optimization -p swc_ecma_transforms_compat -p swc_ecma_transforms_testing -p swc_ecma_transforms_module -p swc_ecma_loader -p swc_ecma_transforms_typescript -p swc_ecma_transforms_proposal -p swc_ecma_preset_env -p swc_ecma_react_compiler -p swc_plugin_runner -p swc_css_utils -p swc_css_parser -p swc_css_prefixer -p swc_nodejs_common -p binding_html_node -p swc_html_utils -p swc_html_parser -p swc_html_minifier -p binding_html_wasm -p binding_nodejs_support_wasm -p binding_react_compiler_node -p swc_cli_impl -p dbg-swc -p swc_css_lints -p swc_ecma_lexer -p swc_estree_ast -p swc_estree_compat -p swc_plugin_backend_tests -p swc_ts_fast_strip_binding -p swc_xml_parser -p swc_native_addon_pack --features swc_ecma_loader/node
