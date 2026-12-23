@@ -1,0 +1,39 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index ca556dcec..605f50a5e 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -118,7 +118,7 @@ seq-macro = { version = "0.3", default-features = false }
+ serde = { version = "1.0.225", default-features = false }
+ serde-wasm-bindgen = { version = "0.6.5", default-features = false }
+ serde_derive = { version = "1.0.225", default-features = false }
+-serde_json = { version = "1.0.140", features = [
++serde_json = { version = "1.0.157", features = [
+   "alloc",
+ ], default-features = false }
+ sha1 = { version = "0.11.0", default-features = false }
+diff --git a/crates/swc_sourcemap/Cargo.toml b/crates/swc_sourcemap/Cargo.toml
+index 1baf53c2e..27978edde 100644
+--- a/crates/swc_sourcemap/Cargo.toml
++++ b/crates/swc_sourcemap/Cargo.toml
+@@ -22,7 +22,7 @@ if_chain         = "1.0.0"
+ rustc-hash       = "2.1.1"
+ scroll           = { version = "0.13.0", features = ["derive"], optional = true }
+ serde            = { version = "1.0.104", features = ["derive", "rc"] }
+-serde_json       = { version = "1.0.48", features = ["raw_value"] }
++serde_json       = { version = "1.0.157", features = ["raw_value"] }
+ unicode-id-start = "1"
+ url              = "2.1.1"
+ 
+diff --git a/tools/swc-native-addon-pack/Cargo.toml b/tools/swc-native-addon-pack/Cargo.toml
+index 39c6eb313..1886a4c1b 100644
+--- a/tools/swc-native-addon-pack/Cargo.toml
++++ b/tools/swc-native-addon-pack/Cargo.toml
+@@ -20,7 +20,7 @@ object = { version = "=0.36.7", default-features = false, features = [
+   "read",
+   "std",
+ ] }
+-serde_json = "=1.0.140"
++serde_json = "=1.0.157"
+ sha2 = "=0.10.9"
+ swc_native_addon = { path = "../../crates/swc_native_addon" }
+ tempfile = "=3.27.0"

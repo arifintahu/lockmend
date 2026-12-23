@@ -1,6 +1,6 @@
 # Full run
 
-Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of the 17 projects are eligible, and the first two baselines. No patch has been written.
+Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of the 17 projects are eligible, and all three baselines. No patch has been written.
 
 **Result, 23 Dec 2026:** 11 of 17 are eligible (`eligible.csv`). The plan needs 8.
 
@@ -12,6 +12,15 @@ Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of 
 | harper, surrealdb | still vulnerable | still vulnerable, through another package |
 | gitbutler | still vulnerable | does not compile, in its own code |
 | encore, swc | still vulnerable | does not compile, in an unrelated package that `cargo update` moved |
+
+**Baseline 3 (upgrade without the full `cargo update`), 24 Dec 2026:** fails on all 11 too.
+
+| Project | Result |
+|---|---|
+| actix-web, atuin, deno, EasyTier, hyperswitch, wealthfolio | does not resolve |
+| harper, surrealdb, gitbutler | still vulnerable, through another package |
+| encore | does not compile: its code generator, `connectrpc-build`, stays on the old version |
+| swc | builds, but 10 of 39,328 tests fail: the new `serde_json` prints `1e+21` where the old one printed `1e21` |
 
 | File | What it holds |
 |---|---|

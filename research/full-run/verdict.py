@@ -60,7 +60,7 @@ def verdict(repo, how, wanted):
     base = ok1 & ok2
     lost = (base - ok) | (bad - bad1 - bad2)
     if lost:
-        return "fail: tests", f"{len(lost)} of {len(base)} lost, e.g. {sorted(lost)[0]}"
+        return "fail: tests", f"{len(lost)} of {len(base)} lost, e.g. {min(lost)}"
     return "PASS", f"{len(base)} tests"
 
 
