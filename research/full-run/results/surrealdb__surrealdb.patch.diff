@@ -1,0 +1,1366 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 8c8dcc2..ac59a75 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -640,7 +640,7 @@ dependencies = [
+  "serde_json",
+  "serde_path_to_error",
+  "serde_urlencoded",
+- "sha1",
++ "sha1 0.10.7",
+  "sync_wrapper",
+  "tokio",
+  "tokio-tungstenite",
+@@ -737,6 +737,12 @@ version = "0.2.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "4c7f02d4ea65f2c1853089ffd8d2787bdbc63de2f0d29dedbcf8ccdfa0ccd4cf"
+ 
++[[package]]
++name = "base16ct"
++version = "1.0.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fd307490d624467aa6f74b0eabb77633d1f758a7b25f12bceb0b22e08d9726f6"
++
+ [[package]]
+ name = "base64"
+ version = "0.22.1"
+@@ -1277,8 +1283,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7b77c319abfd5219629c45c34c89ba945ed3c5e49fcde9d16b6c3885f118a730"
+ dependencies = [
+  "const-oid 0.9.6",
+- "der",
+- "spki",
++ "der 0.7.10",
++ "spki 0.7.3",
+  "x509-cert",
+ ]
+ 
+@@ -1767,6 +1773,23 @@ dependencies = [
+  "zeroize",
+ ]
+ 
++[[package]]
++name = "crypto-bigint"
++version = "0.7.12"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c20ddcb723ddbfd26159cd407e040dcfd3b07b1021a0d9548a8a63d3bdd47ddd"
++dependencies = [
++ "cpubits",
++ "ctutils",
++ "getrandom 0.4.3",
++ "hybrid-array",
++ "num-traits",
++ "rand_core 0.10.1",
++ "serdect",
++ "subtle",
++ "zeroize",
++]
++
+ [[package]]
+ name = "crypto-common"
+ version = "0.1.7"
+@@ -1783,7 +1806,19 @@ version = "0.2.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
+ dependencies = [
++ "getrandom 0.4.3",
+  "hybrid-array",
++ "rand_core 0.10.1",
++]
++
++[[package]]
++name = "crypto-primes"
++version = "0.7.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "3633a51a39c69ebbaa4feaa694bd83d241e4093901c84a0963b19d9bb3f0cf8f"
++dependencies = [
++ "crypto-bigint 0.7.12",
++ "rand_core 0.10.1",
+ ]
+ 
+ [[package]]
+@@ -1835,11 +1870,12 @@ dependencies = [
+ 
+ [[package]]
+ name = "ctutils"
+-version = "0.4.5"
++version = "0.4.9"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "38d28fb6aa7dd680b3ffd1a3e64e115c177bdba63c0ae7f9cd48129ff05c4fa0"
++checksum = "46e5308b8efe0682b61acf9a49226e64aadfad52dfe9d6e21566550b0bc3ae13"
+ dependencies = [
+  "cmov",
++ "subtle",
+ ]
+ 
+ [[package]]
+@@ -1858,7 +1894,22 @@ dependencies = [
+  "cpufeatures 0.2.17",
+  "curve25519-dalek-derive",
+  "digest 0.10.7",
+- "fiat-crypto",
++ "fiat-crypto 0.2.9",
++ "rustc_version",
++ "subtle",
++]
++
++[[package]]
++name = "curve25519-dalek"
++version = "5.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "94c1aa5a9b7626ed65ac0cf5ea9d4f1547af89017fbac20bd4de40022fff516f"
++dependencies = [
++ "cfg-if",
++ "cpufeatures 0.3.1",
++ "curve25519-dalek-derive",
++ "digest 0.11.3",
++ "fiat-crypto 0.3.0",
+  "rustc_version",
+  "subtle",
+  "zeroize",
+@@ -2102,7 +2153,18 @@ dependencies = [
+  "const-oid 0.9.6",
+  "der_derive",
+  "flagset",
+- "pem-rfc7468",
++ "pem-rfc7468 0.7.0",
++ "zeroize",
++]
++
++[[package]]
++name = "der"
++version = "0.8.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6a996a108feb8b427a6e12fcf6af4aa83409b79d72c15337d7741368131ee004"
++dependencies = [
++ "const-oid 0.10.2",
++ "pem-rfc7468 1.0.0",
+  "zeroize",
+ ]
+ 
+@@ -2313,12 +2375,26 @@ version = "0.16.9"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ee27f32b5c5292967d2d4a9d7f1e0b0aed2c15daded5a60300e4abb9d8020bca"
+ dependencies = [
+- "der",
++ "der 0.7.10",
+  "digest 0.10.7",
+- "elliptic-curve",
+- "rfc6979",
+- "signature",
+- "spki",
++ "elliptic-curve 0.13.8",
++ "rfc6979 0.4.0",
++ "signature 2.2.0",
++]
++
++[[package]]
++name = "ecdsa"
++version = "0.17.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b31635845eb6b8be1cc614f7362b617641f5cac177e88da15cc759461c832d53"
++dependencies = [
++ "der 0.8.3",
++ "digest 0.11.3",
++ "elliptic-curve 0.14.3",
++ "rfc6979 0.6.0",
++ "signature 3.0.0",
++ "spki 0.8.1",
++ "zeroize",
+ ]
+ 
+ [[package]]
+@@ -2326,9 +2402,18 @@ name = "ed25519"
+ version = "2.2.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "115531babc129696a58c64a4fef0a8bf9e9698629fb97e9e40767d235cfbcd53"
++dependencies = [
++ "signature 2.2.0",
++]
++
++[[package]]
++name = "ed25519"
++version = "3.0.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "29fcf32e6c73d1079f83ab4d782de2d81620346a5f38c6237a86a22f8368980a"
+ dependencies = [
+  "pkcs8",
+- "signature",
++ "signature 3.0.0",
+ ]
+ 
+ [[package]]
+@@ -2337,11 +2422,22 @@ version = "2.2.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "70e796c081cee67dc755e1a36a0a172b897fab85fc3f6bc48307991f64e4eca9"
+ dependencies = [
+- "curve25519-dalek",
+- "ed25519",
+- "serde",
++ "curve25519-dalek 4.1.3",
++ "ed25519 2.2.3",
+  "sha2 0.10.9",
+  "subtle",
++]
++
++[[package]]
++name = "ed25519-dalek"
++version = "3.0.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6ebaa1a2bf1290ab3bfe5a7b771d050ebffab2711c19a81691c683a5144a25de"
++dependencies = [
++ "curve25519-dalek 5.1.0",
++ "ed25519 3.0.0",
++ "sha2 0.11.1",
++ "subtle",
+  "zeroize",
+ ]
+ 
+@@ -2377,17 +2473,35 @@ version = "0.13.8"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "b5e6043086bf7973472e0c7dff2142ea0b680d30e18d9cc40f267efbf222bd47"
+ dependencies = [
+- "base16ct",
+- "crypto-bigint",
++ "base16ct 0.2.0",
++ "crypto-bigint 0.5.5",
+  "digest 0.10.7",
+- "ff",
++ "ff 0.13.1",
+  "generic-array 0.14.7",
+- "group",
+- "hkdf 0.12.4",
+- "pem-rfc7468",
+- "pkcs8",
++ "group 0.13.0",
+  "rand_core 0.6.4",
+- "sec1",
++ "sec1 0.7.3",
++ "subtle",
++ "zeroize",
++]
++
++[[package]]
++name = "elliptic-curve"
++version = "0.14.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "900f37e7e18d74a2347389af6cd69e3a30d5cc9e697f40004865679aa75e9c7c"
++dependencies = [
++ "base16ct 1.0.0",
++ "crypto-bigint 0.7.12",
++ "crypto-common 0.2.2",
++ "digest 0.11.3",
++ "ff 0.14.0",
++ "group 0.14.0",
++ "hybrid-array",
++ "pem-rfc7468 1.0.0",
++ "pkcs8",
++ "rand_core 0.10.1",
++ "sec1 0.8.1",
+  "subtle",
+  "zeroize",
+ ]
+@@ -2548,12 +2662,28 @@ dependencies = [
+  "subtle",
+ ]
+ 
++[[package]]
++name = "ff"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a1f686ab92a9fb0eaf188f6c6c87b89490baa6fdb0db4544ba4dc47f7942489f"
++dependencies = [
++ "rand_core 0.10.1",
++ "subtle",
++]
++
+ [[package]]
+ name = "fiat-crypto"
+ version = "0.2.9"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d"
+ 
++[[package]]
++name = "fiat-crypto"
++version = "0.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "64cd1e32ddd350061ae6edb1b082d7c54915b5c672c389143b9a63403a109f24"
++
+ [[package]]
+ name = "filetime"
+ version = "0.2.29"
+@@ -2982,11 +3112,22 @@ version = "0.13.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f0f9ef7462f7c099f518d754361858f86d8a07af53ba9af0fe635bbccb151a63"
+ dependencies = [
+- "ff",
++ "ff 0.13.1",
+  "rand_core 0.6.4",
+  "subtle",
+ ]
+ 
++[[package]]
++name = "group"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "7fd1a1c7a5206c5b7a3f5a0d7ccd3ff85d0c8f5133d62a02680255b0004af5f4"
++dependencies = [
++ "ff 0.14.0",
++ "rand_core 0.10.1",
++ "subtle",
++]
++
+ [[package]]
+ name = "h2"
+ version = "0.4.20"
+@@ -3112,7 +3253,7 @@ dependencies = [
+  "http",
+  "httpdate",
+  "mime",
+- "sha1",
++ "sha1 0.10.7",
+ ]
+ 
+ [[package]]
+@@ -3183,15 +3324,6 @@ version = "0.4.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
+ 
+-[[package]]
+-name = "hkdf"
+-version = "0.12.4"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "7b5f8eb2ad728638ea2c7d47a21db23b7b58a72ed6a38256b8a1849f15fbbdf7"
+-dependencies = [
+- "hmac 0.12.1",
+-]
+-
+ [[package]]
+ name = "hkdf"
+ version = "0.13.0"
+@@ -3296,7 +3428,9 @@ version = "0.4.15"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "27f864f10dfb56725ce5ce5472bc52252c8f93a4ab86327122cebf62c5f59a17"
+ dependencies = [
++ "subtle",
+  "typenum",
++ "zeroize",
+ ]
+ 
+ [[package]]
+@@ -3828,25 +3962,24 @@ dependencies = [
+ 
+ [[package]]
+ name = "jsonwebtoken"
+-version = "10.4.0"
++version = "12.0.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "eba32bfb4ffdeaca3e34431072faf01745c9b26d25504aa7a6cf5684334fc4fc"
++checksum = "f347a975eb5fa8f5c4eadce6c1152c11c326cf32cf839fb64ff12d5cb8f4ce8b"
+ dependencies = [
+  "aws-lc-rs",
+- "base64 0.22.1",
+- "ed25519-dalek",
+- "getrandom 0.2.17",
+- "hmac 0.12.1",
++ "base64 0.23.1",
++ "ed25519-dalek 3.0.0",
++ "getrandom 0.4.3",
++ "hmac 0.13.0",
+  "js-sys",
+- "p256",
+- "p384",
+- "pem 3.0.6",
+- "rand 0.8.8",
++ "p256 0.14.0",
++ "p384 0.14.0",
++ "pem",
+  "rsa",
+  "serde",
+  "serde_json",
+- "sha2 0.10.9",
+- "signature",
++ "sha2 0.11.1",
++ "signature 3.0.0",
+  "simple_asn1",
+  "zeroize",
+ ]
+@@ -3856,9 +3989,6 @@ name = "lazy_static"
+ version = "1.5.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
+-dependencies = [
+- "spin 0.9.9",
+-]
+ 
+ [[package]]
+ name = "leb128"
+@@ -4535,22 +4665,6 @@ dependencies = [
+  "num-traits",
+ ]
+ 
+-[[package]]
+-name = "num-bigint-dig"
+-version = "0.8.6"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e661dda6640fad38e827a6d4a310ff4763082116fe217f279885c97f511bb0b7"
+-dependencies = [
+- "lazy_static",
+- "libm",
+- "num-integer",
+- "num-iter",
+- "num-traits",
+- "rand 0.8.8",
+- "smallvec",
+- "zeroize",
+-]
+-
+ [[package]]
+ name = "num-complex"
+ version = "0.4.6"
+@@ -4575,16 +4689,6 @@ dependencies = [
+  "num-traits",
+ ]
+ 
+-[[package]]
+-name = "num-iter"
+-version = "0.1.46"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c92800bd69a1eac91786bcfe9da64a897eb72911b8dc3095decbd07429e8048b"
+-dependencies = [
+- "num-integer",
+- "num-traits",
+-]
+-
+ [[package]]
+ name = "num-traits"
+ version = "0.2.19"
+@@ -4858,24 +4962,51 @@ version = "0.13.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "c9863ad85fa8f4460f9c48cb909d38a0d689dba1f6f6988a5e3e0d31071bcd4b"
+ dependencies = [
+- "ecdsa",
+- "elliptic-curve",
+- "primeorder",
++ "ecdsa 0.16.9",
++ "elliptic-curve 0.13.8",
++ "primeorder 0.13.6",
+  "sha2 0.10.9",
+ ]
+ 
++[[package]]
++name = "p256"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d2c9239b2dbc807adbbe147e8cf72ea7450c3a0aabe62cb8e75ff4ec22e1f72a"
++dependencies = [
++ "ecdsa 0.17.1",
++ "elliptic-curve 0.14.3",
++ "primefield",
++ "primeorder 0.14.0",
++ "sha2 0.11.1",
++]
++
+ [[package]]
+ name = "p384"
+ version = "0.13.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "fe42f1670a52a47d448f14b6a5c61dd78fce51856e68edaa38f7ae3a46b8d6b6"
+ dependencies = [
+- "ecdsa",
+- "elliptic-curve",
+- "primeorder",
++ "ecdsa 0.16.9",
++ "elliptic-curve 0.13.8",
++ "primeorder 0.13.6",
+  "sha2 0.10.9",
+ ]
+ 
++[[package]]
++name = "p384"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d17b851e6b3e378ab4ecb07fa2ed23f4d15f075735f8fec9fa1e7bdce5f8301f"
++dependencies = [
++ "ecdsa 0.17.1",
++ "elliptic-curve 0.14.3",
++ "fiat-crypto 0.3.0",
++ "primefield",
++ "primeorder 0.14.0",
++ "sha2 0.11.1",
++]
++
+ [[package]]
+ name = "page_size"
+ version = "0.6.0"
+@@ -4972,16 +5103,6 @@ version = "0.1.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "4ec91767ecc0a0bbe558ce8c9da33c068066c57ecc8bb8477ef8c1ad3ef77c27"
+ 
+-[[package]]
+-name = "pem"
+-version = "3.0.6"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1d30c53c26bc5b31a98cd02d20f25a7c8567146caf63ed593a9d87b2775291be"
+-dependencies = [
+- "base64 0.22.1",
+- "serde_core",
+-]
+-
+ [[package]]
+ name = "pem"
+ version = "4.0.0"
+@@ -5001,6 +5122,15 @@ dependencies = [
+  "base64ct",
+ ]
+ 
++[[package]]
++name = "pem-rfc7468"
++version = "1.0.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a6305423e0e7738146434843d1694d621cce767262b2a86910beab705e4493d9"
++dependencies = [
++ "base64ct",
++]
++
+ [[package]]
+ name = "percent-encoding"
+ version = "2.3.2"
+@@ -5127,23 +5257,22 @@ checksum = "13bee6c73da26345c729282832b60b0363cf3dd9f4bfd81d8551b7a1c889a113"
+ 
+ [[package]]
+ name = "pkcs1"
+-version = "0.7.5"
++version = "0.8.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c8ffb9f10fa047879315e6625af03c164b16962a5368d724ed16323b68ace47f"
++checksum = "6250dd7321adbe93d12b750aee0ced159fd13e77f625edcdf1cb6f83cd99f650"
+ dependencies = [
+- "der",
+- "pkcs8",
+- "spki",
++ "der 0.8.3",
++ "spki 0.8.1",
+ ]
+ 
+ [[package]]
+ name = "pkcs8"
+-version = "0.10.2"
++version = "0.11.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "f950b2377845cebe5cf8b5165cb3cc1a5e0fa5cfa3e1f7f55707d8fd82e0a7b7"
++checksum = "451913da69c775a56034ea8d9003d27ee8948e12443eae7c038ba100a4f21cb7"
+ dependencies = [
+- "der",
+- "spki",
++ "der 0.8.3",
++ "spki 0.8.1",
+ ]
+ 
+ [[package]]
+@@ -5351,13 +5480,40 @@ dependencies = [
+  "syn 3.0.9",
+ ]
+ 
++[[package]]
++name = "primefield"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "c555a6e4eb7d4e158fcb028c835c3b8642206ddc279b5c6b202ef9a8bdb592f4"
++dependencies = [
++ "crypto-bigint 0.7.12",
++ "crypto-common 0.2.2",
++ "ff 0.14.0",
++ "rand_core 0.10.1",
++ "subtle",
++ "zeroize",
++]
++
+ [[package]]
+ name = "primeorder"
+ version = "0.13.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "353e1ca18966c16d9deb1c69278edbc5f194139612772bd9537af60ac231e1e6"
+ dependencies = [
+- "elliptic-curve",
++ "elliptic-curve 0.13.8",
++]
++
++[[package]]
++name = "primeorder"
++version = "0.14.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "5c9f42978c78a00e3d68f69fc03e57a234debae69da4020a4fb588fcdcd07b06"
++dependencies = [
++ "elliptic-curve 0.14.3",
++ "once_cell",
++ "primefield",
++ "serdect",
++ "wnaf",
+ ]
+ 
+ [[package]]
+@@ -5776,7 +5932,7 @@ version = "0.14.10"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8774e05a7d0de114588e6a28fe7e71694b82614ed569d86d8b389dfbc98b8ad8"
+ dependencies = [
+- "pem 4.0.0",
++ "pem",
+  "ring",
+  "rustls-pki-types",
+  "time",
+@@ -5983,6 +6139,16 @@ dependencies = [
+  "subtle",
+ ]
+ 
++[[package]]
++name = "rfc6979"
++version = "0.6.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b4a459cddafb3fe76b31fd8f1108007566c40301feb64dc7b54656eb7388172b"
++dependencies = [
++ "crypto-bigint 0.7.12",
++ "hmac 0.13.0",
++]
++
+ [[package]]
+ name = "ring"
+ version = "0.17.14"
+@@ -6157,21 +6323,22 @@ dependencies = [
+ 
+ [[package]]
+ name = "rsa"
+-version = "0.9.10"
++version = "0.10.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "b8573f03f5883dcaebdfcf4725caa1ecb9c15b2ef50c43a07b816e06799bb12d"
++checksum = "23e77fd77e0dea28b3011fd62d15445b7de7959333b0276d930e03be0f755699"
+ dependencies = [
+- "const-oid 0.9.6",
+- "digest 0.10.7",
+- "num-bigint-dig",
+- "num-integer",
+- "num-traits",
++ "const-oid 0.10.2",
++ "crypto-bigint 0.7.12",
++ "crypto-common 0.2.2",
++ "crypto-primes",
++ "digest 0.11.3",
++ "hmac 0.13.0",
+  "pkcs1",
+  "pkcs8",
+- "rand_core 0.6.4",
+- "signature",
+- "spki",
+- "subtle",
++ "rand_core 0.10.1",
++ "sha2 0.11.1",
++ "signature 3.0.0",
++ "spki 0.8.1",
+  "zeroize",
+ ]
+ 
+@@ -6574,10 +6741,23 @@ version = "0.7.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d3e97a565f76233a6003f9f5c54be1d9c5bdfa3eccfb189469f11ec4901c47dc"
+ dependencies = [
+- "base16ct",
+- "der",
++ "base16ct 0.2.0",
++ "der 0.7.10",
+  "generic-array 0.14.7",
+- "pkcs8",
++ "subtle",
++ "zeroize",
++]
++
++[[package]]
++name = "sec1"
++version = "0.8.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d56d437c2f19203ce5f7122e507831de96f3d2d4d3be5af44a0b0a09d8a80e4d"
++dependencies = [
++ "base16ct 1.0.0",
++ "ctutils",
++ "der 0.8.3",
++ "hybrid-array",
+  "subtle",
+  "zeroize",
+ ]
+@@ -6755,6 +6935,16 @@ dependencies = [
+  "serde",
+ ]
+ 
++[[package]]
++name = "serdect"
++version = "0.4.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "66cf8fedced2fcf12406bcb34223dffb92eaf34908ede12fed414c82b7f00b3e"
++dependencies = [
++ "base16ct 1.0.0",
++ "serde",
++]
++
+ [[package]]
+ name = "serial_test"
+ version = "4.0.1"
+@@ -6791,6 +6981,17 @@ dependencies = [
+  "digest 0.10.7",
+ ]
+ 
++[[package]]
++name = "sha1"
++version = "0.11.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "aacc4cc499359472b4abe1bf11d0b12e688af9a805fa5e3016f9a386dc2d0214"
++dependencies = [
++ "cfg-if",
++ "cpufeatures 0.3.1",
++ "digest 0.11.3",
++]
++
+ [[package]]
+ name = "sha2"
+ version = "0.10.9"
+@@ -6866,6 +7067,16 @@ dependencies = [
+  "rand_core 0.6.4",
+ ]
+ 
++[[package]]
++name = "signature"
++version = "3.0.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "28d567dcbaf0049cb8ac2608a76cd95ff9e4412e1899d389ee400918ca7537f5"
++dependencies = [
++ "digest 0.11.3",
++ "rand_core 0.10.1",
++]
++
+ [[package]]
+ name = "sigstore-bundle"
+ version = "0.15.0"
+@@ -6885,12 +7096,12 @@ checksum = "5cf3186b87f0bfbe7e2968e844d5e8053d36e9106601a0fe988aa5be928c314a"
+ dependencies = [
+  "aws-lc-rs",
+  "const-oid 0.9.6",
+- "der",
++ "der 0.7.10",
+  "futures-io",
+  "jiff",
+  "rustls-pki-types",
+  "sigstore-types",
+- "spki",
++ "spki 0.7.3",
+  "thiserror 2.0.21",
+  "x509-cert",
+ ]
+@@ -7003,7 +7214,7 @@ checksum = "c51d5bafa5abd35c60e99249a954d7092376114b02d9b9acaa355e130a87c24e"
+ dependencies = [
+  "cms",
+  "const-oid 0.9.6",
+- "der",
++ "der 0.7.10",
+  "hex",
+  "jiff",
+  "rand 0.10.3",
+@@ -7046,7 +7257,7 @@ dependencies = [
+  "base64 0.23.1",
+  "hex",
+  "jiff",
+- "pem 4.0.0",
++ "pem",
+  "serde",
+  "serde_json",
+  "thiserror 2.0.21",
+@@ -7194,7 +7405,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "d91ed6c858b01f942cd56b37a94b3e0a1798290327d1236e4d9cf4eaca44d29d"
+ dependencies = [
+  "base64ct",
+- "der",
++ "der 0.7.10",
++]
++
++[[package]]
++name = "spki"
++version = "0.8.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "7ef958a98b9d5da290cfc78946e9f3e61e1e62a18db0d92cac0b83cc161491a9"
++dependencies = [
++ "base64ct",
++ "der 0.8.3",
+ ]
+ 
+ [[package]]
+@@ -7227,7 +7448,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "eb9242b9ef4108a78e8cd1a2c98e193ef372437f8c22be363075233321dd4a15"
+ dependencies = [
+  "base64ct",
+- "pem-rfc7468",
++ "pem-rfc7468 0.7.0",
+  "sha2 0.10.9",
+ ]
+ 
+@@ -7237,12 +7458,12 @@ version = "0.6.7"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3b86f5297f0f04d08cabaa0f6bff7cb6aec4d9c3b49d87990d63da9d9156a8c3"
+ dependencies = [
+- "ed25519-dalek",
+- "p256",
++ "ed25519-dalek 2.2.0",
++ "p256 0.13.2",
+  "rand_core 0.6.4",
+- "sec1",
++ "sec1 0.7.3",
+  "sha2 0.10.9",
+- "signature",
++ "signature 2.2.0",
+  "ssh-cipher",
+  "ssh-encoding",
+  "subtle",
+@@ -7681,7 +7902,7 @@ dependencies = [
+  "serde",
+  "serde_json",
+  "serial_test",
+- "sha1",
++ "sha1 0.10.7",
+  "sha2 0.10.9",
+  "slotmap",
+  "smallvec",
+@@ -8114,13 +8335,14 @@ dependencies = [
+  "anyhow",
+  "axum-server",
+  "bytes",
++ "getrandom 0.4.3",
+  "rand 0.9.5",
+  "rcgen",
+  "ring",
+  "rsa",
+  "rustls-pki-types",
+- "sha1",
+- "sha2 0.10.9",
++ "sha1 0.11.0",
++ "sha2 0.11.1",
+  "surrealdb-common",
+  "surrealdb-core",
+  "surrealdb-datastore",
+@@ -8314,7 +8536,7 @@ dependencies = [
+  "rust_decimal",
+  "scrypt",
+  "semver",
+- "sha1",
++ "sha1 0.10.7",
+  "sha2 0.10.9",
+  "strsim",
+  "surrealdb-cnf",
+@@ -8622,13 +8844,13 @@ name = "surrealism-verify"
+ version = "0.8.0-nightly"
+ dependencies = [
+  "base64 0.22.1",
+- "ed25519-dalek",
+- "p256",
+- "p384",
++ "ed25519-dalek 2.2.0",
++ "p256 0.13.2",
++ "p384 0.13.1",
+  "serde",
+  "serde_json",
+  "sha2 0.10.9",
+- "signature",
++ "signature 2.2.0",
+  "sigstore-verify",
+  "ssh-key",
+  "thiserror 2.0.21",
+@@ -8650,7 +8872,7 @@ dependencies = [
+  "crc32fast",
+  "getrandom 0.3.4",
+  "getrandom 0.4.3",
+- "hkdf 0.13.0",
++ "hkdf",
+  "js-sys",
+  "libc",
+  "lz4_flex",
+@@ -9560,7 +9782,7 @@ dependencies = [
+  "rand 0.9.5",
+  "rustls",
+  "rustls-pki-types",
+- "sha1",
++ "sha1 0.10.7",
+  "thiserror 2.0.21",
+  "url",
+ ]
+@@ -10984,6 +11206,18 @@ dependencies = [
+  "wast 35.0.2",
+ ]
+ 
++[[package]]
++name = "wnaf"
++version = "0.14.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "795ca18b3fdb5e62bf982199278341ddcf7ebf7d32e25e212ad05d496e95f6fa"
++dependencies = [
++ "ff 0.14.0",
++ "group 0.14.0",
++ "hybrid-array",
++ "primefield",
++]
++
+ [[package]]
+ name = "writeable"
+ version = "0.6.4"
+@@ -10997,8 +11231,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "1301e935010a701ae5f8655edc0ad17c44bad3ac5ce8c39185f75453b720ae94"
+ dependencies = [
+  "const-oid 0.9.6",
+- "der",
+- "spki",
++ "der 0.7.10",
++ "spki 0.7.3",
+  "tls_codec",
+ ]
+ 
+diff --git a/Cargo.toml b/Cargo.toml
+index 7d92776..1ee874f 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -212,7 +212,7 @@ jemallocator = { version = "0.7.0", package = "tikv-jemallocator" }
+ # requested size. Version-matched to `jemallocator`, which owns the vendored
+ # jemalloc build.
+ jemalloc-sys = { version = "0.7.1", package = "tikv-jemalloc-sys" }
+-jsonwebtoken = { version = "10.4.0", default-features = false, features = ["use_pem"] }
++jsonwebtoken = { version = "12.0.0", default-features = false, features = ["use_pem"] }
+ js-sys = { version = "0.3.106", default-features = false }
+ logos = "0.16.1" # TODO: pin version
+ md-5 = "0.10.6"
+@@ -258,7 +258,7 @@ reqwest = { version = "0.13.5", default-features = false }
+ ring = "0.17.14"
+ rmcp = { version = "3.5", default-features = false }
+ roaring = "0.11.5"
+-rsa = "0.9.10"
++rsa = "0.10.0"
+ rustls = { version = "0.23.46", default-features = false, features = ["logging", "std", "tls12"] }
+ rust_decimal = "1.43.0"
+ lindera = { version = "6.2.0", default-features = false, features = ["mmap"] }
+diff --git a/surrealdb/core/src/err/behaviour_pins.rs b/surrealdb/core/src/err/behaviour_pins.rs
+index 3bd3306..b4c7b67 100644
+--- a/surrealdb/core/src/err/behaviour_pins.rs
++++ b/surrealdb/core/src/err/behaviour_pins.rs
+@@ -82,7 +82,7 @@ mod expired_token {
+ 
+ 	async fn verify_failure(claims: Claims) -> anyhow::Error {
+ 		let ds = datastore_with_jwt_access().await;
+-		let key = EncodingKey::from_secret(SECRET.as_ref());
++		let key = EncodingKey::from_secret(SECRET.as_ref()).unwrap();
+ 		let enc = encode(&HEADER, &claims, &key).unwrap();
+ 		let mut sess = Session::default();
+ 		token(&ds, &mut sess, &enc).await.expect_err("token should have been rejected")
+diff --git a/surrealdb/core/src/iam/issue.rs b/surrealdb/core/src/iam/issue.rs
+index e7a4d2a..23fa688 100644
+--- a/surrealdb/core/src/iam/issue.rs
++++ b/surrealdb/core/src/iam/issue.rs
+@@ -10,9 +10,9 @@ use crate::iam::Error as AuthError;
+ 
+ pub(crate) fn config(alg: catalog::Algorithm, key: &str) -> Result<EncodingKey> {
+ 	match alg {
+-		catalog::Algorithm::Hs256 => Ok(EncodingKey::from_secret(key.as_ref())),
+-		catalog::Algorithm::Hs384 => Ok(EncodingKey::from_secret(key.as_ref())),
+-		catalog::Algorithm::Hs512 => Ok(EncodingKey::from_secret(key.as_ref())),
++		catalog::Algorithm::Hs256 => Ok(EncodingKey::from_secret(key.as_ref())?),
++		catalog::Algorithm::Hs384 => Ok(EncodingKey::from_secret(key.as_ref())?),
++		catalog::Algorithm::Hs512 => Ok(EncodingKey::from_secret(key.as_ref())?),
+ 		catalog::Algorithm::EdDSA => Ok(EncodingKey::from_ed_pem(key.as_ref())?),
+ 		catalog::Algorithm::Es256 => Ok(EncodingKey::from_ec_pem(key.as_ref())?),
+ 		catalog::Algorithm::Es384 => Ok(EncodingKey::from_ec_pem(key.as_ref())?),
+diff --git a/surrealdb/core/src/iam/jwks.rs b/surrealdb/core/src/iam/jwks.rs
+index 94921ff..7b43373 100644
+--- a/surrealdb/core/src/iam/jwks.rs
++++ b/surrealdb/core/src/iam/jwks.rs
+@@ -135,6 +135,11 @@ pub(super) async fn config(
+ 				warn!("Unspported value for parameter 'alg' in JWK object: '{:?}'", alg);
+ 				bail!(AuthError::InvalidAuth); // Return opaque error
+ 			}
++			// The enumeration is non-exhaustive: reject any algorithm added later
++			_ => {
++				warn!("Unspported value for parameter 'alg' in JWK object: '{:?}'", alg);
++				bail!(AuthError::InvalidAuth); // Return opaque error
++			}
+ 		},
+ 		// If not specified, use the algorithm provided in the token header
+ 		// It is critical that the JWT library prevents the "none" algorithm from being used
+@@ -178,6 +183,10 @@ pub(super) async fn config(
+ 					);
+ 					bail!(AuthError::InvalidAuth); // Return opaque error
+ 				}
++				(_, _) => {
++					warn!("Unsupported key type in JWK object");
++					bail!(AuthError::InvalidAuth); // Return opaque error
++				}
+ 			}
+ 		}
+ 	};
+diff --git a/surrealdb/core/src/iam/signin.rs b/surrealdb/core/src/iam/signin.rs
+index 7ed4929..f9b98b6 100644
+--- a/surrealdb/core/src/iam/signin.rs
++++ b/surrealdb/core/src/iam/signin.rs
+@@ -503,7 +503,7 @@ pub async fn db_user(
+ 	match verify_db_creds(kvs, &ns, &db, &user, &pass).await {
+ 		Ok(u) => {
+ 			// Create the authentication key
+-			let key = EncodingKey::from_secret(u.code.as_ref());
++			let key = EncodingKey::from_secret(u.code.as_ref())?;
+ 			// Create the authentication claim
+ 			let val = Claims {
+ 				iss: Some(SERVER_NAME.to_owned()),
+@@ -594,7 +594,7 @@ pub async fn ns_user(
+ 	match verify_ns_creds(kvs, &ns, &user, &pass).await {
+ 		Ok(u) => {
+ 			// Create the authentication key
+-			let key = EncodingKey::from_secret(u.code.as_ref());
++			let key = EncodingKey::from_secret(u.code.as_ref())?;
+ 			// Create the authentication claim
+ 			let val = Claims {
+ 				iss: Some(SERVER_NAME.to_owned()),
+@@ -652,7 +652,7 @@ pub async fn root_user(
+ 	match verify_root_creds(kvs, &user, &pass).await {
+ 		Ok(u) => {
+ 			// Create the authentication key
+-			let key = EncodingKey::from_secret(u.code.as_ref());
++			let key = EncodingKey::from_secret(u.code.as_ref())?;
+ 			// Create the authentication claim
+ 			let val = Claims {
+ 				iss: Some(SERVER_NAME.to_owned()),
+@@ -2021,7 +2021,7 @@ dn/RsYEONbwQSjIfMPkvxF+8HQ==
+ 			let mut val = Validation::new(Algorithm::HS512);
+ 			val.set_audience(&["surrealdb-test"]);
+ 			let token_data =
+-				decode::<Claims>(token, &DecodingKey::from_secret("secret".as_ref()), &val)
++				decode::<Claims>(token, &DecodingKey::from_secret("secret".as_ref()).unwrap(), &val)
+ 					.unwrap();
+ 			match token_data.claims.aud {
+ 				Some(Audience::Single(aud)) => assert_eq!(aud, "surrealdb-test"),
+@@ -2097,7 +2097,7 @@ dn/RsYEONbwQSjIfMPkvxF+8HQ==
+ 			let mut val = Validation::new(Algorithm::HS512);
+ 			val.set_audience(&["aud1"]);
+ 			let token_data =
+-				decode::<Claims>(token, &DecodingKey::from_secret("secret".as_ref()), &val)
++				decode::<Claims>(token, &DecodingKey::from_secret("secret".as_ref()).unwrap(), &val)
+ 					.unwrap();
+ 			match token_data.claims.aud {
+ 				Some(Audience::Multiple(aud)) => {
+diff --git a/surrealdb/core/src/iam/verify.rs b/surrealdb/core/src/iam/verify.rs
+index fda3ad9..32347cb 100644
+--- a/surrealdb/core/src/iam/verify.rs
++++ b/surrealdb/core/src/iam/verify.rs
+@@ -38,13 +38,13 @@ const NBF_LEEWAY_SECS: i64 = 60;
+ fn decode_key(alg: catalog::Algorithm, key: &[u8]) -> Result<(DecodingKey, Validation)> {
+ 	let (dec, mut val) = match alg {
+ 		catalog::Algorithm::Hs256 => {
+-			(DecodingKey::from_secret(key), Validation::new(jsonwebtoken::Algorithm::HS256))
++			(DecodingKey::from_secret(key)?, Validation::new(jsonwebtoken::Algorithm::HS256))
+ 		}
+ 		catalog::Algorithm::Hs384 => {
+-			(DecodingKey::from_secret(key), Validation::new(jsonwebtoken::Algorithm::HS384))
++			(DecodingKey::from_secret(key)?, Validation::new(jsonwebtoken::Algorithm::HS384))
+ 		}
+ 		catalog::Algorithm::Hs512 => {
+-			(DecodingKey::from_secret(key), Validation::new(jsonwebtoken::Algorithm::HS512))
++			(DecodingKey::from_secret(key)?, Validation::new(jsonwebtoken::Algorithm::HS512))
+ 		}
+ 		catalog::Algorithm::EdDSA => {
+ 			(DecodingKey::from_ed_pem(key)?, Validation::new(jsonwebtoken::Algorithm::EdDSA))
+@@ -1621,7 +1621,7 @@ mod tests {
+ 		claims.roles = roles.clone().map(|roles| roles.into_iter().map(String::from).collect());
+ 
+ 		// Create the token
+-		let key = EncodingKey::from_secret(key.as_ref());
++		let key = EncodingKey::from_secret(key.as_ref()).unwrap();
+ 		let enc = encode(&HEADER, &claims, &key).unwrap();
+ 
+ 		// Authenticate with the token
+@@ -1719,7 +1719,7 @@ mod tests {
+ 		};
+ 
+ 		// Create the token
+-		let key = EncodingKey::from_secret("secret".as_ref());
++		let key = EncodingKey::from_secret("secret".as_ref()).unwrap();
+ 		let enc = encode(&HEADER, &claims, &key).unwrap();
+ 
+ 		// Authenticate with the token
+@@ -1791,7 +1791,7 @@ mod tests {
+ 		};
+ 
+ 		// Create the token
+-		let key = EncodingKey::from_secret("secret".as_ref());
++		let key = EncodingKey::from_secret("secret".as_ref()).unwrap();
+ 		let enc = encode(&HEADER, &claims, &key).unwrap();
+ 
+ 		// Authenticate with the token
+@@ -1846,7 +1846,7 @@ mod tests {
+ 		};
+ 
+ 		// Create the token
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		let enc = encode(&HEADER, &claims, &key).unwrap();
+ 
+ 		// Authenticate with the token
+@@ -1915,7 +1915,7 @@ mod tests {
+ 			claims.roles = roles.clone().map(|roles| roles.into_iter().map(String::from).collect());
+ 
+ 			// Create the token
+-			let key = EncodingKey::from_secret(key.as_ref());
++			let key = EncodingKey::from_secret(key.as_ref()).unwrap();
+ 			let enc = encode(&HEADER, &claims, &key).unwrap();
+ 
+ 			// Authenticate with the token
+@@ -1956,7 +1956,7 @@ mod tests {
+ 		use std::collections::HashMap;
+ 
+ 		let secret = "jwt_secret";
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 
+ 		let ds = Datastore::new("memory").await.unwrap();
+ 		let sess = Session::owner().with_ns("test").with_db("test");
+@@ -2172,7 +2172,7 @@ mod tests {
+ 		};
+ 
+ 		// Sign the JWT with the same secret specified in the JWK
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		let claims = Claims {
+ 			iss: Some("surrealdb-test".to_string()),
+ 			iat: Some(Utc::now().timestamp()),
+@@ -2224,7 +2224,7 @@ mod tests {
+ 			// Prepare the claims object
+ 			let claims = claims.clone();
+ 			// Create the token
+-			let key = EncodingKey::from_secret("invalid".as_ref());
++			let key = EncodingKey::from_secret("invalid".as_ref()).unwrap();
+ 			let enc = encode(&header_with_kid, &claims, &key).unwrap();
+ 			// Signin with the token
+ 			let mut sess = Session::default();
+@@ -2328,7 +2328,7 @@ mod tests {
+ 		.await
+ 		.unwrap();
+ 
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		// Two tokens for the same access method differing only in subject and
+ 		// roles, exactly as two users of one method would be issued.
+ 		let sign = |subject: &str, roles: Vec<String>| {
+@@ -2433,7 +2433,7 @@ mod tests {
+ 	#[tokio::test]
+ 	async fn test_token_nbf_leeway() {
+ 		let secret = "jwt_secret";
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		let ds = Datastore::new("memory").await.unwrap();
+ 		let sess = Session::owner().with_ns("test").with_db("test");
+ 		ds.execute(
+@@ -2472,7 +2472,7 @@ mod tests {
+ 	#[tokio::test]
+ 	async fn test_expired_token() {
+ 		let secret = "jwt_secret";
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		let claims = Claims {
+ 			iss: Some("surrealdb-test".to_string()),
+ 			// Token was issued two hours ago and expired one hour ago
+@@ -2595,7 +2595,7 @@ mod tests {
+ 		];
+ 
+ 		let secret = "secret";
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		let claims = Claims {
+ 			iat: Some(Utc::now().timestamp()),
+ 			nbf: Some(Utc::now().timestamp()),
+@@ -2768,7 +2768,7 @@ mod tests {
+ 		// root-level statements (e.g. removing another namespace) when a
+ 		// token is presented.
+ 		let secret = "jwt_secret";
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		let root = Session::owner();
+ 
+ 		// Database-level JWT access attempting a root-level operation
+@@ -2985,7 +2985,7 @@ mod tests {
+ 		// Test with an "id" claim
+ 		{
+ 			let secret = "jwt_secret";
+-			let key = EncodingKey::from_secret(secret.as_ref());
++			let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 			let claims = Claims {
+ 				iss: Some("surrealdb-test".to_string()),
+ 				iat: Some(Utc::now().timestamp()),
+@@ -3058,7 +3058,7 @@ mod tests {
+ 		// Test without an "id" claim
+ 		{
+ 			let secret = "jwt_secret";
+-			let key = EncodingKey::from_secret(secret.as_ref());
++			let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 
+ 			let ds = Datastore::new("memory").await.unwrap();
+ 			let sess = Session::owner().with_ns("test").with_db("test");
+@@ -3139,7 +3139,7 @@ mod tests {
+ 		// Test being able to fail authentication
+ 		{
+ 			let secret = "jwt_secret";
+-			let key = EncodingKey::from_secret(secret.as_ref());
++			let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 			let claims = Claims {
+ 				iss: Some("surrealdb-test".to_string()),
+ 				iat: Some(Utc::now().timestamp()),
+@@ -3197,7 +3197,7 @@ mod tests {
+ 		// Test AUTHENTICATE clause not returning a value
+ 		{
+ 			let secret = "jwt_secret";
+-			let key = EncodingKey::from_secret(secret.as_ref());
++			let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 			let claims = Claims {
+ 				iss: Some("surrealdb-test".to_string()),
+ 				iat: Some(Utc::now().timestamp()),
+@@ -3292,7 +3292,7 @@ mod context_clause_tests {
+ 	use crate::iam::token::HEADER;
+ 
+ 	fn signed(secret: &str, claims: &Claims) -> String {
+-		encode(&HEADER, claims, &EncodingKey::from_secret(secret.as_ref())).unwrap()
++		encode(&HEADER, claims, &EncodingKey::from_secret(secret.as_ref()).unwrap()).unwrap()
+ 	}
+ 
+ 	fn base_claims() -> Claims {
+diff --git a/surrealdb/mywire/Cargo.toml b/surrealdb/mywire/Cargo.toml
+index 2aa9646..fa8838c 100644
+--- a/surrealdb/mywire/Cargo.toml
++++ b/surrealdb/mywire/Cargo.toml
+@@ -34,8 +34,8 @@ surrealdb-types = { workspace = true }
+ anyhow = { workspace = true }
+ axum-server = { workspace = true, optional = true }
+ rand = { workspace = true }
+-sha1 = { workspace = true }
+-sha2 = { workspace = true }
++sha1 = "0.11"
++sha2 = "0.11"
+ tokio = { workspace = true, features = ["sync", "io-util", "macros"] }
+ tokio-rustls = { workspace = true, optional = true }
+ tokio-util = { workspace = true }
+@@ -44,6 +44,7 @@ uuid = { workspace = true, features = ["v4"] }
+ 
+ # The password exchange of `caching_sha2_password` on a connection without TLS (not built for wasm).
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
++getrandom = { version = "0.4", features = ["sys_rng"] }
+ rsa = { workspace = true }
+ tokio = { workspace = true, features = ["rt"] }
+ 
+diff --git a/surrealdb/mywire/src/rsa_auth.rs b/surrealdb/mywire/src/rsa_auth.rs
+index 84758d8..f5c0693 100644
+--- a/surrealdb/mywire/src/rsa_auth.rs
++++ b/surrealdb/mywire/src/rsa_auth.rs
+@@ -9,9 +9,9 @@ pub const REQUEST_PUBLIC_KEY: u8 = 0x02;
+ 
+ #[cfg(not(target_arch = "wasm32"))]
+ mod native {
++	use getrandom::SysRng;
+ 	use rsa::pkcs8::{EncodePublicKey, LineEnding};
+-	use rsa::rand_core::OsRng;
+-	use rsa::{Oaep, RsaPrivateKey};
++	use rsa::{Oaep, PrivateKey};
+ 	use sha1::Sha1;
+ 	use tokio::sync::OnceCell;
+ 	use tokio::task::spawn_blocking;
+@@ -19,7 +19,7 @@ mod native {
+ 	const KEY_BITS: usize = 2048;
+ 
+ 	struct KeyPair {
+-		private: RsaPrivateKey,
++		private: PrivateKey,
+ 		public_pem: Vec<u8>,
+ 	}
+ 
+@@ -29,7 +29,7 @@ mod native {
+ 	/// the task is raised again.
+ 	async fn generate() -> Option<KeyPair> {
+ 		let task = spawn_blocking(|| {
+-			let private = RsaPrivateKey::new(&mut OsRng, KEY_BITS).ok()?;
++			let private = PrivateKey::new(&mut SysRng, KEY_BITS).ok()?;
+ 			let pem = private.to_public_key().to_public_key_pem(LineEnding::LF).ok()?;
+ 			Some(KeyPair {
+ 				private,
+@@ -60,7 +60,7 @@ mod native {
+ 		let encrypted = encrypted.to_vec();
+ 		let salt = salt.to_vec();
+ 		let task = spawn_blocking(move || {
+-			let mut plain = private.decrypt(Oaep::new::<Sha1>(), &encrypted).ok()?;
++			let mut plain = private.decrypt(Oaep::<Sha1>::new(), &encrypted).ok()?;
+ 			for (i, byte) in plain.iter_mut().enumerate() {
+ 				*byte ^= salt[i % salt.len()];
+ 			}
+@@ -75,7 +75,7 @@ mod native {
+ 
+ 	#[cfg(test)]
+ 	mod tests {
+-		use rsa::RsaPublicKey;
++		use rsa::PublicKey;
+ 		use rsa::pkcs8::DecodePublicKey;
+ 
+ 		use super::*;
+@@ -83,7 +83,7 @@ mod native {
+ 		#[tokio::test]
+ 		async fn a_password_encrypted_to_the_published_key_is_recovered() {
+ 			let pem = public_key_pem().await.expect("a key pair");
+-			let public = RsaPublicKey::from_public_key_pem(std::str::from_utf8(&pem).unwrap())
++			let public = PublicKey::from_public_key_pem(std::str::from_utf8(&pem).unwrap())
+ 				.expect("SPKI PEM");
+ 			let salt: Vec<u8> = (1u8..=20).collect();
+ 			let mut masked = b"s3cret\0".to_vec();
+@@ -91,7 +91,7 @@ mod native {
+ 				*byte ^= salt[i % salt.len()];
+ 			}
+ 			let encrypted =
+-				public.encrypt(&mut OsRng, Oaep::new::<Sha1>(), &masked).expect("encrypt");
++				public.encrypt(&mut SysRng, Oaep::<Sha1>::new(), &masked).expect("encrypt");
+ 			let plain = decrypt_password(&encrypted, &salt).await.expect("decrypt");
+ 			assert_eq!(plain, b"s3cret\0");
+ 		}
+diff --git a/surrealdb/pgwire/tests/e2e.rs b/surrealdb/pgwire/tests/e2e.rs
+index 8fe9a83..bd83501 100644
+--- a/surrealdb/pgwire/tests/e2e.rs
++++ b/surrealdb/pgwire/tests/e2e.rs
+@@ -201,7 +201,7 @@ fn make_test_jwt(ns: &str, db: &str, ac: &str, sub: &str, secret: &str) -> Strin
+ 		id: Some(sub.to_string()),
+ 		..Claims::default()
+ 	};
+-	let key = EncodingKey::from_secret(secret.as_bytes());
++	let key = EncodingKey::from_secret(secret.as_bytes()).unwrap();
+ 	encode(&Header::default(), &claims, &key).expect("Failed to encode JWT")
+ }
+ 
+diff --git a/surrealdb/pgwire/tests/sqlstates.rs b/surrealdb/pgwire/tests/sqlstates.rs
+index ed68663..ead4e26 100644
+--- a/surrealdb/pgwire/tests/sqlstates.rs
++++ b/surrealdb/pgwire/tests/sqlstates.rs
+@@ -409,8 +409,9 @@ async fn a_unique_violation_does_not_name_a_record_the_caller_may_not_read() {
+ 		id: Some("user:alice".to_string()),
+ 		..Claims::default()
+ 	};
+-	let token = encode(&Header::default(), &claims, &EncodingKey::from_secret(secret.as_bytes()))
+-		.expect("a token");
++	let token =
++		encode(&Header::default(), &claims, &EncodingKey::from_secret(secret.as_bytes()).unwrap())
++			.expect("a token");
+ 	let mut stream = connect(addr, "user:alice", &token).await;
+ 
+ 	let sql =
+diff --git a/tests/cli_integration.rs b/tests/cli_integration.rs
+index 6eac81f..102eb91 100644
+--- a/tests/cli_integration.rs
++++ b/tests/cli_integration.rs
+@@ -1242,7 +1242,7 @@ mod cli_integration {
+ 		let exp = (Utc::now() + ChronoDuration::days(1)).timestamp();
+ 		let key = "secret";
+ 		let header = Header::new(Algorithm::HS512);
+-		let key_enc = EncodingKey::from_secret(key.as_ref());
++		let key_enc = EncodingKey::from_secret(key.as_ref()).unwrap();
+ 		#[derive(Debug, Serialize, Deserialize)]
+ 		struct Claims {
+ 			exp: Option<i64>,

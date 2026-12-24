@@ -1,0 +1,217 @@
+diff --git a/surrealdb/core/src/err/behaviour_pins.rs b/surrealdb/core/src/err/behaviour_pins.rs
+index 3bd3306..b4c7b67 100644
+--- a/surrealdb/core/src/err/behaviour_pins.rs
++++ b/surrealdb/core/src/err/behaviour_pins.rs
+@@ -84,3 +84,3 @@ mod expired_token {
+ 		let ds = datastore_with_jwt_access().await;
+-		let key = EncodingKey::from_secret(SECRET.as_ref());
++		let key = EncodingKey::from_secret(SECRET.as_ref()).unwrap();
+ 		let enc = encode(&HEADER, &claims, &key).unwrap();
+diff --git a/surrealdb/core/src/iam/signin.rs b/surrealdb/core/src/iam/signin.rs
+index 7ed4929..f9b98b6 100644
+--- a/surrealdb/core/src/iam/signin.rs
++++ b/surrealdb/core/src/iam/signin.rs
+@@ -505,3 +505,3 @@ pub async fn db_user(
+ 			// Create the authentication key
+-			let key = EncodingKey::from_secret(u.code.as_ref());
++			let key = EncodingKey::from_secret(u.code.as_ref())?;
+ 			// Create the authentication claim
+@@ -596,3 +596,3 @@ pub async fn ns_user(
+ 			// Create the authentication key
+-			let key = EncodingKey::from_secret(u.code.as_ref());
++			let key = EncodingKey::from_secret(u.code.as_ref())?;
+ 			// Create the authentication claim
+@@ -654,3 +654,3 @@ pub async fn root_user(
+ 			// Create the authentication key
+-			let key = EncodingKey::from_secret(u.code.as_ref());
++			let key = EncodingKey::from_secret(u.code.as_ref())?;
+ 			// Create the authentication claim
+@@ -2023,3 +2023,3 @@ dn/RsYEONbwQSjIfMPkvxF+8HQ==
+ 			let token_data =
+-				decode::<Claims>(token, &DecodingKey::from_secret("secret".as_ref()), &val)
++				decode::<Claims>(token, &DecodingKey::from_secret("secret".as_ref()).unwrap(), &val)
+ 					.unwrap();
+@@ -2099,3 +2099,3 @@ dn/RsYEONbwQSjIfMPkvxF+8HQ==
+ 			let token_data =
+-				decode::<Claims>(token, &DecodingKey::from_secret("secret".as_ref()), &val)
++				decode::<Claims>(token, &DecodingKey::from_secret("secret".as_ref()).unwrap(), &val)
+ 					.unwrap();
+diff --git a/surrealdb/core/src/iam/verify.rs b/surrealdb/core/src/iam/verify.rs
+index fda3ad9..32347cb 100644
+--- a/surrealdb/core/src/iam/verify.rs
++++ b/surrealdb/core/src/iam/verify.rs
+@@ -40,9 +40,9 @@ fn decode_key(alg: catalog::Algorithm, key: &[u8]) -> Result<(DecodingKey, Valid
+ 		catalog::Algorithm::Hs256 => {
+-			(DecodingKey::from_secret(key), Validation::new(jsonwebtoken::Algorithm::HS256))
++			(DecodingKey::from_secret(key)?, Validation::new(jsonwebtoken::Algorithm::HS256))
+ 		}
+ 		catalog::Algorithm::Hs384 => {
+-			(DecodingKey::from_secret(key), Validation::new(jsonwebtoken::Algorithm::HS384))
++			(DecodingKey::from_secret(key)?, Validation::new(jsonwebtoken::Algorithm::HS384))
+ 		}
+ 		catalog::Algorithm::Hs512 => {
+-			(DecodingKey::from_secret(key), Validation::new(jsonwebtoken::Algorithm::HS512))
++			(DecodingKey::from_secret(key)?, Validation::new(jsonwebtoken::Algorithm::HS512))
+ 		}
+@@ -1623,3 +1623,3 @@ mod tests {
+ 		// Create the token
+-		let key = EncodingKey::from_secret(key.as_ref());
++		let key = EncodingKey::from_secret(key.as_ref()).unwrap();
+ 		let enc = encode(&HEADER, &claims, &key).unwrap();
+@@ -1721,3 +1721,3 @@ mod tests {
+ 		// Create the token
+-		let key = EncodingKey::from_secret("secret".as_ref());
++		let key = EncodingKey::from_secret("secret".as_ref()).unwrap();
+ 		let enc = encode(&HEADER, &claims, &key).unwrap();
+@@ -1793,3 +1793,3 @@ mod tests {
+ 		// Create the token
+-		let key = EncodingKey::from_secret("secret".as_ref());
++		let key = EncodingKey::from_secret("secret".as_ref()).unwrap();
+ 		let enc = encode(&HEADER, &claims, &key).unwrap();
+@@ -1848,3 +1848,3 @@ mod tests {
+ 		// Create the token
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		let enc = encode(&HEADER, &claims, &key).unwrap();
+@@ -1917,3 +1917,3 @@ mod tests {
+ 			// Create the token
+-			let key = EncodingKey::from_secret(key.as_ref());
++			let key = EncodingKey::from_secret(key.as_ref()).unwrap();
+ 			let enc = encode(&HEADER, &claims, &key).unwrap();
+@@ -1958,3 +1958,3 @@ mod tests {
+ 		let secret = "jwt_secret";
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 
+@@ -2174,3 +2174,3 @@ mod tests {
+ 		// Sign the JWT with the same secret specified in the JWK
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		let claims = Claims {
+@@ -2226,3 +2226,3 @@ mod tests {
+ 			// Create the token
+-			let key = EncodingKey::from_secret("invalid".as_ref());
++			let key = EncodingKey::from_secret("invalid".as_ref()).unwrap();
+ 			let enc = encode(&header_with_kid, &claims, &key).unwrap();
+@@ -2330,3 +2330,3 @@ mod tests {
+ 
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		// Two tokens for the same access method differing only in subject and
+@@ -2435,3 +2435,3 @@ mod tests {
+ 		let secret = "jwt_secret";
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		let ds = Datastore::new("memory").await.unwrap();
+@@ -2474,3 +2474,3 @@ mod tests {
+ 		let secret = "jwt_secret";
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		let claims = Claims {
+@@ -2597,3 +2597,3 @@ mod tests {
+ 		let secret = "secret";
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		let claims = Claims {
+@@ -2770,3 +2770,3 @@ mod tests {
+ 		let secret = "jwt_secret";
+-		let key = EncodingKey::from_secret(secret.as_ref());
++		let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 		let root = Session::owner();
+@@ -2987,3 +2987,3 @@ mod tests {
+ 			let secret = "jwt_secret";
+-			let key = EncodingKey::from_secret(secret.as_ref());
++			let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 			let claims = Claims {
+@@ -3060,3 +3060,3 @@ mod tests {
+ 			let secret = "jwt_secret";
+-			let key = EncodingKey::from_secret(secret.as_ref());
++			let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 
+@@ -3141,3 +3141,3 @@ mod tests {
+ 			let secret = "jwt_secret";
+-			let key = EncodingKey::from_secret(secret.as_ref());
++			let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 			let claims = Claims {
+@@ -3199,3 +3199,3 @@ mod tests {
+ 			let secret = "jwt_secret";
+-			let key = EncodingKey::from_secret(secret.as_ref());
++			let key = EncodingKey::from_secret(secret.as_ref()).unwrap();
+ 			let claims = Claims {
+@@ -3294,3 +3294,3 @@ mod context_clause_tests {
+ 	fn signed(secret: &str, claims: &Claims) -> String {
+-		encode(&HEADER, claims, &EncodingKey::from_secret(secret.as_ref())).unwrap()
++		encode(&HEADER, claims, &EncodingKey::from_secret(secret.as_ref()).unwrap()).unwrap()
+ 	}
+diff --git a/surrealdb/mywire/src/rsa_auth.rs b/surrealdb/mywire/src/rsa_auth.rs
+index 84758d8..f5c0693 100644
+--- a/surrealdb/mywire/src/rsa_auth.rs
++++ b/surrealdb/mywire/src/rsa_auth.rs
+@@ -11,5 +11,5 @@ pub const REQUEST_PUBLIC_KEY: u8 = 0x02;
+ mod native {
++	use getrandom::SysRng;
+ 	use rsa::pkcs8::{EncodePublicKey, LineEnding};
+-	use rsa::rand_core::OsRng;
+-	use rsa::{Oaep, RsaPrivateKey};
++	use rsa::{Oaep, PrivateKey};
+ 	use sha1::Sha1;
+@@ -21,3 +21,3 @@ mod native {
+ 	struct KeyPair {
+-		private: RsaPrivateKey,
++		private: PrivateKey,
+ 		public_pem: Vec<u8>,
+@@ -31,3 +31,3 @@ mod native {
+ 		let task = spawn_blocking(|| {
+-			let private = RsaPrivateKey::new(&mut OsRng, KEY_BITS).ok()?;
++			let private = PrivateKey::new(&mut SysRng, KEY_BITS).ok()?;
+ 			let pem = private.to_public_key().to_public_key_pem(LineEnding::LF).ok()?;
+@@ -62,3 +62,3 @@ mod native {
+ 		let task = spawn_blocking(move || {
+-			let mut plain = private.decrypt(Oaep::new::<Sha1>(), &encrypted).ok()?;
++			let mut plain = private.decrypt(Oaep::<Sha1>::new(), &encrypted).ok()?;
+ 			for (i, byte) in plain.iter_mut().enumerate() {
+@@ -77,3 +77,3 @@ mod native {
+ 	mod tests {
+-		use rsa::RsaPublicKey;
++		use rsa::PublicKey;
+ 		use rsa::pkcs8::DecodePublicKey;
+@@ -85,3 +85,3 @@ mod native {
+ 			let pem = public_key_pem().await.expect("a key pair");
+-			let public = RsaPublicKey::from_public_key_pem(std::str::from_utf8(&pem).unwrap())
++			let public = PublicKey::from_public_key_pem(std::str::from_utf8(&pem).unwrap())
+ 				.expect("SPKI PEM");
+@@ -93,3 +93,3 @@ mod native {
+ 			let encrypted =
+-				public.encrypt(&mut OsRng, Oaep::new::<Sha1>(), &masked).expect("encrypt");
++				public.encrypt(&mut SysRng, Oaep::<Sha1>::new(), &masked).expect("encrypt");
+ 			let plain = decrypt_password(&encrypted, &salt).await.expect("decrypt");
+diff --git a/surrealdb/pgwire/tests/e2e.rs b/surrealdb/pgwire/tests/e2e.rs
+index 8fe9a83..bd83501 100644
+--- a/surrealdb/pgwire/tests/e2e.rs
++++ b/surrealdb/pgwire/tests/e2e.rs
+@@ -203,3 +203,3 @@ fn make_test_jwt(ns: &str, db: &str, ac: &str, sub: &str, secret: &str) -> Strin
+ 	};
+-	let key = EncodingKey::from_secret(secret.as_bytes());
++	let key = EncodingKey::from_secret(secret.as_bytes()).unwrap();
+ 	encode(&Header::default(), &claims, &key).expect("Failed to encode JWT")
+diff --git a/surrealdb/pgwire/tests/sqlstates.rs b/surrealdb/pgwire/tests/sqlstates.rs
+index ed68663..ead4e26 100644
+--- a/surrealdb/pgwire/tests/sqlstates.rs
++++ b/surrealdb/pgwire/tests/sqlstates.rs
+@@ -411,4 +411,5 @@ async fn a_unique_violation_does_not_name_a_record_the_caller_may_not_read() {
+ 	};
+-	let token = encode(&Header::default(), &claims, &EncodingKey::from_secret(secret.as_bytes()))
+-		.expect("a token");
++	let token =
++		encode(&Header::default(), &claims, &EncodingKey::from_secret(secret.as_bytes()).unwrap())
++			.expect("a token");
+ 	let mut stream = connect(addr, "user:alice", &token).await;
+diff --git a/tests/cli_integration.rs b/tests/cli_integration.rs
+index 6eac81f..102eb91 100644
+--- a/tests/cli_integration.rs
++++ b/tests/cli_integration.rs
+@@ -1244,3 +1244,3 @@ mod cli_integration {
+ 		let header = Header::new(Algorithm::HS512);
+-		let key_enc = EncodingKey::from_secret(key.as_ref());
++		let key_enc = EncodingKey::from_secret(key.as_ref()).unwrap();
+ 		#[derive(Debug, Serialize, Deserialize)]
