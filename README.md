@@ -2,9 +2,11 @@
 
 A Bittensor subnet for tested security patches. Miners submit patches that remove known vulnerabilities from Rust projects. Validators rebuild each project and re-run its original tests before a patch counts.
 
-**Status:** early. The [daily collector](collector/README.md) and a [patch checker prototype](checker/README.md) work. The checker cannot see damage that the project's tests do not cover. The subnet is not built yet.
+**Status:** early. The [daily collector](collector/README.md), a [patch checker prototype](checker/README.md) and a [subnet demo on a private local chain](subnet/README.md) work. The checker cannot see damage that the project's tests do not cover. There is no testnet or mainnet subnet yet, and the rewards are not designed.
 
 Of 108 popular Rust projects with known vulnerabilities, 66 (61%) still had at least one of them after `cargo update`. This counts vulnerable versions in dependency files. It does not show that a project can be attacked. The method, data and limits are in [research/gate1](research/gate1/README.md).
+
+We then took 11 projects that build and test in our sandbox and that automatic upgrades could not fix. AI-written patches fixed 5 of them (45%) and kept every passing test that our planned check covers, which is not every test in each project. All 5 patches needed test edits, which a person approved. 3 projects are blocked by another package and 3 are unfinished. Results and limits: [research/full-run](research/full-run/README.md).
 
 - [Gate 2 build check](research/gate2/README.md): 10 projects tested before and after an automatic upgrade.
 - [Mockup](docs/mockup/index.html): open it in a browser. Its projects, miners and verdicts are samples.
