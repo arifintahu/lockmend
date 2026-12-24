@@ -1,6 +1,6 @@
 # Full run
 
-Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of the 17 projects are eligible, all three baselines, and 5 proven patches. The other 6 projects are not final.
+Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of the 17 projects are eligible, all three baselines, and 5 proven patches. 3 projects are [blocked by another package](results/blocked.md). The other 3 are not final.
 
 **Result, 23 Dec 2026:** 11 of 17 are eligible (`eligible.csv`). The plan needs 8.
 
@@ -51,6 +51,7 @@ Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of 
 | `upgrade.sh`, `check.sh` | Apply one automatic upgrade, then build and test it |
 | `verdict.py` | Compare each upgrade with the original, in the order of the plan's checks |
 | `patch.sh`, `attempts.txt` | Run the full check on one patch, at most 3 times per project, and log each run |
+| `blocked.py` | List what every release of the blocking packages requires |
 | `sh.sh`, `parents.py` | Run a command in a patch workspace; list which packages bring in a target |
 | `results/*.attempt<n>.diff` | The patch as checked in run n. `.patch.diff` is the latest one |
 | `results/` | Lockfile, manifest diff and audit after each upgrade. The files belong to the projects and follow their licences. gitbutler's and surrealdb's terms are in `gitbutlerapp__gitbutler.LICENSE.md` and `surrealdb__surrealdb.LICENSE.txt` |
