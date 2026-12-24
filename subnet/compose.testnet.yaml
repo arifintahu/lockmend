@@ -1,0 +1,45 @@
+# One validator and two miners on Bittensor testnet. See "Testnet" in README.md.
+# The coldkey is available only to the btcli service, which runs only when you call it.
+name: lockmend-testnet
+
+x-subnet: &subnet
+  image: lockmend-subnet
+  build: { context: .., dockerfile: subnet/Dockerfile }
+  init: true
+  environment: &env
+    LOCKMEND_CHAIN: ${LOCKMEND_CHAIN:-test}
+    LOCKMEND_NETUID: ${LOCKMEND_NETUID:-}
+    LOCKMEND_WALLET: lockmend
+    LOCKMEND_MINERS: honest faker
+
+x-miner: &miner
+  <<: *subnet
+  cap_drop: [ALL]
+  cap_add: [DAC_READ_SEARCH] # to read a key file that belongs to you
+  security_opt: ["no-new-privileges"]
+
+services:
+  btcli:
+    <<: *subnet
+    profiles: [manual]
+    entrypoint: btcli
+    environment: { BT_NETWORK: "${LOCKMEND_CHAIN:-test}", BT_WALLET: lockmend, BT_WALLET_HOTKEY: validator }
+    volumes: ["${LOCKMEND_WALLETS:-~/.bittensor}:/root/.bittensor"]
+  honest:
+    <<: *miner
+    command: python subnet/miner.py honest checker/examples/honest.diff
+    volumes: ["${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/honest:/root/.bittensor/wallets/lockmend/hotkeys/honest:ro", "${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/honestpub.txt:/root/.bittensor/wallets/lockmend/hotkeys/honestpub.txt:ro"]
+  faker:
+    <<: *miner
+    command: python subnet/miner.py faker checker/examples/fake_output.diff
+    volumes: ["${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/faker:/root/.bittensor/wallets/lockmend/hotkeys/faker:ro", "${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/fakerpub.txt:/root/.bittensor/wallets/lockmend/hotkeys/fakerpub.txt:ro"]
+  validator:
+    <<: *subnet
+    command: python subnet/validator.py
+    depends_on: [honest, faker]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/validator:/root/.bittensor/wallets/lockmend/hotkeys/validator:ro
+      - ${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/validatorpub.txt:/root/.bittensor/wallets/lockmend/hotkeys/validatorpub.txt:ro
+      - ${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/honestpub.txt:/root/.bittensor/wallets/lockmend/hotkeys/honestpub.txt:ro
+      - ${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/fakerpub.txt:/root/.bittensor/wallets/lockmend/hotkeys/fakerpub.txt:ro

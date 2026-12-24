@@ -9,16 +9,16 @@ import tempfile
 import time
 
 import bittensor as bt
-from chain import MINERS, NETUID, URL, execute, wallet
+from chain import LOCAL, MINERS, NETUID, URL, address, execute, wallet
 
 TASK = "fnm"
 MAX_PATCH = 2_000_000
 CHECKER = pathlib.Path(__file__).parent.parent / "checker"
 
 
-def ask(me, hotkey, address, seconds=30):
+def ask(me, hotkey, where, seconds=30):
     """The miner's patch, or None. Never follows redirects; stops at the size and time limits."""
-    host, port = address.rsplit(":", 1)
+    host, port = where.rsplit(":", 1)
     body, end = json.dumps({"task": TASK}).encode(), time.monotonic() + seconds
     headers = bt.http_auth.sign(me, method="POST", path="/patch", body=body, receiver_ss58=hotkey)
     connection = http.client.HTTPConnection(host, int(port), timeout=min(10, seconds))
@@ -53,11 +53,11 @@ def weights(verdicts):
 
 def main():
     me, client = wallet("validator"), bt.Subtensor(URL)
-    names = {wallet(n).hotkey.ss58_address: n for n in MINERS}
+    names = {address(n): n for n in MINERS}
 
     def miners():
         found = client.subnets.metagraph(NETUID, commitments=False).neurons
-        return [n for n in found if n.hotkey != me.hotkey.ss58_address]
+        return [n for n in found if n.hotkey in names]  # only our own miners, because this runs their patches
 
     for _ in range(30):  # miners need a moment to publish their address
         if all(n.axon for n in miners()):
@@ -72,6 +72,11 @@ def main():
     if not chosen:
         raise SystemExit("no patch passed, so no weights were set")
     execute(client, bt.SetWeights(netuid=NETUID, weights=chosen), me)
+    if not LOCAL:
+        print(
+            f"weights sent for {[names[n.hotkey] for n in miners() if n.uid in chosen]}. They count after the next epochs."
+        )
+        return
     for _ in range(40):  # the chain pays out at the end of an epoch
         if any(n.incentive for n in miners()):
             break

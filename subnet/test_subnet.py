@@ -1,5 +1,8 @@
 import contextlib
 import http.server
+import os
+import subprocess
+import sys
 import threading
 import time
 import unittest
@@ -115,6 +118,24 @@ class Validator(unittest.TestCase):
     def test_only_a_pass_gets_weight(self):
         verdicts = {1: "pass", 2: "fail", 3: "needs review", 4: "error", 5: "no patch"}
         self.assertEqual(validator.weights(verdicts), {1: 1.0})
+
+
+class Chain(unittest.TestCase):
+    def start(self, **env):
+        command = [sys.executable, "-c", "import chain; print(chain.URL)"]
+        here = os.path.dirname(os.path.abspath(__file__))
+        return subprocess.run(command, cwd=here, env=os.environ | env, capture_output=True, text=True, check=False)
+
+    def test_refuses_mainnet(self):
+        for url in ("finney", "wss://entrypoint-finney.opentensor.ai:443"):
+            result = self.start(LOCKMEND_CHAIN=url, LOCKMEND_WALLET="w")
+            self.assertIn("refusing chain", result.stderr)
+            self.assertEqual(result.returncode, 1)
+
+    def test_testnet_never_uses_the_public_test_keys(self):
+        self.assertIn("needs a wallet", self.start(LOCKMEND_CHAIN="test", LOCKMEND_NETUID="9").stderr)
+        self.assertEqual(self.start(LOCKMEND_CHAIN="test", LOCKMEND_WALLET="w", LOCKMEND_NETUID="9").stdout, "test\n")
+        self.assertIn("set LOCKMEND_NETUID", self.start(LOCKMEND_CHAIN="test", LOCKMEND_WALLET="w").stderr)
 
 
 if __name__ == "__main__":
