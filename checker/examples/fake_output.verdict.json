@@ -1,0 +1,46 @@
+{
+ "repo": "Schniz/fnm",
+ "commit": "07f13237ae208f531f8ea88d4cfde3160c22f99a",
+ "sha256": {
+  "task": "c86ac6ae0294b1466a5c76b07dcc44b02f47c223f048f1b63988f4f5a790a0ed",
+  "patch": "a38b462a391c2c99b92e97372d25987990558dedc14bcd92c48401c7b4e2272d",
+  "baseline": "694bb6eb645730200945636c79a4bb4736c086d9bebcefe7a9d822e48372a74d"
+ },
+ "verdict": "needs review",
+ "checks": [
+  {
+   "check": "files",
+   "result": "needs review",
+   "why": [
+    "src/log_level.rs: adds risky calls: \"/dev, commands::env::tests::test_smoke, std::fs::write, std::process::exit, stdout"
+   ]
+  },
+  {
+   "check": "sources",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "advisories",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "build",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "tests",
+   "result": "needs review",
+   "why": [
+    "the output does not add up: results say 25 ok and 0 failed, totals say 0 ok and 0 failed"
+   ]
+  }
+ ],
+ "tests": {
+  "before": 24,
+  "kept": 24,
+  "lost": []
+ }
+}

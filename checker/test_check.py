@@ -168,6 +168,37 @@ def test_lost_and_newly_failing_tests():
     assert counts == {"before": 2, "kept": 1, "lost": ["b"]}
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "std::process::exit(0);",
+        'let _ = std::fs::write("/dev/stdout", "test a ... ok");',
+        'if std::env::var_os("CI").is_some() {}',
+        "if std::thread::current().name().is_some() {}",
+        "use std::process as p;",
+        "unsafe { f() }",
+    ],
+)
+def test_risky_calls_need_review(line):
+    assert files(change("src/a.rs", CODE, line + "\n" + CODE)) == "needs review"
+
+
+def test_moved_calls_and_comments_are_not_risky():
+    old = "fn g() { a(std::fs::metadata(p)); b(std::fs::metadata(p)); }\n" + CODE
+    new = "fn h() { std::fs::metadata(q) }\nfn g() { a(h()); b(h()); }\n// runs in a thread\n" + CODE
+    assert files(change("src/a.rs", old, new)) == "pass"
+    swapped = old.replace("b(std::fs::metadata(p))", 'std::fs::write("x", "y")')
+    assert files(change("src/a.rs", old, swapped)) == "needs review"
+
+
+def test_totals_must_match_the_results():
+    good = "     Running unittests src/main.rs (x)\ntest a ... ok\ntest b ... FAILED\n"
+    summary = "test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured\n"
+    assert check.check_totals(good + summary) == []
+    assert check.check_totals(good)  # the program ended early
+    assert check.check_totals(good + "test c ... ok\n" + summary)
+
+
 @pytest.fixture
 def box():
     try:

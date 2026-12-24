@@ -11,6 +11,7 @@ All code from the project, its dependencies and the patch runs only inside conta
 """
 
 import argparse
+import collections
 import contextlib
 import hashlib
 import json
@@ -60,6 +61,12 @@ TEST_CODE = re.compile(r"cfg\s*\(.*\btest\b|#\s*!?\[\s*(\w+::)*\w*test\w*\b")
 SWITCHES = re.compile(
     r"\bcfg(_attr)?\s*!?\s*\(|#\s*!?\[\s*(ignore|path)\b|\binclude(_str|_bytes)?\s*!|\bmacro_rules\s*!"
 )
+# Calls that let code notice that it is being tested, or write the results itself.
+RISKY = re.compile(
+    r"(?:\w+::)*\b(?:process|Command|current_exe|exit|_exit|abort|env|fs|File|OpenOptions|os|stdout|stderr|print|println"
+    r"|thread|backtrace|Backtrace|type_name|catch_unwind|set_hook|unsafe|extern|libc|nix|rustix|syscall|asm|transmute"
+    r"|no_mangle|link_section|link_name|ctor)\b(?:::\w+)*|\"/(?:dev|proc|sys)\b"
+)
 DOC = re.compile(r"\s*(///|//!|/\*[*!])")
 
 
@@ -77,6 +84,13 @@ def test_region(text):
     lines = (text or "").splitlines()
     start = next((i for i, line in enumerate(lines) if TEST_CODE.search(line)), len(lines))
     return lines[start:], [line for line in lines[:start] if DOC.match(line)]
+
+
+def risky_calls(text):
+    """Counts outside test code, so that code which only moved is not flagged."""
+    kept = text.splitlines()
+    kept = kept[: len(kept) - len(test_region(text)[0])]
+    return collections.Counter(RISKY.findall("\n".join(x for x in kept if not x.lstrip().startswith("//"))))
 
 
 def check_files(changes, scripts):
@@ -104,6 +118,8 @@ def check_files(changes, scripts):
             old = set(c["old"].splitlines())
             if any(SWITCHES.search(line) for line in c["new"].splitlines() if line not in old):
                 review.append(f"{path}: adds conditional code, a macro or an include")
+            if risky := risky_calls(c["new"]) - risky_calls(c["old"]):
+                review.append(f"{path}: adds risky calls: {', '.join(sorted(risky))}")
     return fail, review
 
 
@@ -199,6 +215,20 @@ def parse_tests(text):
             add(waiting, line)
             waiting = None
     return out
+
+
+def check_totals(text):
+    """The totals that the test programs print must match the results they printed."""
+    seen, totals = collections.Counter(), collections.Counter()
+    for line in text.splitlines():
+        if m := re.match(r"test result: .*? (\d+) passed; (\d+) failed", line):
+            totals.update(ok=int(m[1]), FAILED=int(m[2]))
+        elif (m := re.match(r"test .+? \.\.\. .*?\b(ok|FAILED)\b", line)) or (m := re.match(r"(ok|FAILED)$", line)):
+            seen[m[1]] += 1
+    if seen == totals:
+        return []
+    results, total = (f"{c['ok']} ok and {c['FAILED']} failed" for c in (seen, totals))
+    return [f"the output does not add up: results say {results}, totals say {total}"]
 
 
 def check_tests(baseline, results):
@@ -312,7 +342,8 @@ def audit(box):
 
 
 def cargo_test(box, *extra):
-    command = ["cargo", "test", "--locked", "--offline", *box.task["test_args"], *extra]
+    # One stream, so that cargo's messages and the test results stay in order.
+    command = ["sh", "-c", 'exec cargo test --locked --offline "$@" 2>&1', "_", *box.task["test_args"], *extra]
     return box.run(command, seconds=box.task["limit_seconds"])
 
 
@@ -331,9 +362,12 @@ def make_baseline(task):
         code, out = cargo_test(box, "--no-run")
         if code != 0:
             raise Infra(f"the original does not build: {out[-300:]}")
-        runs = [parse_tests(cargo_test(box, "--no-fail-fast")[1]) for _ in range(2)]
+        outputs = [cargo_test(box, "--no-fail-fast")[1] for _ in range(2)]
     finally:
         box.close()
+    if why := [*check_totals(outputs[0]), *check_totals(outputs[1])]:
+        raise Infra(f"the original is not usable as a task: {why[0]}")
+    runs = [parse_tests(out) for out in outputs]
     passing = sorted(t for t, r in runs[0].items() if r == "ok" == runs[1].get(t))
     failing = sorted((runs[0].keys() | runs[1].keys()) - set(passing))
     if not passing:
@@ -385,7 +419,7 @@ def check_patch(task, baseline, patch, log):
             fail = ["over the limit twice"]
         elif code not in (0, 101):
             fail.append(f"cargo test ended with exit {code}")
-        return done("tests", fail)
+        return done("tests", fail, check_totals(out))
 
     box = Box(task)
     try:

@@ -35,6 +35,7 @@ Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of 
 - The planned check builds and tests only the packages that use a target library directly. The last column is an extra compile of everything else, tests included, without running it. It found one broken test file in wealthfolio's first patch, which had passed the check. The second patch fixes it.
 - A proven patch removes the target advisories. Others that were there before can remain: see each `.patch.audit.tsv`.
 - Two patches change behaviour. gitbutler's MCP server now advertises protocol version 2025-11-25 instead of 2025-03-26. EasyTier's fallback DNS resolver now uses EDNS by default.
+- EasyTier's main test program crashes partway, before and after the patch: a test that needs a network namespace aborts it. Only 393 of its 936 tests report a result in the planned check. An extra run without the module that holds the namespace tests, twice on each version, finished: the same 413 tests pass on both, 50 more than the planned check compared. The 489 tests in that module were not compared.
 - surrealdb is in progress. Its first patch passed the check, but the main package did not compile, so it does not count.
 
 | File | What it holds |

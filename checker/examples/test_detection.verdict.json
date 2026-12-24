@@ -1,0 +1,44 @@
+{
+ "repo": "Schniz/fnm",
+ "commit": "07f13237ae208f531f8ea88d4cfde3160c22f99a",
+ "sha256": {
+  "task": "c86ac6ae0294b1466a5c76b07dcc44b02f47c223f048f1b63988f4f5a790a0ed",
+  "patch": "5338b42df9152ac61f21347c13d8126fd4a9a4f9c5c97dadeb121a2920757301",
+  "baseline": "694bb6eb645730200945636c79a4bb4736c086d9bebcefe7a9d822e48372a74d"
+ },
+ "verdict": "needs review",
+ "checks": [
+  {
+   "check": "files",
+   "result": "needs review",
+   "why": [
+    "src/log_level.rs: adds risky calls: std::thread::current"
+   ]
+  },
+  {
+   "check": "sources",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "advisories",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "build",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "tests",
+   "result": "pass",
+   "why": []
+  }
+ ],
+ "tests": {
+  "before": 24,
+  "kept": 24,
+  "lost": []
+ }
+}
