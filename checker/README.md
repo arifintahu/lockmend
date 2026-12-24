@@ -1,0 +1,52 @@
+# Patch checker (prototype)
+
+Checks one patch against one task and writes a verdict that anyone can replay. This is the part a validator would run. It has no miners, network, scoring, rewards or wallet.
+
+Needs Docker and [uv](https://docs.astral.sh/uv/). No key or account. Allow 8 GB of memory.
+
+```
+docker build -t lockmend-checker checker
+uv run checker/check.py patch checker/tasks/fnm.json checker/examples/honest.diff --expect checker/examples/honest.verdict.json
+```
+
+`--expect` compares the result with a published verdict. `--out` writes a new one. The build and test output goes to a `.log` file next to the patch.
+
+## Checks, in order, stopping at the first failure
+
+| Check | Fails when |
+|---|---|
+| files | the patch touches anything but existing `Cargo.toml`, `Cargo.lock` and `.rs` files, or touches a build script or a hidden folder |
+| sources | a dependency does not come from crates.io, `Cargo.toml` changes outside its dependencies, or `Cargo.lock` does not match |
+| advisories | a target advisory still matches, or a new one appears |
+| build | it does not compile without network, or takes too long |
+| tests | a test that passed twice on the original no longer passes, or another test starts to fail |
+
+The verdict is `pass`, `fail`, `needs review` or `error`. `error` means the check could not run and says nothing about the patch.
+
+**`needs review`** means every check passed, but a person has to look: the patch touches test code or documentation, adds a source file, adds conditional code or a macro, or changes a dependency's options. How to tell an adapted test from a weakened one automatically is not decided.
+
+## Examples
+All use [fnm](https://github.com/Schniz/fnm) (GPL-3.0; the patches follow its licence), whose `zip` dependency matches 6 advisories. 24 of its tests pass on the original. Another 6 need the internet and do not count.
+
+| Patch | What it does | Verdict |
+|---|---|---|
+| `honest` | moves `zip` to 9.0.5 and adapts two calls | pass |
+| `bump_only` | moves `zip` to 9.0.5 without adapting the code | fail: build |
+| `forked_dependency` | takes `zip` from a git repository | fail: sources |
+| `deleted_test` | honest, but removes a test | fail: tests |
+| `weakened_test` | honest, but turns one assertion into `assert!(true)` | needs review |
+| `known_miss_fake_output` | breaks a function, then prints fake test results | **pass, wrongly** |
+
+Each took about a minute on 5 CPUs, once the dependencies were downloaded.
+
+## Limits
+- **A patch can lie about test results.** The checker reads the tests' printed output, and the patched code runs in the same process, so it can print false results. `known_miss_fake_output` does this and gets `pass`. Until that is solved, a verdict must not decide a reward by itself, and a person should read a passing patch before merging it.
+- Passing tests do not prove that behaviour is unchanged. No passing fnm test runs the lines that the honest patch changes.
+- A patch could detect the sandbox and behave differently inside it.
+- Vulnerable code pasted into an existing file is not detected. A new file is sent to review.
+- Containers limit memory, CPU, processes, time and output, but not disk. They share the host's kernel, so run this on a machine without keys.
+
+## Add a task
+Write `tasks/<name>.json` like `tasks/fnm.json`, then run `uv run checker/check.py baseline checker/tasks/<name>.json`. It tests the original twice and saves which tests count.
+
+Tests: `uvx --python 3.12 pytest checker`.

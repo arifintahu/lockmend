@@ -1,0 +1,16 @@
+{
+  "repo": "Schniz/fnm",
+  "commit": "07f13237ae208f531f8ea88d4cfde3160c22f99a",
+  "advisories": [
+    "RUSTSEC-2026-0367",
+    "RUSTSEC-2026-0368",
+    "RUSTSEC-2026-0369",
+    "RUSTSEC-2026-0429",
+    "RUSTSEC-2026-0545",
+    "RUSTSEC-2026-0548"
+  ],
+  "advisory_db": "29d9e4e844651b31bd6068413007e75158cdb6e4",
+  "toolchain": "1.99.1",
+  "test_args": [],
+  "limit_seconds": 1200
+}

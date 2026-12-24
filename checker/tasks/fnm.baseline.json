@@ -1,0 +1,178 @@
+{
+ "passing": [
+  "src/main.rs :: commands::completions::tests::test_smoke",
+  "src/main.rs :: commands::env::tests::test_smoke",
+  "src/main.rs :: commands::ls_remote::test::test_truncate_except_latest",
+  "src/main.rs :: directory_portal::tests::test_portal",
+  "src/main.rs :: log_level::tests::test_is_writable",
+  "src/main.rs :: progress::tests::test_reads_data_and_shows_progress",
+  "src/main.rs :: remote_node_index::lts_status::tests::test_false_deserialization",
+  "src/main.rs :: remote_node_index::lts_status::tests::test_value_deserialization",
+  "src/main.rs :: shell::infer::unix::tests::test_get_process_info",
+  "src/main.rs :: shell::windows_cmd::tests::use_on_cd_quotes_macro_path",
+  "src/main.rs :: shell::zsh::tests::use_on_cd_removes_existing_hook_before_adding",
+  "src/main.rs :: user_version::tests::test_major_minor_to_version",
+  "src/main.rs :: user_version::tests::test_major_to_version",
+  "src/main.rs :: user_version::tests::test_parsing_major_minor",
+  "src/main.rs :: user_version::tests::test_parsing_only_major",
+  "src/main.rs :: user_version::tests::test_parsing_only_major_with_v",
+  "src/main.rs :: user_version::tests::test_semver_to_version",
+  "src/main.rs :: user_version_reader::tests::test_a_version_number",
+  "src/main.rs :: user_version_reader::tests::test_direct_to_version",
+  "src/main.rs :: user_version_reader::tests::test_directory_pathbuf_to_version",
+  "src/main.rs :: user_version_reader::tests::test_file_pathbuf_to_version",
+  "src/main.rs :: user_version_reader::tests::test_from_str_directory",
+  "src/main.rs :: user_version_reader::tests::test_from_str_file",
+  "src/main.rs :: user_version_reader::tests::test_non_existing_path"
+ ],
+ "failing": [
+  "src/main.rs :: archive::zip::tests::test_zip_extraction",
+  "src/main.rs :: commands::install::tests::test_install_latest",
+  "src/main.rs :: commands::install::tests::test_set_default_on_new_installation",
+  "src/main.rs :: downloader::tests::test_installing_node_12",
+  "src/main.rs :: downloader::tests::test_installing_npm",
+  "src/main.rs :: remote_node_index::tests::test_list"
+ ],
+ "advisories": [
+  [
+   "quinn-proto",
+   "0.11.16",
+   "RUSTSEC-2026-0338"
+  ],
+  [
+   "quinn-proto",
+   "0.11.16",
+   "RUSTSEC-2026-0339"
+  ],
+  [
+   "quinn-proto",
+   "0.11.16",
+   "RUSTSEC-2026-0340"
+  ],
+  [
+   "quinn-proto",
+   "0.11.16",
+   "RUSTSEC-2026-0341"
+  ],
+  [
+   "quinn-proto",
+   "0.11.16",
+   "RUSTSEC-2026-0342"
+  ],
+  [
+   "quinn-proto",
+   "0.11.16",
+   "RUSTSEC-2026-0523"
+  ],
+  [
+   "quinn-proto",
+   "0.11.16",
+   "RUSTSEC-2026-0524"
+  ],
+  [
+   "quinn-udp",
+   "0.5.15",
+   "RUSTSEC-2026-0538"
+  ],
+  [
+   "rustls",
+   "0.23.42",
+   "RUSTSEC-2026-0285"
+  ],
+  [
+   "rustls",
+   "0.23.42",
+   "RUSTSEC-2026-0346"
+  ],
+  [
+   "rustls",
+   "0.23.42",
+   "RUSTSEC-2026-0348"
+  ],
+  [
+   "rustls",
+   "0.23.42",
+   "RUSTSEC-2026-0349"
+  ],
+  [
+   "rustls-webpki",
+   "0.103.13",
+   "RUSTSEC-2026-0382"
+  ],
+  [
+   "serde_json",
+   "1.0.151",
+   "RUSTSEC-2026-0649"
+  ],
+  [
+   "serde_json",
+   "1.0.151",
+   "RUSTSEC-2026-0650"
+  ],
+  [
+   "serde_json",
+   "1.0.151",
+   "RUSTSEC-2026-0659"
+  ],
+  [
+   "url",
+   "2.5.8",
+   "RUSTSEC-2026-0592"
+  ],
+  [
+   "webpki-roots",
+   "1.0.9",
+   "RUSTSEC-2026-0381"
+  ],
+  [
+   "zip",
+   "2.4.2",
+   "RUSTSEC-2026-0367"
+  ],
+  [
+   "zip",
+   "2.4.2",
+   "RUSTSEC-2026-0368"
+  ],
+  [
+   "zip",
+   "2.4.2",
+   "RUSTSEC-2026-0369"
+  ],
+  [
+   "zip",
+   "2.4.2",
+   "RUSTSEC-2026-0429"
+  ],
+  [
+   "zip",
+   "2.4.2",
+   "RUSTSEC-2026-0545"
+  ],
+  [
+   "zip",
+   "2.4.2",
+   "RUSTSEC-2026-0548"
+  ],
+  [
+   "zstd",
+   "0.13.3",
+   "RUSTSEC-2026-0391"
+  ],
+  [
+   "zstd-safe",
+   "7.2.4",
+   "RUSTSEC-2026-0398"
+  ],
+  [
+   "zstd-safe",
+   "7.2.4",
+   "RUSTSEC-2026-0403"
+  ],
+  [
+   "zstd-sys",
+   "2.0.16+zstd.1.5.7",
+   "RUSTSEC-2026-0410"
+  ]
+ ]
+}

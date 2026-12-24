@@ -8,3 +8,4 @@ wallets/
 .ruff_cache/
 research/gate2/logs/
 research/full-run/logs/
+checker/examples/*.log

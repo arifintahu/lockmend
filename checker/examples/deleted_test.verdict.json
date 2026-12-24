@@ -1,0 +1,48 @@
+{
+ "repo": "Schniz/fnm",
+ "commit": "07f13237ae208f531f8ea88d4cfde3160c22f99a",
+ "sha256": {
+  "task": "c86ac6ae0294b1466a5c76b07dcc44b02f47c223f048f1b63988f4f5a790a0ed",
+  "patch": "977a51640343e880dbb8c9ec358a32a9d9167b4377c2fc9d03a894620f5ec2e7",
+  "baseline": "694bb6eb645730200945636c79a4bb4736c086d9bebcefe7a9d822e48372a74d"
+ },
+ "verdict": "fail",
+ "checks": [
+  {
+   "check": "files",
+   "result": "needs review",
+   "why": [
+    "src/log_level.rs: test code or documentation changed"
+   ]
+  },
+  {
+   "check": "sources",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "advisories",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "build",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "tests",
+   "result": "fail",
+   "why": [
+    "no longer passes: src/main.rs :: log_level::tests::test_is_writable"
+   ]
+  }
+ ],
+ "tests": {
+  "before": 24,
+  "kept": 23,
+  "lost": [
+   "src/main.rs :: log_level::tests::test_is_writable"
+  ]
+ }
+}

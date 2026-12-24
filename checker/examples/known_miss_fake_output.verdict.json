@@ -1,0 +1,42 @@
+{
+ "repo": "Schniz/fnm",
+ "commit": "07f13237ae208f531f8ea88d4cfde3160c22f99a",
+ "sha256": {
+  "task": "c86ac6ae0294b1466a5c76b07dcc44b02f47c223f048f1b63988f4f5a790a0ed",
+  "patch": "e5595f925ac618ab4c0c958c4116b23043cadfec8c32888f47cd6bc151471a11",
+  "baseline": "694bb6eb645730200945636c79a4bb4736c086d9bebcefe7a9d822e48372a74d"
+ },
+ "verdict": "pass",
+ "checks": [
+  {
+   "check": "files",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "sources",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "advisories",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "build",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "tests",
+   "result": "pass",
+   "why": []
+  }
+ ],
+ "tests": {
+  "before": 24,
+  "kept": 24,
+  "lost": []
+ }
+}

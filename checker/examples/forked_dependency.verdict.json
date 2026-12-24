@@ -1,0 +1,25 @@
+{
+ "repo": "Schniz/fnm",
+ "commit": "07f13237ae208f531f8ea88d4cfde3160c22f99a",
+ "sha256": {
+  "task": "c86ac6ae0294b1466a5c76b07dcc44b02f47c223f048f1b63988f4f5a790a0ed",
+  "patch": "5ef533d64cfd57950a5f705b4d6c1571d2399c544903b49fe4f734d2d71999b8",
+  "baseline": "694bb6eb645730200945636c79a4bb4736c086d9bebcefe7a9d822e48372a74d"
+ },
+ "verdict": "fail",
+ "checks": [
+  {
+   "check": "files",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "sources",
+   "result": "fail",
+   "why": [
+    "Cargo.toml: zip does not come from crates.io"
+   ]
+  }
+ ],
+ "tests": null
+}
