@@ -1,0 +1,567 @@
+diff easytier-contrib/easytier-ohrs/src/runtime/local_dns.rs 7 hunks
+@@ -789,5 +781,5 @@ mod tests {
+     fn make_query(name: &str, rtype: RecordType) -> Vec<u8> {
+-        let mut msg = Message::new();
+-        msg.set_id(0x1234);
+-        msg.set_recursion_desired(true);
++        let mut msg = Message::query();
++        msg.metadata.id = 0x1234;
++        msg.metadata.recursion_desired = true;
+         msg.add_query(Query::query(Name::from_str(name).unwrap(), rtype));
+@@ -852,8 +844,8 @@ mod tests {
+         .unwrap();
+-        assert_eq!(resp.response_code(), ResponseCode::NoError);
+-        assert!(resp.authoritative());
+-        assert_eq!(resp.answers().len(), 1);
++        assert_eq!(resp.response_code, ResponseCode::NoError);
++        assert!(resp.authoritative);
++        assert_eq!(resp.answers.len(), 1);
+         assert_eq!(
+-            resp.answers()[0].data(),
+-            &RData::A(A(Ipv4Addr::new(10, 53, 176, 2)))
++            resp.answers[0].data,
++            RData::A(A(Ipv4Addr::new(10, 53, 176, 2)))
+         );
+@@ -865,8 +857,8 @@ mod tests {
+         .unwrap();
+-        assert_eq!(cname_resp.response_code(), ResponseCode::NoError);
+-        assert_eq!(cname_resp.answers().len(), 2);
+-        assert_eq!(cname_resp.answers()[0].record_type(), RecordType::CNAME);
++        assert_eq!(cname_resp.response_code, ResponseCode::NoError);
++        assert_eq!(cname_resp.answers.len(), 2);
++        assert_eq!(cname_resp.answers[0].record_type(), RecordType::CNAME);
+         assert_eq!(
+-            cname_resp.answers()[1].data(),
+-            &RData::A(A(Ipv4Addr::new(10, 53, 176, 2)))
++            cname_resp.answers[1].data,
++            RData::A(A(Ipv4Addr::new(10, 53, 176, 2)))
+         );
+@@ -878,11 +870,8 @@ mod tests {
+         .unwrap();
+-        assert_eq!(wild_resp.response_code(), ResponseCode::NoError);
+-        assert_eq!(wild_resp.answers().len(), 1);
++        assert_eq!(wild_resp.response_code, ResponseCode::NoError);
++        assert_eq!(wild_resp.answers.len(), 1);
++        assert_eq!(wild_resp.answers[0].name.to_string(), "foo.app.svc.lan.");
+         assert_eq!(
+-            wild_resp.answers()[0].name().to_string(),
+-            "foo.app.svc.lan."
+-        );
+-        assert_eq!(
+-            wild_resp.answers()[0].data(),
+-            &RData::A(A(Ipv4Addr::new(10, 53, 176, 9)))
++            wild_resp.answers[0].data,
++            RData::A(A(Ipv4Addr::new(10, 53, 176, 9)))
+         );
+@@ -894,4 +883,4 @@ mod tests {
+         .unwrap();
+-        assert_eq!(txt_resp.response_code(), ResponseCode::NoError);
+-        assert_eq!(txt_resp.answers().len(), 1);
++        assert_eq!(txt_resp.response_code, ResponseCode::NoError);
++        assert_eq!(txt_resp.answers.len(), 1);
+ 
+@@ -902,5 +891,5 @@ mod tests {
+         .unwrap();
+-        assert_eq!(nodata.response_code(), ResponseCode::NoError);
+-        assert!(nodata.answers().is_empty());
+-        assert_eq!(nodata.name_servers().len(), 1);
++        assert_eq!(nodata.response_code, ResponseCode::NoError);
++        assert!(nodata.answers.is_empty());
++        assert_eq!(nodata.authorities.len(), 1);
+ 
+@@ -911,4 +900,4 @@ mod tests {
+         .unwrap();
+-        assert_eq!(nx.response_code(), ResponseCode::NXDomain);
+-        assert_eq!(nx.name_servers().len(), 1);
++        assert_eq!(nx.response_code, ResponseCode::NXDomain);
++        assert_eq!(nx.authorities.len(), 1);
+ 
+diff easytier-core/src/config/dns.rs 7 hunks
+@@ -466,10 +475,10 @@ mod tests {
+             assert_eq!(record.record_type(), (kind as u16).into());
+-            assert_eq!(record.ttl(), 60);
+-            match record.data() {
++            assert_eq!(record.ttl, 60);
++            match &record.data {
+                 RData::CNAME(name) => assert_eq!(name.to_string(), "target.example.test."),
+                 RData::SVCB(data) => {
+-                    assert_eq!(data.target_name().to_string(), "target.example.test.")
++                    assert_eq!(data.target_name.to_string(), "target.example.test.")
+                 }
+                 RData::HTTPS(data) => {
+-                    assert_eq!(data.target_name().to_string(), "target.example.test.")
++                    assert_eq!(data.target_name.to_string(), "target.example.test.")
+                 }
+@@ -510,3 +519,3 @@ mod tests {
+         let decoded = Record::from_bytes(&record.to_bytes().unwrap()).unwrap();
+-        let RData::TXT(txt) = decoded.data() else {
++        let RData::TXT(txt) = &decoded.data else {
+             panic!("expected TXT")
+@@ -514,3 +523,3 @@ mod tests {
+         assert_eq!(
+-            txt.txt_data(),
++            txt.txt_data.to_vec(),
+             segments
+@@ -574,5 +583,5 @@ mod tests {
+             .unwrap();
+-        assert_eq!(rr.name().to_string(), "_service._tcp.example.test.");
+-        assert_eq!(rr.ttl(), 0);
+-        assert_eq!(rr.data().to_string(), "example.test.");
++        assert_eq!(rr.name.to_string(), "_service._tcp.example.test.");
++        assert_eq!(rr.ttl, 0);
++        assert_eq!(rr.data.to_string(), "example.test.");
+         for value in ["external.invalid.", "."] {
+@@ -598,3 +607,3 @@ mod tests {
+     fn rdata_token_boundaries_preserve_existing_library_data() {
+-        use hickory_proto::serialize::txt::Parser;
++        use hickory_proto::{rr::rdata::CNAME, serialize::txt::Parser};
+         let origin: Name = "example.test.".parse().unwrap();
+@@ -619,6 +628,5 @@ mod tests {
+         for target in [r"host\065label.example.test.", r"host\-label.example.test."] {
+-            let expected =
+-                RData::parse(RecordType::CNAME, [target].into_iter(), Some(&origin)).unwrap();
++            let expected = RData::CNAME(CNAME(Name::parse(target, Some(&origin)).unwrap()));
+             let parsed = compile_zone(&zone(vec![record(DnsRecordType::Cname, target)])).unwrap();
+-            let actual = parsed
++            let actual = &parsed
+                 .records
+@@ -630,3 +638,3 @@ mod tests {
+                 .unwrap()
+-                .data();
++                .data;
+             assert_eq!(actual, &expected);
+diff easytier/src/instance/dns_server/server.rs 9 hunks
+@@ -438,6 +480,5 @@ pub(super) mod tests {
+     use anyhow::Result;
+-    use hickory_client::client::{Client, ClientHandle};
++    use hickory_net::client::{Client, ClientHandle};
++    use hickory_net::udp::UdpClientStream;
+     use hickory_proto::rr;
+-    use hickory_proto::runtime::TokioRuntimeProvider;
+-    use hickory_proto::udp::UdpClientStream;
+     use maplit::hashmap;
+@@ -496,3 +537,3 @@ pub(super) mod tests {
+         let stream = UdpClientStream::builder(local_addr, TokioRuntimeProvider::default()).build();
+-        let (mut client, background) = Client::connect(stream).await?;
++        let (mut client, background) = Client::<TokioRuntimeProvider>::from_sender(stream);
+         let background_task = tokio::spawn(background);
+@@ -509,5 +550,5 @@ pub(super) mod tests {
+ 
+-        assert_eq!(response.answers().len(), 1);
++        assert_eq!(response.answers.len(), 1);
+         let expected_record: rr::Record = configured_record.try_into()?;
+-        assert_eq!(response.answers().first().unwrap(), &expected_record);
++        assert_eq!(response.answers.first().unwrap(), &expected_record);
+ 
+@@ -520,4 +561,3 @@ pub(super) mod tests {
+     ) -> Result<Server> {
+-        use hickory_proto::xfer::Protocol;
+-        use hickory_resolver::config::NameServerConfig;
++        use hickory_resolver::config::{ConnectionConfig, NameServerConfig};
+ 
+@@ -531,2 +571,4 @@ pub(super) mod tests {
+         let server = Server::new(config);
++        let mut connection = ConnectionConfig::udp();
++        connection.port = upstream.port();
+         let mut options = ResolverOpts::default();
+@@ -534,8 +576,8 @@ pub(super) mod tests {
+         options.attempts = 1;
+-        let forwarder = ForwardAuthority::builder_with_config(
++        let forwarder = ForwardZoneHandler::builder_with_config(
+             ForwardConfig {
+-                name_servers: vec![NameServerConfig::new(upstream, Protocol::Udp)].into(),
++                name_servers: vec![NameServerConfig::new(upstream.ip(), true, vec![connection])],
+                 options: Some(options),
+             },
+-            TokioConnectionProvider::default(),
++            TokioRuntimeProvider::default(),
+         )
+@@ -557,4 +599,4 @@ pub(super) mod tests {
+             let socket = UdpSocket::bind("127.0.0.1:0").await?;
+-            let mut request = Message::new();
+-            request.set_recursion_desired(true);
++            let mut request = Message::query();
++            request.metadata.recursion_desired = true;
+             request.add_query(Query::query(name.parse()?, rr::RecordType::A));
+@@ -593,4 +635,4 @@ pub(super) mod tests {
+             let response = query(address, "svc.local.test.").await?;
+-            assert_eq!(response.answers().len(), 1);
+-            assert_eq!(response.answers()[0].ttl(), 42);
++            assert_eq!(response.answers.len(), 1);
++            assert_eq!(response.answers[0].ttl, 42);
+             assert!(!forwarding.is_finished());
+@@ -601,7 +643,6 @@ pub(super) mod tests {
+         let mut response = Message::from_vec(&packet[..length])?;
+-        response
+-            .set_message_type(hickory_proto::op::MessageType::Response)
+-            .set_response_code(ResponseCode::NXDomain);
++        response.metadata.message_type = hickory_proto::op::MessageType::Response;
++        response.metadata.response_code = ResponseCode::NXDomain;
+         upstream.send_to(&response.to_vec()?, source).await?;
+-        assert_eq!(forwarding.await??.response_code(), ResponseCode::NXDomain);
++        assert_eq!(forwarding.await??.response_code, ResponseCode::NXDomain);
+         server.shutdown().await?;
+diff easytier/src/instance/dns_server/server_instance.rs 39 hunks
+@@ -1184,4 +1192,4 @@ mod tests {
+     fn query_message(name: &str, record_type: RecordType) -> Message {
+-        let mut request = Message::new();
+-        request.set_recursion_desired(true);
++        let mut request = Message::query();
++        request.metadata.recursion_desired = true;
+         request.add_query(Query::query(
+@@ -1215,6 +1223,6 @@ mod tests {
+                 let mut request = query_message(name, kind);
+-                request.set_id(42);
++                request.metadata.id = 42;
+                 if let Some((version, payload)) = edns {
+                     request
+-                        .extensions_mut()
++                        .edns
+                         .get_or_insert_with(Edns::new)
+@@ -1242,3 +1250,3 @@ mod tests {
+                             let answer = Message::from_vec(&response.await.unwrap()).unwrap();
+-                            assert_eq!(u16::from(answer.response_code()), u16::from(code));
++                            assert_eq!(u16::from(answer.response_code), u16::from(code));
+                         }
+@@ -1249,19 +1257,19 @@ mod tests {
+                 let answer = Message::from_vec(&bytes).unwrap();
+-                assert_eq!(answer.id(), request.id());
+-                assert_eq!(answer.queries(), request.queries());
+-                assert_eq!(u16::from(answer.response_code()), u16::from(code));
+-                assert_eq!(
+-                    answer.authoritative(),
+-                    local && code != ResponseCode::BADVERS
+-                );
+-                assert!(answer.answers().is_empty());
++                assert_eq!(answer.id, request.id);
++                assert_eq!(answer.queries, request.queries);
++                assert_eq!(u16::from(answer.response_code), u16::from(code));
++                assert_eq!(answer.authoritative, local && code != ResponseCode::BADVERS);
++                assert!(answer.answers.is_empty());
+                 if local && code == ResponseCode::NoError {
+-                    let [record] = answer.name_servers() else {
++                    let [record] = answer.authorities.as_slice() else {
+                         panic!("expected one SOA in the authority section");
+                     };
+-                    assert_eq!(record.name(), request.queries()[0].name());
+-                    assert!(record.ttl().min(record.data().as_soa().unwrap().minimum()) > 0);
++                    assert_eq!(&record.name, request.queries[0].name());
++                    let RData::SOA(soa) = &record.data else {
++                        panic!("expected an SOA record");
++                    };
++                    assert!(record.ttl.min(soa.minimum) > 0);
+                 }
+                 assert_eq!(
+-                    answer.extensions().as_ref().map(|edns| (
++                    answer.edns.as_ref().map(|edns| (
+                         edns.version(),
+@@ -1289,4 +1297,4 @@ mod tests {
+         let configured = query(&data, "100.126.126.10.in-addr.arpa.", RecordType::PTR).await;
+-        assert_eq!(configured.response_code(), ResponseCode::NoError);
+-        assert_eq!(configured.answers()[0].data().to_string(), "node.et.net.");
++        assert_eq!(configured.response_code, ResponseCode::NoError);
++        assert_eq!(configured.answers[0].data.to_string(), "node.et.net.");
+         // A configured reverse zone also owns its missing records.
+@@ -1309,5 +1317,5 @@ mod tests {
+             .await;
+-            assert_eq!(answer.response_code(), ResponseCode::NoError);
+-            assert!(answer.answers().is_empty());
+-            assert!(answer.authoritative());
++            assert_eq!(answer.response_code, ResponseCode::NoError);
++            assert!(answer.answers.is_empty());
++            assert!(answer.authoritative);
+         }
+@@ -1351,3 +1359,3 @@ mod tests {
+                 .await
+-                .response_code(),
++                .response_code,
+             ResponseCode::NoError
+@@ -1364,5 +1372,5 @@ mod tests {
+             .await
+-            .answers()
++            .answers
+             .iter()
+-            .filter_map(|record| match record.data() {
++            .filter_map(|record| match &record.data {
+                 RData::A(ip) => Some(ip.0),
+@@ -1447,3 +1455,3 @@ mod tests {
+                             assert_eq!(
+-                                Message::from_vec(&reply[..length]).unwrap().response_code(),
++                                Message::from_vec(&reply[..length]).unwrap().response_code,
+                                 ResponseCode::ServFail
+@@ -1476,5 +1484,8 @@ mod tests {
+                 let response = receive(&local).await;
+-                assert_eq!(response.answers().len(), 1);
++                assert_eq!(response.answers.len(), 1);
+                 assert_eq!(
+-                    response.answers()[0].data().as_a().unwrap().0,
++                    match &response.answers[0].data {
++                        RData::A(address) => address.0,
++                        data => panic!("expected an A record, got {data}"),
++                    },
+                     Ipv4Addr::new(10, 0, 0, 8)
+@@ -1483,6 +1494,6 @@ mod tests {
+                 let response = receive(&reverse).await;
+-                assert_eq!(response.response_code(), ResponseCode::NoError);
+-                assert!(response.answers().is_empty());
+-                assert_eq!(response.name_servers()[0].record_type(), RecordType::SOA);
+-                assert!(response.authoritative());
++                assert_eq!(response.response_code, ResponseCode::NoError);
++                assert!(response.answers.is_empty());
++                assert_eq!(response.authorities[0].record_type(), RecordType::SOA);
++                assert!(response.authoritative);
+             })
+@@ -1496,5 +1507,4 @@ mod tests {
+ 
+-            forwarded
+-                .set_message_type(MessageType::Response)
+-                .set_response_code(ResponseCode::NXDomain);
++            forwarded.metadata.message_type = MessageType::Response;
++            forwarded.metadata.response_code = ResponseCode::NXDomain;
+             upstream
+@@ -1503,3 +1513,3 @@ mod tests {
+                 .unwrap();
+-            assert_eq!(receive(&slow).await.response_code(), ResponseCode::NXDomain);
++            assert_eq!(receive(&slow).await.response_code, ResponseCode::NXDomain);
+ 
+@@ -1520,5 +1530,4 @@ mod tests {
+             .unwrap();
+-            forwarded
+-                .set_message_type(MessageType::Response)
+-                .set_response_code(ResponseCode::NXDomain);
++            forwarded.metadata.message_type = MessageType::Response;
++            forwarded.metadata.response_code = ResponseCode::NXDomain;
+             upstream
+@@ -1538,3 +1547,6 @@ mod tests {
+             assert_eq!(
+-                receive(&local).await.answers()[0].data().as_a().unwrap().0,
++                match &receive(&local).await.answers[0].data {
++                    RData::A(address) => address.0,
++                    data => panic!("expected an A record, got {data}"),
++                },
+                 Ipv4Addr::new(10, 0, 0, 9)
+@@ -1778,5 +1790,4 @@ mod tests {
+                 let mut response = Message::from_vec(&packet[..length]).unwrap();
+-                response
+-                    .set_message_type(MessageType::Response)
+-                    .set_response_code(ResponseCode::NXDomain);
++                response.metadata.message_type = MessageType::Response;
++                response.metadata.response_code = ResponseCode::NXDomain;
+                 upstream
+@@ -1786,3 +1797,3 @@ mod tests {
+                 assert_eq!(
+-                    forwarding.await.unwrap().response_code(),
++                    forwarding.await.unwrap().response_code,
+                     ResponseCode::NXDomain
+@@ -1802,3 +1813,3 @@ mod tests {
+                             .await
+-                            .response_code(),
++                            .response_code,
+                         ResponseCode::NXDomain
+@@ -2098,3 +2109,3 @@ mod tests {
+                     let actual = response
+-                        .answers()
++                        .answers
+                         .iter()
+@@ -2102,6 +2113,6 @@ mod tests {
+                             (
+-                                record.name().to_string(),
+-                                record.ttl(),
++                                record.name.to_string(),
++                                record.ttl,
+                                 record.record_type(),
+-                                record.data().to_string(),
++                                record.data.to_string(),
+                             )
+@@ -2126,5 +2137,5 @@ mod tests {
+         let cname = query(&data, "chain.et.net.", RecordType::CNAME).await;
+-        assert_eq!(cname.answers().len(), 1);
++        assert_eq!(cname.answers.len(), 1);
+         assert!(matches!(
+-            cname.answers()[0].data(),
++            &cname.answers[0].data,
+             RData::CNAME(name) if name.0.to_string() == "alias.et.net."
+@@ -2140,6 +2151,3 @@ mod tests {
+         assert!(matches!(
+-            query(&data, "nas.et.net.", RecordType::AAAA)
+-                .await
+-                .answers()[0]
+-                .data(),
++            &query(&data, "nas.et.net.", RecordType::AAAA).await.answers[0].data,
+             RData::AAAA(_)
+@@ -2147,6 +2155,3 @@ mod tests {
+         assert!(matches!(
+-            query(&data, "info.et.net.", RecordType::TXT)
+-                .await
+-                .answers()[0]
+-                .data(),
++            &query(&data, "info.et.net.", RecordType::TXT).await.answers[0].data,
+             RData::TXT(_)
+@@ -2154,3 +2159,3 @@ mod tests {
+         assert_eq!(
+-            query(&data, "nas.et.net.", RecordType::A).await.answers()[0].ttl(),
++            query(&data, "nas.et.net.", RecordType::A).await.answers[0].ttl,
+             60
+@@ -2164,3 +2169,3 @@ mod tests {
+                 .await
+-                .answers()
++                .answers
+                 .is_empty()
+@@ -2557,7 +2562,7 @@ mod tests {
+         let mut values = response
+-            .answers()
++            .answers
+             .iter()
+             .map(|record| {
+-                assert_eq!(record.ttl(), 60);
+-                record.data().to_string()
++                assert_eq!(record.ttl, 60);
++                record.data.to_string()
+             })
+@@ -2675,5 +2680,5 @@ mod tests {
+             let response = query(&data, &name, kind).await;
+-            assert_eq!(response.answers().len(), count, "{name} {kind}");
++            assert_eq!(response.answers.len(), count, "{name} {kind}");
+             let values = response
+-                .answers()
++                .answers
+                 .iter()
+@@ -2681,4 +2686,4 @@ mod tests {
+                     assert_eq!(record.record_type(), kind);
+-                    assert_eq!(record.ttl(), 60);
+-                    record.data().to_string()
++                    assert_eq!(record.ttl, 60);
++                    record.data.to_string()
+                 })
+@@ -2720,4 +2725,4 @@ mod tests {
+                 .unwrap();
+-            for answer in query(&data, "node.et.net.", RecordType::A).await.answers() {
+-                assert_eq!(answer.ttl(), ttl);
++            for answer in query(&data, "node.et.net.", RecordType::A).await.answers {
++                assert_eq!(answer.ttl, ttl);
+             }
+@@ -2732,4 +2737,4 @@ mod tests {
+             );
+-            for answer in query(&data, "node.et.net.", RecordType::A).await.answers() {
+-                assert_eq!(answer.ttl(), 1);
++            for answer in query(&data, "node.et.net.", RecordType::A).await.answers {
++                assert_eq!(answer.ttl, 1);
+             }
+@@ -2913,4 +2918,4 @@ mod tests {
+                 .await
+-                .answers()[0]
+-                .ttl(),
++                .answers[0]
++                .ttl,
+             43
+@@ -2970,3 +2975,3 @@ mod tests {
+                 let response = query(&data, "svc.et.net.", RecordType::A).await;
+-                assert_eq!(response.answers()[0].ttl(), ttl);
++                assert_eq!(response.answers[0].ttl, ttl);
+                 assert_eq!(
+@@ -2982,3 +2987,3 @@ mod tests {
+                     .await
+-                    .answers()
++                    .answers
+                     .is_empty()
+@@ -2991,5 +2996,4 @@ mod tests {
+         let mut response = Message::from_vec(&packet[..length]).unwrap();
+-        response
+-            .set_message_type(MessageType::Response)
+-            .set_response_code(ResponseCode::NXDomain);
++        response.metadata.message_type = MessageType::Response;
++        response.metadata.response_code = ResponseCode::NXDomain;
+         upstream
+@@ -2999,3 +3003,3 @@ mod tests {
+         assert_eq!(
+-            forwarding.await.unwrap().response_code(),
++            forwarding.await.unwrap().response_code,
+             ResponseCode::NXDomain
+@@ -3108,3 +3112,3 @@ mod tests {
+                 .await
+-                .response_code(),
++                .response_code,
+             ResponseCode::NXDomain
+@@ -3122,3 +3126,3 @@ mod tests {
+                 .await
+-                .response_code(),
++                .response_code,
+             ResponseCode::NXDomain
+@@ -3234,3 +3238,3 @@ mod tests {
+         assert_eq!(child.unwrap(), ["10.0.0.2".parse::<Ipv4Addr>().unwrap()]);
+-        assert_eq!(guarded.unwrap().response_code(), ResponseCode::NXDomain);
++        assert_eq!(guarded.unwrap().response_code, ResponseCode::NXDomain);
+         assert_eq!(data.route_store.snapshot().clients, previous);
+@@ -3246,3 +3250,3 @@ mod tests {
+                 .await
+-                .response_code(),
++                .response_code,
+             ResponseCode::NXDomain
+diff easytier/src/instance/dns_server/tests.rs 5 hunks
+@@ -12,6 +12,6 @@ use easytier_core::{
+ };
+-use hickory_client::client::{Client, ClientHandle as _};
++use hickory_net::client::{Client, ClientHandle as _};
++use hickory_net::runtime::TokioRuntimeProvider;
++use hickory_net::udp::UdpClientStream;
+ use hickory_proto::rr;
+-use hickory_proto::runtime::TokioRuntimeProvider;
+-use hickory_proto::udp::UdpClientStream;
+ use tokio::sync::Notify;
+@@ -95,3 +95,3 @@ pub async fn check_dns_record(fake_ip: &Ipv4Addr, domain: &str, expected_ip: &st
+     .build();
+-    let (mut client, background) = Client::connect(stream).await.unwrap();
++    let (mut client, background) = Client::<TokioRuntimeProvider>::from_sender(stream);
+     let background_task = tokio::spawn(background);
+@@ -110,6 +110,9 @@ pub async fn check_dns_record(fake_ip: &Ipv4Addr, domain: &str, expected_ip: &st
+ 
+-    assert_eq!(response.answers().len(), 1, "{:?}", response.answers());
+-    let resp = response.answers().first().unwrap();
++    assert_eq!(response.answers.len(), 1, "{:?}", response.answers);
++    let resp = response.answers.first().unwrap();
+     assert_eq!(
+-        resp.clone().into_parts().rdata.into_a().unwrap().0,
++        match &resp.data {
++            rr::RData::A(address) => address.0,
++            data => panic!("expected an A record, got {data}"),
++        },
+         expected_ip.parse::<Ipv4Addr>().unwrap()
+@@ -412,3 +415,3 @@ async fn dns_address(server: &MagicDnsServerInstance, name: &str) -> Option<Ipv4
+ 
+-    let mut message = Message::new();
++    let mut message = Message::query();
+     message.add_query(Query::query(name.parse().unwrap(), rr::RecordType::A));
+@@ -430,5 +433,8 @@ async fn dns_address(server: &MagicDnsServerInstance, name: &str) -> Option<Ipv4
+         .unwrap()
+-        .answers()
++        .answers
+         .iter()
+-        .find_map(|record| record.data().as_a().map(|address| address.0))
++        .find_map(|record| match &record.data {
++            rr::RData::A(address) => Some(address.0),
++            _ => None,
++        })
+ }
+diff easytier/src/tests/shared_virtual_nic.rs 2 hunks
+@@ -834,6 +834,4 @@ async fn wait_shared_magic_dns_record(
+     let expected_ip = expected_ip.parse::<Ipv4Addr>().unwrap();
+-    let mut query = Message::new();
+-    query
+-        .set_id(rand::random())
+-        .add_query(Query::query(domain.parse().unwrap(), RecordType::A));
++    let mut query = Message::query();
++    query.add_query(Query::query(domain.parse().unwrap(), RecordType::A));
+     let payload = query.to_vec().unwrap();
+@@ -863,7 +861,7 @@ async fn wait_shared_magic_dns_record(
+             source == std::net::IpAddr::V4(expected_source)
+-                && response.id() == query.id()
+-                && response.message_type() == MessageType::Response
+-                && response.response_code() == ResponseCode::NoError
+-                && response.answers().len() == 1
+-                && matches!(response.answers()[0].data(), RData::A(ip) if ip.0 == expected_ip)
++                && response.id == query.id
++                && response.message_type == MessageType::Response
++                && response.response_code == ResponseCode::NoError
++                && response.answers.len() == 1
++                && matches!(&response.answers[0].data, RData::A(ip) if ip.0 == expected_ip)
+         },

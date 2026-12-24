@@ -1,0 +1,2210 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 9b6ba63..d0c0881 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1775,6 +1775,15 @@ dependencies = [
+  "tiny-keccak",
+ ]
+ 
++[[package]]
++name = "constant_time_eq"
++version = "0.6.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "144e7f1de087984240b7816d47f698b414979faa6f40839c5b86d6bd47db57b7"
++dependencies = [
++ "rustversion",
++]
++
+ [[package]]
+ name = "convert_case"
+ version = "0.10.0"
+@@ -2764,7 +2773,7 @@ dependencies = [
+  "git-version",
+  "globwalk 0.9.1",
+  "guarden",
+- "hickory-client",
++ "hickory-net",
+  "hickory-proto",
+  "hickory-resolver",
+  "hickory-server",
+@@ -2904,7 +2913,7 @@ dependencies = [
+  "percent-encoding",
+  "petgraph",
+  "pin-project-lite",
+- "prefix-trie 0.10.1",
++ "prefix-trie",
+  "prost",
+  "prost-reflect",
+  "prost-types",
+@@ -3365,24 +3374,6 @@ version = "1.1.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099"
+ 
+-[[package]]
+-name = "endian-type"
+-version = "0.1.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c34f04666d835ff5d62e058c3995147c06f42fe86ff053337632bca83e42702d"
+-
+-[[package]]
+-name = "enum-as-inner"
+-version = "0.6.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "a1e6a265c649f3f5979b601d26f1d05ada116434c87741c9493cb56218f76cbc"
+-dependencies = [
+- "heck 0.5.0",
+- "proc-macro2",
+- "quote",
+- "syn 2.0.119",
+-]
+-
+ [[package]]
+ name = "enum-ordinalize"
+ version = "4.4.2"
+@@ -4394,67 +4385,72 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
+ 
+ [[package]]
+-name = "hickory-client"
+-version = "0.25.2"
++name = "hickory-net"
++version = "0.26.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c466cd63a4217d5b2b8e32f23f58312741ce96e3c84bf7438677d2baff0fc555"
++checksum = "ea9b43710d47761c90da994eeec7e1bee50095f2b4bcdfd42acd67ca5f814e47"
+ dependencies = [
++ "async-trait",
+  "cfg-if",
+  "data-encoding",
+  "futures-channel",
++ "futures-io",
+  "futures-util",
+  "hickory-proto",
+- "once_cell",
+- "radix_trie",
+- "rand 0.9.5",
++ "idna",
++ "ipnet",
++ "jni 0.22.4",
++ "rand 0.10.2",
+  "thiserror 2.0.21",
++ "tinyvec",
+  "tokio",
+  "tracing",
++ "url",
+ ]
+ 
+ [[package]]
+ name = "hickory-proto"
+-version = "0.25.2"
++version = "0.26.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "f8a6fe56c0038198998a6f217ca4e7ef3a5e51f46163bd6dd60b5c71ca6c6502"
++checksum = "927c672dc4fd1e4b7cfcb7b751fe1d5766638080b8d243b78165ef660c2061e7"
+ dependencies = [
+- "async-trait",
+- "cfg-if",
+  "data-encoding",
+- "enum-as-inner",
+- "futures-channel",
+- "futures-io",
+- "futures-util",
+  "idna",
+  "ipnet",
++ "jni 0.22.4",
+  "once_cell",
+- "rand 0.9.5",
++ "prefix-trie",
++ "rand 0.10.2",
+  "ring",
+  "serde",
+  "thiserror 2.0.21",
+  "tinyvec",
+- "tokio",
+  "tracing",
+  "url",
+ ]
+ 
+ [[package]]
+ name = "hickory-resolver"
+-version = "0.25.2"
++version = "0.26.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "dc62a9a99b0bfb44d2ab95a7208ac952d31060efc16241c87eaf36406fecf87a"
++checksum = "e847eb9a1b4e6bd038c2ff9400aff8ba02b450baa7f691bc56359c9af0418145"
+ dependencies = [
+  "cfg-if",
+  "futures-util",
++ "hickory-net",
+  "hickory-proto",
+  "ipconfig",
++ "ipnet",
++ "jni 0.22.4",
+  "moka",
++ "ndk-context",
+  "once_cell",
+  "parking_lot 0.12.5",
+- "rand 0.9.5",
++ "rand 0.10.2",
+  "resolv-conf",
+  "serde",
+  "smallvec",
++ "system-configuration 0.8.0",
+  "thiserror 2.0.21",
+  "tokio",
+  "tracing",
+@@ -4462,20 +4458,20 @@ dependencies = [
+ 
+ [[package]]
+ name = "hickory-server"
+-version = "0.25.2"
++version = "0.26.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d53e5fe811b941c74ee46b8818228bfd2bc2688ba276a0eaeb0f2c95ea3b2585"
++checksum = "bc612071fc85d6eda57193a56961e25768159afcf859085dee44827f19a960c8"
+ dependencies = [
+  "async-trait",
+  "bytes",
+  "cfg-if",
+  "data-encoding",
+- "enum-as-inner",
+  "futures-util",
++ "hickory-net",
+  "hickory-proto",
+  "hickory-resolver",
+  "ipnet",
+- "prefix-trie 0.7.0",
++ "prefix-trie",
+  "serde",
+  "thiserror 2.0.21",
+  "time",
+@@ -5920,6 +5916,12 @@ dependencies = [
+  "thiserror 1.0.69",
+ ]
+ 
++[[package]]
++name = "ndk-context"
++version = "0.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "27b02d87554356db9e9a873add8782d4ea6e3e58ea071a9adb9a2e8ddb884a8b"
++
+ [[package]]
+ name = "ndk-sys"
+ version = "0.6.0+11769913"
+@@ -6076,15 +6078,6 @@ version = "1.0.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
+ 
+-[[package]]
+-name = "nibble_vec"
+-version = "0.1.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "77a5d83df9f36fe23f0c3648c6bbb8b0298bb5f1939c8f2704431371f4b84d43"
+-dependencies = [
+- "smallvec",
+-]
+-
+ [[package]]
+ name = "nix"
+ version = "0.29.0"
+@@ -7314,16 +7307,6 @@ version = "0.1.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
+ 
+-[[package]]
+-name = "prefix-trie"
+-version = "0.7.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "85cf4c7c25f1dd66c76b451e9041a8cfce26e4ca754934fa7aed8d5a59a01d20"
+-dependencies = [
+- "ipnet",
+- "num-traits",
+-]
+-
+ [[package]]
+ name = "prefix-trie"
+ version = "0.10.1"
+@@ -7713,16 +7696,6 @@ version = "6.0.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
+ 
+-[[package]]
+-name = "radix_trie"
+-version = "0.2.1"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c069c179fcdc6a2fe24d8d18305cf085fdbd4f922c041943e203685d6a1c58fd"
+-dependencies = [
+- "endian-type",
+- "nibble_vec",
+-]
+-
+ [[package]]
+ name = "rand"
+ version = "0.8.8"
+@@ -9718,6 +9691,17 @@ dependencies = [
+  "system-configuration-sys",
+ ]
+ 
++[[package]]
++name = "system-configuration"
++version = "0.8.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "501336eb7ba9e417300a6a0fa985721065467aa83a6dcf0422a8e43e4c0328fa"
++dependencies = [
++ "bitflags 2.13.2",
++ "core-foundation 0.10.1",
++ "system-configuration-sys",
++]
++
+ [[package]]
+ name = "system-configuration-sys"
+ version = "0.6.0"
+@@ -10969,9 +10953,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "typed-path"
+-version = "0.12.3"
++version = "0.13.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "8e28f89b80c87b8fb0cf04ab448d5dd0dd0ade2f8891bae878de66a75a28600e"
++checksum = "9ce898823d8cd0f028662d2f349694b1af0a5cc9be83f1d213a00d3147445e1e"
+ 
+ [[package]]
+ name = "typeid"
+@@ -12712,15 +12696,21 @@ dependencies = [
+ 
+ [[package]]
+ name = "zip"
+-version = "8.6.0"
++version = "9.10.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "2d04a6b5381502aa6087c94c669499eb1602eb9c5e8198e534de571f7154809b"
++checksum = "2818a6b0a5ec71ca380f55ac6af397b26bfdb8e3764115e2e628245e096a6611"
+ dependencies = [
++ "constant_time_eq",
+  "crc32fast",
+  "flate2",
++ "getrandom 0.4.3",
+  "indexmap 2.14.2",
++ "libc",
+  "memchr",
++ "nix 0.31.3",
+  "typed-path",
++ "windows-sys 0.61.2",
++ "zeroize",
+  "zopfli",
+ ]
+ 
+diff --git a/easytier-contrib/easytier-ohrs/Cargo.toml b/easytier-contrib/easytier-ohrs/Cargo.toml
+index 38f7f3f..bd24371 100644
+--- a/easytier-contrib/easytier-ohrs/Cargo.toml
++++ b/easytier-contrib/easytier-ohrs/Cargo.toml
+@@ -36,7 +36,7 @@ easytier-proto = { workspace = true, features = [
+ ] }
+ flate2 = "1.1"
+ gethostname.workspace = true
+-hickory-proto = { version = "0.25.2", default-features = false, features = ["text-parsing"] }
++hickory-proto = { version = "0.26.4", default-features = false }
+ ipnet = "2.10"
+ napi-derive-ohos = "1.1"
+ napi-ohos = { version = "1.1", default-features = false, features = [
+diff --git a/easytier-contrib/easytier-ohrs/src/runtime/local_dns.rs b/easytier-contrib/easytier-ohrs/src/runtime/local_dns.rs
+index b87088b..1589e7d 100644
+--- a/easytier-contrib/easytier-ohrs/src/runtime/local_dns.rs
++++ b/easytier-contrib/easytier-ohrs/src/runtime/local_dns.rs
+@@ -318,7 +318,7 @@ impl DnsCatalog {
+                 .map(|rec| {
+                     let mut cloned = rec.clone();
+                     if let Some(name) = reply_owner {
+-                        cloned.set_name(name.clone());
++                        cloned.name = name.clone();
+                     }
+                     cloned
+                 })
+@@ -384,10 +384,11 @@ impl DnsCatalog {
+                 let mut visited: HashSet<LowerName> = HashSet::from([qname.clone()]);
+                 let mut current_records = first_cnames;
+                 for _ in 0..MAX_CNAME_CHAIN_DEPTH {
+-                    let Some(target_name) = current_records
+-                        .first()
+-                        .and_then(|rec| rec.data().as_cname())
+-                        .map(|cname| LowerName::from(&cname.0))
++                    let Some(target_name) =
++                        current_records.first().and_then(|rec| match &rec.data {
++                            RData::CNAME(cname) => Some(LowerName::from(&cname.0)),
++                            _ => None,
++                        })
+                     else {
+                         break;
+                     };
+@@ -480,24 +481,21 @@ struct AuthoritativeAnswer {
+ }
+ 
+ fn encode_dns_response(request: &Message, answer: AuthoritativeAnswer) -> Option<Vec<u8>> {
+-    let mut response = Message::new();
+-    response.set_id(request.id());
+-    response.set_message_type(MessageType::Response);
+-    response.set_op_code(request.op_code());
+-    response.set_authoritative(true);
+-    response.set_recursion_desired(request.recursion_desired());
+-    response.set_recursion_available(false);
+-    response.set_response_code(answer.rcode);
+-    for query in request.queries() {
++    let mut response = Message::response(request.id, request.op_code);
++    response.metadata.authoritative = true;
++    response.metadata.recursion_desired = request.recursion_desired;
++    response.metadata.recursion_available = false;
++    response.metadata.response_code = answer.rcode;
++    for query in &request.queries {
+         response.add_query(query.clone());
+     }
+     for rec in answer.answers {
+         response.add_answer(rec);
+     }
+     for rec in answer.authority {
+-        response.add_name_server(rec);
++        response.add_authority(rec);
+     }
+-    let max_size = if let Some(req_edns) = request.extensions() {
++    let max_size = if let Some(req_edns) = &request.edns {
+         let mut resp_edns = Edns::new();
+         let advertised = req_edns
+             .max_payload()
+@@ -517,28 +515,22 @@ fn encode_dns_response(request: &Message, answer: AuthoritativeAnswer) -> Option
+     }
+ 
+     // Retry with TC=1 and empty answer/authority if response exceeded max UDP payload.
+-    let mut truncated = Message::new();
+-    truncated.set_id(request.id());
+-    truncated.set_message_type(MessageType::Response);
+-    truncated.set_op_code(request.op_code());
+-    truncated.set_authoritative(true);
+-    truncated.set_truncated(true);
+-    truncated.set_recursion_desired(request.recursion_desired());
+-    truncated.set_response_code(answer.rcode);
+-    for query in request.queries() {
++    let mut truncated = Message::response(request.id, request.op_code);
++    truncated.metadata.authoritative = true;
++    truncated.metadata.truncation = true;
++    truncated.metadata.recursion_desired = request.recursion_desired;
++    truncated.metadata.response_code = answer.rcode;
++    for query in &request.queries {
+         truncated.add_query(query.clone());
+     }
+     truncated.to_vec().ok()
+ }
+ 
+ fn encode_error_response(request: &Message, rcode: ResponseCode) -> Option<Vec<u8>> {
+-    let mut response = Message::new();
+-    response.set_id(request.id());
+-    response.set_message_type(MessageType::Response);
+-    response.set_op_code(request.op_code());
+-    response.set_recursion_desired(request.recursion_desired());
+-    response.set_response_code(rcode);
+-    for query in request.queries() {
++    let mut response = Message::response(request.id, request.op_code);
++    response.metadata.recursion_desired = request.recursion_desired;
++    response.metadata.response_code = rcode;
++    for query in &request.queries {
+         response.add_query(query.clone());
+     }
+     response.to_vec().ok()
+@@ -549,10 +541,10 @@ fn encode_error_response(request: &Message, rcode: ResponseCode) -> Option<Vec<u
+ pub fn resolve_authoritative_query(payload: &[u8]) -> Option<Vec<u8>> {
+     QUERY_COUNT.fetch_add(1, Ordering::Relaxed);
+     let request = Message::from_bytes(payload).ok()?;
+-    if request.op_code() != OpCode::Query {
++    if request.op_code != OpCode::Query {
+         return encode_error_response(&request, ResponseCode::NotImp);
+     }
+-    let query = request.queries().first()?;
++    let query = request.queries.first()?;
+     let qname = LowerName::new(query.name());
+     let qtype = query.query_type();
+ 
+@@ -787,9 +779,9 @@ mod tests {
+     use hickory_proto::op::Query;
+ 
+     fn make_query(name: &str, rtype: RecordType) -> Vec<u8> {
+-        let mut msg = Message::new();
+-        msg.set_id(0x1234);
+-        msg.set_recursion_desired(true);
++        let mut msg = Message::query();
++        msg.metadata.id = 0x1234;
++        msg.metadata.recursion_desired = true;
+         msg.add_query(Query::query(Name::from_str(name).unwrap(), rtype));
+         msg.to_vec().unwrap()
+     }
+@@ -850,12 +842,12 @@ mod tests {
+             &resolve_authoritative_query(&make_query("nas.mesh.lan.", RecordType::A)).unwrap(),
+         )
+         .unwrap();
+-        assert_eq!(resp.response_code(), ResponseCode::NoError);
+-        assert!(resp.authoritative());
+-        assert_eq!(resp.answers().len(), 1);
++        assert_eq!(resp.response_code, ResponseCode::NoError);
++        assert!(resp.authoritative);
++        assert_eq!(resp.answers.len(), 1);
+         assert_eq!(
+-            resp.answers()[0].data(),
+-            &RData::A(A(Ipv4Addr::new(10, 53, 176, 2)))
++            resp.answers[0].data,
++            RData::A(A(Ipv4Addr::new(10, 53, 176, 2)))
+         );
+ 
+         // 2. Cross-zone CNAME chain (web.svc.lan -> nas.mesh.lan -> 10.53.176.2)
+@@ -863,12 +855,12 @@ mod tests {
+             &resolve_authoritative_query(&make_query("web.svc.lan.", RecordType::A)).unwrap(),
+         )
+         .unwrap();
+-        assert_eq!(cname_resp.response_code(), ResponseCode::NoError);
+-        assert_eq!(cname_resp.answers().len(), 2);
+-        assert_eq!(cname_resp.answers()[0].record_type(), RecordType::CNAME);
++        assert_eq!(cname_resp.response_code, ResponseCode::NoError);
++        assert_eq!(cname_resp.answers.len(), 2);
++        assert_eq!(cname_resp.answers[0].record_type(), RecordType::CNAME);
+         assert_eq!(
+-            cname_resp.answers()[1].data(),
+-            &RData::A(A(Ipv4Addr::new(10, 53, 176, 2)))
++            cname_resp.answers[1].data,
++            RData::A(A(Ipv4Addr::new(10, 53, 176, 2)))
+         );
+ 
+         // 3. Wildcard synthesis (foo.app.svc.lan -> 10.53.176.9)
+@@ -876,15 +868,12 @@ mod tests {
+             &resolve_authoritative_query(&make_query("foo.app.svc.lan.", RecordType::A)).unwrap(),
+         )
+         .unwrap();
+-        assert_eq!(wild_resp.response_code(), ResponseCode::NoError);
+-        assert_eq!(wild_resp.answers().len(), 1);
++        assert_eq!(wild_resp.response_code, ResponseCode::NoError);
++        assert_eq!(wild_resp.answers.len(), 1);
++        assert_eq!(wild_resp.answers[0].name.to_string(), "foo.app.svc.lan.");
+         assert_eq!(
+-            wild_resp.answers()[0].name().to_string(),
+-            "foo.app.svc.lan."
+-        );
+-        assert_eq!(
+-            wild_resp.answers()[0].data(),
+-            &RData::A(A(Ipv4Addr::new(10, 53, 176, 9)))
++            wild_resp.answers[0].data,
++            RData::A(A(Ipv4Addr::new(10, 53, 176, 9)))
+         );
+ 
+         // 4. TXT record
+@@ -892,25 +881,25 @@ mod tests {
+             &resolve_authoritative_query(&make_query("meta.svc.lan.", RecordType::TXT)).unwrap(),
+         )
+         .unwrap();
+-        assert_eq!(txt_resp.response_code(), ResponseCode::NoError);
+-        assert_eq!(txt_resp.answers().len(), 1);
++        assert_eq!(txt_resp.response_code, ResponseCode::NoError);
++        assert_eq!(txt_resp.answers.len(), 1);
+ 
+         // 5. NODATA (AAAA for A-only record -> NoError + SOA)
+         let nodata = Message::from_bytes(
+             &resolve_authoritative_query(&make_query("nas.mesh.lan.", RecordType::AAAA)).unwrap(),
+         )
+         .unwrap();
+-        assert_eq!(nodata.response_code(), ResponseCode::NoError);
+-        assert!(nodata.answers().is_empty());
+-        assert_eq!(nodata.name_servers().len(), 1);
++        assert_eq!(nodata.response_code, ResponseCode::NoError);
++        assert!(nodata.answers.is_empty());
++        assert_eq!(nodata.authorities.len(), 1);
+ 
+         // 6. NXDOMAIN
+         let nx = Message::from_bytes(
+             &resolve_authoritative_query(&make_query("missing.mesh.lan.", RecordType::A)).unwrap(),
+         )
+         .unwrap();
+-        assert_eq!(nx.response_code(), ResponseCode::NXDomain);
+-        assert_eq!(nx.name_servers().len(), 1);
++        assert_eq!(nx.response_code, ResponseCode::NXDomain);
++        assert_eq!(nx.authorities.len(), 1);
+ 
+         // 7. Non-local domain returns None
+         assert!(resolve_authoritative_query(&make_query("example.com.", RecordType::A)).is_none());
+diff --git a/easytier-core/Cargo.toml b/easytier-core/Cargo.toml
+index e408d3c..07a8f28 100644
+--- a/easytier-core/Cargo.toml
++++ b/easytier-core/Cargo.toml
+@@ -36,7 +36,7 @@ cidr = { workspace = true, features = ["serde"] }
+ crossbeam-utils.workspace = true
+ dashmap.workspace = true
+ bon.workspace = true
+-hickory-proto = { version = "0.25.2", default-features = false, features = ["text-parsing"] }
++hickory-proto = { version = "0.26.4", default-features = false }
+ easytier-proto = { workspace = true, features = ["core"] }
+ futures = { workspace = true, features = ["std", "async-await"] }
+ guarden.workspace = true
+diff --git a/easytier-core/src/config/dns.rs b/easytier-core/src/config/dns.rs
+index ed2d075..90dd459 100644
+--- a/easytier-core/src/config/dns.rs
++++ b/easytier-core/src/config/dns.rs
+@@ -5,14 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
+ use anyhow::{Context, bail, ensure};
+ use easytier_proto::core_config::{DnsConfigRaw, DnsRecordRaw, DnsRecordType, DnsZoneConfigRaw};
+ use hickory_proto::{
+-    rr::{
+-        LowerName, Name, RData, Record, RecordSet, RecordType, RrKey,
+-        rdata::{HTTPS, SVCB},
+-    },
+-    serialize::{
+-        binary::{BinEncodable, BinEncoder, EncodeMode},
+-        txt::RDataParser,
+-    },
++    rr::{LowerName, Name, RData, Record, RecordSet, RecordType, RrKey, rdata::HTTPS},
++    serialize::binary::{BinEncodable, BinEncoder},
+ };
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+@@ -75,7 +69,7 @@ pub fn compile_zone(input: &DnsZoneConfigRaw) -> anyhow::Result<DnsZone> {
+             record_input.ttl.or(input.ttl).unwrap_or_default(),
+         )
+         .map_err(|error| anyhow::anyhow!("{path}.{error:#}"))?;
+-        let owner = LowerName::new(record.name());
++        let owner = LowerName::new(&record.name);
+         let record_type = record.record_type();
+         let types = owner_types.entry(owner.clone()).or_default();
+         ensure!(
+@@ -91,13 +85,12 @@ pub fn compile_zone(input: &DnsZoneConfigRaw) -> anyhow::Result<DnsZone> {
+         let key = RrKey::new(owner, record_type);
+         let (ttl, values) = records
+             .entry(key)
+-            .or_insert_with(|| (record.ttl(), BTreeMap::new()));
+-        ensure!(*ttl == record.ttl(), "{path}.ttl: RRset TTLs must match");
++            .or_insert_with(|| (record.ttl, BTreeMap::new()));
++        ensure!(*ttl == record.ttl, "{path}.ttl: RRset TTLs must match");
+         let mut bytes = Vec::new();
+-        let mut encoder = BinEncoder::with_mode(&mut bytes, EncodeMode::Signing);
+-        encoder.set_canonical_names(true);
+-        record
+-            .data()
++        let mut encoder = BinEncoder::new(&mut bytes);
++        encoder.set_canonical_form(true);
++        canonical_rdata(&record.data)
+             .emit(&mut encoder)
+             .with_context(|| format!("{path}.value"))?;
+         ensure!(
+@@ -121,7 +114,7 @@ pub fn compile_zone(input: &DnsZoneConfigRaw) -> anyhow::Result<DnsZone> {
+             .map(|(key, (_, values))| {
+                 let mut records = values.into_values();
+                 let first = records.next().expect("each RRset has a record");
+-                let mut set = RecordSet::new(first.name().clone(), first.record_type(), 0);
++                let mut set = RecordSet::new(first.name.clone(), first.record_type(), 0);
+                 set.insert(first, 0);
+                 for record in records {
+                     set.insert(record, 0);
+@@ -154,10 +147,10 @@ fn compile_record(input: &DnsRecordRaw, origin: &Name, ttl: u32) -> anyhow::Resu
+     let rdata = parse_value(record_type, value, origin).context("value")?;
+     if let RData::TXT(txt) = &rdata {
+         ensure!(
+-            !txt.txt_data().is_empty(),
++            !txt.txt_data.is_empty(),
+             "value: at least one TXT character-string is required"
+         );
+-        for (index, segment) in txt.txt_data().iter().enumerate() {
++        for (index, segment) in txt.txt_data.iter().enumerate() {
+             ensure!(
+                 segment.len() <= 255,
+                 "value: TXT character-string {index} exceeds 255 UTF-8 bytes"
+@@ -181,39 +174,57 @@ fn parse_value(kind: RecordType, value: &str, origin: &Name) -> anyhow::Result<R
+         RecordType::SRV => &[3],
+         _ => &[],
+     };
++    // Hickory's public RDATA parser does not accept an origin, so complete
++    // relative names here and leave every other token untouched.
+     for &index in name_fields {
+-        if let Some(token) = tokens.get_mut(index)
+-            && token == "@"
+-        {
+-            *token = origin.to_string();
++        if let Some(token) = tokens.get_mut(index) {
++            *token = if token == "@" {
++                origin.to_ascii()
++            } else {
++                Name::parse(token, Some(origin))?.to_ascii()
++            };
+         }
+     }
+     if matches!(kind, RecordType::SVCB | RecordType::HTTPS) {
+         validate_svcb_params(&tokens)?;
+     }
+-    let mut tokens = tokens.iter().map(String::as_str);
+-    let mut data = RData::parse(kind, &mut tokens, Some(origin))?;
+-    ensure!(tokens.next().is_none(), "unexpected trailing RDATA tokens");
+-    // Hickory 0.25's SVCB parser does not accept an origin. Complete only its
+-    // DNS target, leaving parameter strings and opaque values untouched.
+-    let complete = |data: &SVCB| -> anyhow::Result<SVCB> {
+-        let target = if data.target_name().is_fqdn() {
+-            data.target_name().clone()
+-        } else {
+-            data.target_name().clone().append_domain(origin)?
+-        };
+-        Ok(SVCB::new(
+-            data.svc_priority(),
+-            target,
+-            data.svc_params().to_vec(),
+-        ))
++    // Hickory ignores surplus tokens for the types with a fixed field count.
++    // The remaining types consume or reject every token themselves.
++    let field_count = match kind {
++        RecordType::A
++        | RecordType::AAAA
++        | RecordType::ANAME
++        | RecordType::CNAME
++        | RecordType::NS
++        | RecordType::OPENPGPKEY
++        | RecordType::PTR => Some(1),
++        RecordType::HINFO | RecordType::MX => Some(2),
++        RecordType::CAA => Some(3),
++        RecordType::SRV => Some(4),
++        RecordType::NAPTR => Some(6),
++        RecordType::SOA => Some(7),
++        _ => None,
+     };
+-    match &data {
+-        RData::SVCB(svcb) => data = RData::SVCB(complete(svcb)?),
+-        RData::HTTPS(https) => data = RData::HTTPS(HTTPS(complete(https)?)),
+-        _ => {}
++    ensure!(
++        field_count.is_none_or(|count| tokens.len() <= count),
++        "unexpected trailing RDATA tokens"
++    );
++    // Quoting makes Hickory's lexer return each token exactly as given.
++    let quoted: Vec<_> = tokens
++        .iter()
++        .map(|token| format!("\"{}\"", token.replace('\\', r"\\").replace('"', "\\\"")))
++        .collect();
++    Ok(RData::try_from_str(kind, &quoted.join(" "))?)
++}
++
++/// Lowercase the SVCB target, which Hickory's canonical form leaves unchanged,
++/// so that values differing only in name case still count as duplicates.
++fn canonical_rdata(data: &RData) -> RData {
++    let mut data = data.clone();
++    if let RData::SVCB(svcb) | RData::HTTPS(HTTPS(svcb)) = &mut data {
++        svcb.target_name = svcb.target_name.to_lowercase();
+     }
+-    Ok(data)
++    data
+ }
+ 
+ // Hickory 0.25.2 slices quoted values and expects ALPN decoding to be infallible.
+@@ -276,7 +287,7 @@ fn validate_alpn_member(value: &str) -> anyhow::Result<()> {
+ }
+ 
+ /// Tokenize one RDATA, retaining the iterator for strict consumption checks.
+-/// Hickory's lexer is private; its TXT parser decodes non-TXT quoted strings
++/// Hickory's lexer is private; its CAA parser decodes non-TXT quoted strings
+ /// using the same escaping rules as the previous zone-file input.
+ fn rdata_tokens(value: &str, decode_txt: bool) -> anyhow::Result<Vec<String>> {
+     let mut chars = value.char_indices().peekable();
+@@ -327,16 +338,14 @@ fn rdata_tokens(value: &str, decode_txt: bool) -> anyhow::Result<Vec<String>> {
+                     tokens.push(decode_txt_string(&token[1..token.len() - 1])?);
+                     continue;
+                 }
+-                // A leading blank enters the same lexer state as RDATA after
+-                // a zone-file header, including its maximum token length.
+-                let RData::TXT(decoded) =
+-                    RData::try_from_str(RecordType::TXT, &format!(" {token}"))?
++                // A CAA value is one opaque string without the 255-byte limit
++                // that the TXT parser puts on each character-string.
++                let RData::CAA(decoded) =
++                    RData::try_from_str(RecordType::CAA, &format!("0 opaque {token}"))?
+                 else {
+-                    unreachable!("the TXT parser returns TXT");
++                    unreachable!("the CAA parser returns CAA");
+                 };
+-                for segment in decoded.txt_data() {
+-                    tokens.push(String::from_utf8(segment.to_vec())?);
+-                }
++                tokens.push(String::from_utf8(decoded.value)?);
+             }
+             ch => {
+                 ensure!(!ch.is_control(), "control character in RDATA");
+@@ -464,14 +473,14 @@ mod tests {
+             let decoded = Record::from_bytes(&record.to_bytes().unwrap()).unwrap();
+             assert_eq!(&decoded, record, "{kind:?}");
+             assert_eq!(record.record_type(), (kind as u16).into());
+-            assert_eq!(record.ttl(), 60);
+-            match record.data() {
++            assert_eq!(record.ttl, 60);
++            match &record.data {
+                 RData::CNAME(name) => assert_eq!(name.to_string(), "target.example.test."),
+                 RData::SVCB(data) => {
+-                    assert_eq!(data.target_name().to_string(), "target.example.test.")
++                    assert_eq!(data.target_name.to_string(), "target.example.test.")
+                 }
+                 RData::HTTPS(data) => {
+-                    assert_eq!(data.target_name().to_string(), "target.example.test.")
++                    assert_eq!(data.target_name.to_string(), "target.example.test.")
+                 }
+                 _ => {}
+             }
+@@ -508,11 +517,11 @@ mod tests {
+             .next()
+             .unwrap();
+         let decoded = Record::from_bytes(&record.to_bytes().unwrap()).unwrap();
+-        let RData::TXT(txt) = decoded.data() else {
++        let RData::TXT(txt) = &decoded.data else {
+             panic!("expected TXT")
+         };
+         assert_eq!(
+-            txt.txt_data(),
++            txt.txt_data.to_vec(),
+             segments
+                 .iter()
+                 .map(|s| s.as_bytes().to_vec().into_boxed_slice())
+@@ -572,9 +581,9 @@ mod tests {
+             .records_without_rrsigs()
+             .next()
+             .unwrap();
+-        assert_eq!(rr.name().to_string(), "_service._tcp.example.test.");
+-        assert_eq!(rr.ttl(), 0);
+-        assert_eq!(rr.data().to_string(), "example.test.");
++        assert_eq!(rr.name.to_string(), "_service._tcp.example.test.");
++        assert_eq!(rr.ttl, 0);
++        assert_eq!(rr.data.to_string(), "example.test.");
+         for value in ["external.invalid.", "."] {
+             let input = record(DnsRecordType::Srv, &format!("0 0 0 {value}"));
+             assert!(compile_zone(&zone(vec![input])).is_ok());
+@@ -596,7 +605,7 @@ mod tests {
+ 
+     #[test]
+     fn rdata_token_boundaries_preserve_existing_library_data() {
+-        use hickory_proto::serialize::txt::Parser;
++        use hickory_proto::{rr::rdata::CNAME, serialize::txt::Parser};
+         let origin: Name = "example.test.".parse().unwrap();
+         for value in [
+             format!("0 custom \"{}\"", "a".repeat(4092)),
+@@ -617,10 +626,9 @@ mod tests {
+         );
+         assert!(compile_zone(&zone(vec![input])).is_err());
+         for target in [r"host\065label.example.test.", r"host\-label.example.test."] {
+-            let expected =
+-                RData::parse(RecordType::CNAME, [target].into_iter(), Some(&origin)).unwrap();
++            let expected = RData::CNAME(CNAME(Name::parse(target, Some(&origin)).unwrap()));
+             let parsed = compile_zone(&zone(vec![record(DnsRecordType::Cname, target)])).unwrap();
+-            let actual = parsed
++            let actual = &parsed
+                 .records
+                 .values()
+                 .next()
+@@ -628,7 +636,7 @@ mod tests {
+                 .records_without_rrsigs()
+                 .next()
+                 .unwrap()
+-                .data();
++                .data;
+             assert_eq!(actual, &expected);
+         }
+     }
+diff --git a/easytier-proto/Cargo.toml b/easytier-proto/Cargo.toml
+index 14f77cb..310ced1 100644
+--- a/easytier-proto/Cargo.toml
++++ b/easytier-proto/Cargo.toml
+@@ -53,7 +53,7 @@ serde_json.workspace = true
+ 
+ [target.'cfg(windows)'.build-dependencies]
+ reqwest = { workspace = true, default-features = true, features = ["blocking"] }
+-zip = { version = "8.6.0", default-features = false, features = ["deflate"] }
++zip = { version = "9.1.3", default-features = false, features = ["deflate"] }
+ 
+ [dev-dependencies]
+ tokio = { workspace = true, features = [
+diff --git a/easytier/Cargo.toml b/easytier/Cargo.toml
+index efa0470..2418479 100644
+--- a/easytier/Cargo.toml
++++ b/easytier/Cargo.toml
+@@ -211,12 +211,12 @@ service-manager = { git = "https://github.com/EasyTier/service-manager-rs.git",
+ kcp-sys = { git = "https://github.com/EasyTier/kcp-sys", rev = "a83d0952c4b0e9ebf64264f1ea50342141dd71ce", optional = true }
+ 
+ # for dns connector
+-hickory-resolver = { version = "0.25.2", optional = true }
+-hickory-proto = { version = "0.25.2", optional = true }
++hickory-resolver = { version = "0.26.4", optional = true }
++hickory-proto = { version = "0.26.4", optional = true }
+ 
+ # for magic dns
+-hickory-client = { version = "0.25.2", optional = true }
+-hickory-server = { version = "0.25.2", features = [
++hickory-net = { version = "0.26.4", optional = true }
++hickory-server = { version = "0.26.4", features = [
+     "resolver",
+ ], optional = true }
+ 
+@@ -411,7 +411,7 @@ magic-dns = [
+     "dep:derive_builder",
+     "dep:humantime-serde",
+     "dns-resolver",
+-    "dep:hickory-client",
++    "dep:hickory-net",
+     "dep:hickory-server",
+     "dep:resolv-conf",
+     "dep:zbus",
+diff --git a/easytier/src/common/dns.rs b/easytier/src/common/dns.rs
+index fff1921..dc4cde2 100644
+--- a/easytier/src/common/dns.rs
++++ b/easytier/src/common/dns.rs
+@@ -7,17 +7,17 @@ use async_trait::async_trait;
+ use easytier_core::host::dns::{DnsQuery, DnsRecordResolver, DnsResolver, DnsSrvRecord};
+ use easytier_core::socket::SocketContext;
+ #[cfg(feature = "dns-resolver")]
+-use hickory_proto::runtime::{RuntimeProvider, TokioRuntimeProvider, iocompat::AsyncIoTokioAsStd};
+-#[cfg(feature = "dns-resolver")]
+-use hickory_proto::xfer::Protocol;
++use hickory_proto::rr::RData;
+ #[cfg(feature = "dns-resolver")]
+ use hickory_resolver::config::{LookupIpStrategy, NameServerConfig, ResolverConfig, ResolverOpts};
+ #[cfg(feature = "dns-resolver")]
+-use hickory_resolver::name_server::{GenericConnector, TokioConnectionProvider};
++use hickory_resolver::net::runtime::{
++    RuntimeProvider, TokioRuntimeProvider, iocompat::AsyncIoTokioAsStd,
++};
+ #[cfg(feature = "dns-resolver")]
+ use hickory_resolver::system_conf::read_system_conf;
+ #[cfg(feature = "dns-resolver")]
+-use hickory_resolver::{Resolver, TokioResolver};
++use hickory_resolver::{ConnectionProvider, Resolver, TokioResolver};
+ #[cfg(feature = "dns-resolver")]
+ use once_cell::sync::Lazy;
+ use tokio::net::lookup_host;
+@@ -38,15 +38,9 @@ use easytier_core::socket::{NetNamespace, tcp::TcpBindOptions, udp::UdpBindOptio
+ 
+ #[cfg(feature = "dns-resolver")]
+ pub fn get_default_resolver_config() -> ResolverConfig {
+-    let mut default_resolve_config = ResolverConfig::new();
+-    default_resolve_config.add_name_server(NameServerConfig::new(
+-        "223.5.5.5:53".parse().unwrap(),
+-        Protocol::Udp,
+-    ));
+-    default_resolve_config.add_name_server(NameServerConfig::new(
+-        "180.184.1.1:53".parse().unwrap(),
+-        Protocol::Udp,
+-    ));
++    let mut default_resolve_config = ResolverConfig::default();
++    default_resolve_config.add_name_server(NameServerConfig::udp("223.5.5.5".parse().unwrap()));
++    default_resolve_config.add_name_server(NameServerConfig::udp("180.184.1.1".parse().unwrap()));
+     default_resolve_config
+ }
+ 
+@@ -66,11 +60,15 @@ fn resolver_config() -> (ResolverConfig, ResolverOpts) {
+ }
+ 
+ #[cfg(feature = "dns-resolver")]
+-static RESOLVER: Lazy<Arc<Resolver<GenericConnector<TokioRuntimeProvider>>>> = Lazy::new(|| {
++static RESOLVER: Lazy<Arc<TokioResolver>> = Lazy::new(|| {
+     let (config, options) = resolver_config();
+-    let builder = TokioResolver::builder_with_config(config, TokioConnectionProvider::default())
++    let builder = TokioResolver::builder_with_config(config, TokioRuntimeProvider::default())
+         .with_options(options);
+-    Arc::new(builder.build())
++    Arc::new(
++        builder
++            .build()
++            .expect("default DNS resolver configuration is valid"),
++    )
+ });
+ 
+ #[cfg(feature = "dns-resolver")]
+@@ -252,7 +250,7 @@ impl RuntimeProvider for RuntimeDnsIoProvider {
+ }
+ 
+ #[cfg(feature = "dns-resolver")]
+-type ContextualResolver = Resolver<GenericConnector<RuntimeDnsIoProvider>>;
++type ContextualResolver = Resolver<RuntimeDnsIoProvider>;
+ 
+ #[derive(Debug, Default)]
+ pub(crate) struct RuntimeDnsResolver {
+@@ -268,12 +266,12 @@ impl RuntimeDnsResolver {
+     // A netns token can be deleted and recreated. Keep contextual resolvers
+     // request-scoped so pooled DNS sockets cannot outlive that namespace.
+     #[cfg(feature = "dns-resolver")]
+-    fn contextual_resolver(context: RuntimeDnsIoContext) -> ContextualResolver {
++    fn contextual_resolver(context: RuntimeDnsIoContext) -> anyhow::Result<ContextualResolver> {
+         let (config, options) = resolver_config();
+-        let provider = GenericConnector::new(RuntimeDnsIoProvider::new(context));
+-        Resolver::builder_with_config(config, provider)
++        Resolver::builder_with_config(config, RuntimeDnsIoProvider::new(context))
+             .with_options(options)
+             .build()
++            .context("contextual hickory resolver setup failed")
+     }
+ 
+     #[cfg(feature = "dns-resolver")]
+@@ -281,7 +279,7 @@ impl RuntimeDnsResolver {
+         context: RuntimeDnsIoContext,
+         host: String,
+     ) -> anyhow::Result<Vec<IpAddr>> {
+-        let resolver = Self::contextual_resolver(context);
++        let resolver = Self::contextual_resolver(context)?;
+         let response = resolver
+             .lookup_ip(&host)
+             .await
+@@ -392,7 +390,7 @@ impl DnsRecordResolver for RuntimeDnsResolver {
+         let records = if context.is_process_default() {
+             resolve_txt_all(&query.host).await?
+         } else {
+-            lookup_txt_all(&Self::contextual_resolver(context), &query.host).await?
++            lookup_txt_all(&Self::contextual_resolver(context)?, &query.host).await?
+         };
+         let record = records
+             .first()
+@@ -405,17 +403,21 @@ impl DnsRecordResolver for RuntimeDnsResolver {
+         let response = if context.is_process_default() {
+             RESOLVER.srv_lookup(&query.host).await?
+         } else {
+-            Self::contextual_resolver(context)
++            Self::contextual_resolver(context)?
+                 .srv_lookup(&query.host)
+                 .await?
+         };
+         Ok(response
++            .answers()
+             .iter()
+-            .map(|record| DnsSrvRecord {
+-                priority: record.priority(),
+-                weight: record.weight(),
+-                port: record.port(),
+-                target: record.target().to_utf8(),
++            .filter_map(|record| match &record.data {
++                RData::SRV(srv) => Some(DnsSrvRecord {
++                    priority: srv.priority,
++                    weight: srv.weight,
++                    port: srv.port,
++                    target: srv.target.to_utf8(),
++                }),
++                _ => None,
+             })
+             .collect())
+     }
+@@ -454,7 +456,7 @@ pub async fn resolve_txt_all(domain_name: &str) -> Result<Vec<Vec<u8>>, Error> {
+ }
+ 
+ #[cfg(feature = "dns-resolver")]
+-async fn lookup_txt_all<C: hickory_resolver::name_server::ConnectionProvider>(
++async fn lookup_txt_all<C: ConnectionProvider>(
+     resolver: &Resolver<C>,
+     domain_name: &str,
+ ) -> Result<Vec<Vec<u8>>, Error> {
+@@ -463,8 +465,12 @@ async fn lookup_txt_all<C: hickory_resolver::name_server::ConnectionProvider>(
+         .await
+         .with_context(|| format!("txt_lookup failed, domain_name: {domain_name}"))?;
+     Ok(response
++        .answers()
+         .iter()
+-        .map(|record| concat_txt_chunks(record.txt_data()))
++        .filter_map(|record| match &record.data {
++            RData::TXT(txt) => Some(concat_txt_chunks(&txt.txt_data)),
++            _ => None,
++        })
+         .collect())
+ }
+ 
+diff --git a/easytier/src/instance/dns_server/config.rs b/easytier/src/instance/dns_server/config.rs
+index 7689fc7..e5aa96f 100644
+--- a/easytier/src/instance/dns_server/config.rs
++++ b/easytier/src/instance/dns_server/config.rs
+@@ -100,12 +100,10 @@ impl TryFrom<&Record> for rr::Record {
+ 
+     fn try_from(value: &Record) -> Result<Self, Self::Error> {
+         let name = value.name()?;
+-        let mut record = Self::update0(name, value.ttl.as_secs() as u32, value.rr_type());
+-        record.set_dns_class(rr::DNSClass::IN);
+-        match value.rr_type {
++        let data = match value.rr_type {
+             RecordType::A => {
+                 let addr: Ipv4Addr = value.value.parse()?;
+-                record.set_data(RData::A(rr::rdata::a::A(addr)));
++                RData::A(rr::rdata::a::A(addr))
+             }
+             RecordType::SOA => {
+                 let soa = value.value.split_whitespace().collect::<Vec<_>>();
+@@ -119,7 +117,7 @@ impl TryFrom<&Record> for rr::Record {
+                 let retry: u32 = soa[4].parse()?;
+                 let expire: u32 = soa[5].parse()?;
+                 let minimum: u32 = soa[6].parse()?;
+-                record.set_data(RData::SOA(rr::rdata::soa::SOA::new(
++                RData::SOA(rr::rdata::soa::SOA::new(
+                     mname,
+                     rname,
+                     serial,
+@@ -127,11 +125,11 @@ impl TryFrom<&Record> for rr::Record {
+                     retry.try_into().unwrap(),
+                     expire.try_into().unwrap(),
+                     minimum,
+-                )));
++                ))
+             }
+             _ => todo!(),
+-        }
+-        Ok(record)
++        };
++        Ok(Self::from_rdata(name, value.ttl.as_secs() as u32, data))
+     }
+ }
+ 
+diff --git a/easytier/src/instance/dns_server/records.rs b/easytier/src/instance/dns_server/records.rs
+index 24dcb82..9d08dcc 100644
+--- a/easytier/src/instance/dns_server/records.rs
++++ b/easytier/src/instance/dns_server/records.rs
+@@ -6,7 +6,10 @@ use std::{
+ 
+ use easytier_core::gateway::magic_dns::MagicDnsRecordSnapshot;
+ use hickory_proto::rr::{LowerName, Name, RData, Record, RecordSet, RecordType, RrKey, rdata::SOA};
+-use hickory_server::{authority::ZoneType, store::in_memory::InMemoryAuthority};
++use hickory_server::{
++    store::in_memory::InMemoryZoneHandler,
++    zone_handler::{AxfrPolicy, ZoneType},
++};
+ 
+ use super::config::{RecordBuilder, RecordType as ConfigRecordType};
+ 
+@@ -82,11 +85,12 @@ fn merge_configured_records(
+ pub(super) fn build_authorities(
+     snapshot: &MagicDnsRecordSnapshot,
+     origins: BTreeSet<LowerName>,
+-) -> anyhow::Result<BTreeMap<LowerName, Arc<InMemoryAuthority>>> {
++) -> anyhow::Result<BTreeMap<LowerName, Arc<InMemoryZoneHandler>>> {
+     let configured = merge_configured_records(snapshot)?;
+     let mut authorities = BTreeMap::new();
+     for origin in origins {
+-        let mut authority = InMemoryAuthority::empty(Name::from(&origin), ZoneType::Primary, false);
++        let mut authority =
++            <InMemoryZoneHandler>::empty(Name::from(&origin), ZoneType::Primary, AxfrPolicy::Deny);
+         for route in snapshot.zones.get(&origin).into_iter().flatten() {
+             if route.hostname.is_empty() {
+                 continue;
+@@ -108,16 +112,16 @@ pub(super) fn build_authorities(
+                 }
+             };
+             if let Some(records) = configured.get(&origin) {
+-                let name = LowerName::new(record.name());
++                let name = LowerName::new(&record.name);
+                 anyhow::ensure!(
+                     !records.contains_key(&RrKey::new(name.clone(), RecordType::CNAME)),
+                     "automatic DNS record {} conflicts with configured records in {origin}",
+-                    record.name()
++                    record.name
+                 );
+                 // Hickory's insert changes the set TTL without changing all
+                 // existing records, so normalize automatic values up front.
+                 if let Some(set) = records.get(&RrKey::new(name, RecordType::A)) {
+-                    record.set_ttl(set.ttl());
++                    record.ttl = set.ttl();
+                 }
+             }
+             // A route can be advertised by several local instances.
+diff --git a/easytier/src/instance/dns_server/server.rs b/easytier/src/instance/dns_server/server.rs
+index d12fef1..e0dcb1d 100644
+--- a/easytier/src/instance/dns_server/server.rs
++++ b/easytier/src/instance/dns_server/server.rs
+@@ -1,17 +1,17 @@
+ use anyhow::{Context, Result};
++use hickory_net::runtime::{Time, TokioRuntimeProvider};
++use hickory_proto::op::ResponseCode;
+ use hickory_proto::rr;
+-use hickory_proto::rr::{LowerName, RecordType};
++use hickory_proto::rr::{LowerName, RecordType, TSigResponseContext};
+ use hickory_resolver::config::ResolverOpts;
+-use hickory_resolver::name_server::TokioConnectionProvider;
+ use hickory_resolver::system_conf::read_system_conf;
+-use hickory_server::ServerFuture;
+-use hickory_server::authority::{
+-    AuthLookup, Authority, Catalog, LookupControlFlow, LookupOptions, LookupRecords,
+-    MessageRequest, UpdateResult, ZoneType,
+-};
+ use hickory_server::server::{Request, RequestHandler, RequestInfo, ResponseHandler, ResponseInfo};
+ use hickory_server::store::forwarder::ForwardConfig;
+-use hickory_server::store::{forwarder::ForwardAuthority, in_memory::InMemoryAuthority};
++use hickory_server::store::{forwarder::ForwardZoneHandler, in_memory::InMemoryZoneHandler};
++use hickory_server::zone_handler::{
++    AuthLookup, AxfrPolicy, Catalog, LookupControlFlow, LookupOptions, LookupRecords, ZoneHandler,
++    ZoneType,
++};
+ use std::collections::{BTreeMap, BTreeSet, HashSet};
+ use std::net::SocketAddr;
+ use std::str::FromStr;
+@@ -26,35 +26,40 @@ use crate::common::dns::get_default_resolver_config;
+ 
+ use super::config::{GeneralConfig, Record, RunConfig};
+ 
++/// Responses queued per TCP connection before the server waits for the client.
++const TCP_RESPONSE_BUFFER_SIZE: usize = 128;
++
+ pub struct Server {
+-    server: ServerFuture<CatalogRequestHandler>,
++    server: hickory_server::Server<CatalogRequestHandler>,
+     catalog: Arc<RwLock<Catalog>>,
+     local_zones: LocalZones,
+     general_config: GeneralConfig,
+     udp_local_addr: Option<SocketAddr>,
+ }
+ 
+-type LocalZones = Arc<RwLock<BTreeMap<LowerName, Arc<InMemoryAuthority>>>>;
++type LocalZones = Arc<RwLock<BTreeMap<LowerName, Arc<InMemoryZoneHandler>>>>;
+ 
+ struct LocalAuthority {
+-    inner: Arc<InMemoryAuthority>,
++    inner: Arc<InMemoryZoneHandler>,
+     zones: LocalZones,
+ }
+ 
+ #[async_trait::async_trait]
+-impl Authority for LocalAuthority {
+-    type Lookup = AuthLookup;
+-
++impl ZoneHandler for LocalAuthority {
+     fn zone_type(&self) -> ZoneType {
+         self.inner.zone_type()
+     }
+ 
+-    fn is_axfr_allowed(&self) -> bool {
+-        self.inner.is_axfr_allowed()
++    fn axfr_policy(&self) -> AxfrPolicy {
++        self.inner.axfr_policy()
+     }
+ 
+-    async fn update(&self, update: &MessageRequest) -> UpdateResult<bool> {
+-        self.inner.update(update).await
++    async fn update(
++        &self,
++        update: &Request,
++        now: u64,
++    ) -> (Result<bool, ResponseCode>, Option<TSigResponseContext>) {
++        self.inner.update(update, now).await
+     }
+ 
+     fn origin(&self) -> &LowerName {
+@@ -65,35 +70,46 @@ impl Authority for LocalAuthority {
+         &self,
+         name: &LowerName,
+         record_type: RecordType,
++        request_info: Option<&RequestInfo<'_>>,
+         options: LookupOptions,
+-    ) -> LookupControlFlow<Self::Lookup> {
+-        let result = self.inner.lookup(name, record_type, options).await;
++    ) -> LookupControlFlow<AuthLookup> {
++        let result = self
++            .inner
++            .lookup(name, record_type, request_info, options)
++            .await;
+         if !matches!(record_type, RecordType::A | RecordType::AAAA) {
+             return result;
+         }
+-        let LookupControlFlow::Continue(Ok(AuthLookup::Records {
+-            answers: LookupRecords::Records { records, .. },
+-            ..
+-        })) = &result
+-        else {
++        let LookupControlFlow::Continue(Ok(AuthLookup::Records { answers, .. })) = &result else {
++            return result;
++        };
++        let Some((mut records, targets)) = split_first_set(answers) else {
+             return result;
+         };
+         if records.record_type() != RecordType::CNAME {
+             return result;
+         }
+ 
+-        // Hickory puts CNAME targets in ADDITIONAL. Follow only the actual
++        // Hickory follows CNAMEs only inside this zone. Follow the actual
+         // address chain, selecting the most specific local zone at each hop.
++        // An unresolved chain answers with the first CNAME only, and keeps the
++        // targets found in this zone in ADDITIONAL.
++        let result = LookupControlFlow::Continue(Ok(AuthLookup::answers(
++            LookupRecords::new(options, records.clone()),
++            (!targets.is_empty()).then(|| LookupRecords::many(options, targets)),
++        )));
+         let zones = self.zones.read().await;
+-        let mut records = records.clone();
+         let mut chain = Vec::new();
+         let mut visited = HashSet::from([name.clone()]);
+         loop {
+-            let Some(target) = records
+-                .records_without_rrsigs()
+-                .next()
+-                .and_then(|record| record.data().as_cname())
+-                .map(|cname| LowerName::from(&cname.0))
++            let Some(target) =
++                records
++                    .records_without_rrsigs()
++                    .next()
++                    .and_then(|record| match &record.data {
++                        rr::RData::CNAME(cname) => Some(LowerName::from(&cname.0)),
++                        _ => None,
++                    })
+             else {
+                 return result;
+             };
+@@ -112,17 +128,16 @@ impl Authority for LocalAuthority {
+                 }
+                 origin = origin.base_name();
+             };
+-            let LookupControlFlow::Continue(Ok(AuthLookup::Records {
+-                answers:
+-                    LookupRecords::Records {
+-                        records: answer, ..
+-                    },
+-                ..
+-            })) = authority.lookup(&target, record_type, options).await
++            let LookupControlFlow::Continue(Ok(AuthLookup::Records { answers, .. })) = authority
++                .lookup(&target, record_type, request_info, options)
++                .await
+             else {
+                 // Preserve the original partial answer for unresolved chains.
+                 return result;
+             };
++            let Some((answer, _)) = split_first_set(&answers) else {
++                return result;
++            };
+             records = answer;
+             if records.record_type() == record_type {
+                 chain.push(records);
+@@ -139,23 +154,47 @@ impl Authority for LocalAuthority {
+ 
+     async fn search(
+         &self,
+-        request: RequestInfo<'_>,
++        request: &Request,
+         options: LookupOptions,
+-    ) -> LookupControlFlow<Self::Lookup> {
+-        let query = request.query;
+-        if matches!(query.query_type(), RecordType::A | RecordType::AAAA) {
+-            self.lookup(query.name(), query.query_type(), options).await
++    ) -> (LookupControlFlow<AuthLookup>, Option<TSigResponseContext>) {
++        if let Ok(info) = request.request_info()
++            && matches!(info.query.query_type(), RecordType::A | RecordType::AAAA)
++        {
++            let query = info.query;
++            let result = self
++                .lookup(query.name(), query.query_type(), Some(&info), options)
++                .await;
++            (result, None)
+         } else {
+             self.inner.search(request, options).await
+         }
+     }
+ 
+-    async fn get_nsec_records(
++    async fn nsec_records(
+         &self,
+         name: &LowerName,
+         options: LookupOptions,
+-    ) -> LookupControlFlow<Self::Lookup> {
+-        self.inner.get_nsec_records(name, options).await
++    ) -> LookupControlFlow<AuthLookup> {
++        self.inner.nsec_records(name, options).await
++    }
++
++    fn metrics_label(&self) -> &'static str {
++        self.inner.metrics_label()
++    }
++}
++
++/// Split a lookup result into its first record set and the ones after it.
++fn split_first_set(
++    answers: &LookupRecords,
++) -> Option<(Arc<rr::RecordSet>, Vec<Arc<rr::RecordSet>>)> {
++    match answers {
++        LookupRecords::Records { records, .. } => Some((records.clone(), Vec::new())),
++        // Hickory stores these in reverse order.
++        LookupRecords::ManyRecords(_, sets) => {
++            let mut sets = sets.iter().rev().cloned();
++            Some((sets.next()?, sets.collect()))
++        }
++        _ => None,
+     }
+ }
+ 
+@@ -179,7 +218,7 @@ impl CatalogRequestHandler {
+ 
+ #[async_trait::async_trait]
+ impl RequestHandler for CatalogRequestHandler {
+-    async fn handle_request<R: ResponseHandler>(
++    async fn handle_request<R: ResponseHandler, T: Time>(
+         &self,
+         request: &Request,
+         response_handle: R,
+@@ -187,7 +226,7 @@ impl RequestHandler for CatalogRequestHandler {
+         select_authority(&self.catalog, request)
+             .await
+             .catalog
+-            .handle_request(request, response_handle)
++            .handle_request::<R, T>(request, response_handle)
+             .await
+     }
+ }
+@@ -217,9 +256,9 @@ async fn select_authority(catalog: &RwLock<Catalog>, request: &Request) -> Selec
+     }
+ }
+ 
+-pub fn build_authority(origin: &rr::LowerName, records: &[Record]) -> Result<InMemoryAuthority> {
++pub fn build_authority(origin: &rr::LowerName, records: &[Record]) -> Result<InMemoryZoneHandler> {
+     let zone = rr::Name::from(origin);
+-    let mut authority = InMemoryAuthority::empty(zone, ZoneType::Primary, false);
++    let mut authority = <InMemoryZoneHandler>::empty(zone, ZoneType::Primary, AxfrPolicy::Deny);
+     for record in records.iter() {
+         let r = record.try_into()?;
+         authority.upsert_mut(r, 0);
+@@ -264,18 +303,18 @@ impl Server {
+                     .name_servers()
+                     .iter()
+                     .filter(|&x| {
+-                        !config.excluded_forward_nameservers().iter().any(|address| {
+-                            address.to_canonical() == x.socket_addr.ip().to_canonical()
+-                        })
++                        !config
++                            .excluded_forward_nameservers()
++                            .iter()
++                            .any(|address| address.to_canonical() == x.ip.to_canonical())
+                     })
+                     .cloned()
+-                    .collect::<Vec<_>>()
+-                    .into(),
++                    .collect(),
+                 options: Some(system_conf.1),
+             };
+-            let auth = ForwardAuthority::builder_with_config(
++            let auth = ForwardZoneHandler::builder_with_config(
+                 forward_config,
+-                TokioConnectionProvider::default(),
++                TokioRuntimeProvider::default(),
+             )
+             .build()
+             .unwrap();
+@@ -285,7 +324,7 @@ impl Server {
+ 
+         let catalog = Arc::new(RwLock::new(catalog));
+         let handler = CatalogRequestHandler::new(catalog.clone());
+-        let server = ServerFuture::new(handler);
++        let server = hickory_server::Server::new(handler);
+ 
+         Ok(Self {
+             server,
+@@ -349,8 +388,11 @@ impl Server {
+             let tcp_listener = TcpListener::bind(address.clone())
+                 .await
+                 .with_context(|| format!("DNS Server failed to bind TCP address {}", address))?;
+-            self.server
+-                .register_listener(tcp_listener, Duration::from_secs(5));
++            self.server.register_listener(
++                tcp_listener,
++                Duration::from_secs(5),
++                TCP_RESPONSE_BUFFER_SIZE,
++            );
+         }
+ 
+         if let Some(address) = self.general_config.listen_udp() {
+@@ -373,17 +415,17 @@ impl Server {
+ 
+     #[cfg(target_os = "linux")]
+     pub async fn set_forwarder_from_resolv_conf(&self, text: &str) -> Result<()> {
+-        use hickory_resolver::config::NameServerConfigGroup;
++        use hickory_resolver::config::NameServerConfig;
+ 
+         let upstream = super::system_config::resolv_conf::takeover_upstream(text)?;
+         let (_, options) = hickory_resolver::system_conf::parse_resolv_conf(text)?;
+-        let name_servers = NameServerConfigGroup::from_ips_clear(&[upstream], 53, true);
+-        let authority = ForwardAuthority::builder_with_config(
++        let name_servers = vec![NameServerConfig::udp_and_tcp(upstream)];
++        let authority = ForwardZoneHandler::builder_with_config(
+             ForwardConfig {
+                 name_servers,
+                 options: Some(options),
+             },
+-            TokioConnectionProvider::default(),
++            TokioRuntimeProvider::default(),
+         )
+         .build()
+         .map_err(anyhow::Error::msg)?;
+@@ -398,7 +440,7 @@ impl Server {
+     /// authority selection. Keep the local CNAME lookup index in the same batch.
+     pub async fn replace_zones(
+         &self,
+-        replacements: BTreeMap<LowerName, Arc<InMemoryAuthority>>,
++        replacements: BTreeMap<LowerName, Arc<InMemoryZoneHandler>>,
+         removals: BTreeSet<LowerName>,
+     ) {
+         let mut catalog = self.catalog.write().await;
+@@ -436,10 +478,9 @@ pub(super) mod tests {
+         GeneralConfigBuilder, RecordBuilder, RecordType, RunConfigBuilder,
+     };
+     use anyhow::Result;
+-    use hickory_client::client::{Client, ClientHandle};
++    use hickory_net::client::{Client, ClientHandle};
++    use hickory_net::udp::UdpClientStream;
+     use hickory_proto::rr;
+-    use hickory_proto::runtime::TokioRuntimeProvider;
+-    use hickory_proto::udp::UdpClientStream;
+     use maplit::hashmap;
+     use std::time::Duration;
+ 
+@@ -494,7 +535,7 @@ pub(super) mod tests {
+ 
+         let local_addr = server.udp_local_addr().unwrap();
+         let stream = UdpClientStream::builder(local_addr, TokioRuntimeProvider::default()).build();
+-        let (mut client, background) = Client::connect(stream).await?;
++        let (mut client, background) = Client::<TokioRuntimeProvider>::from_sender(stream);
+         let background_task = tokio::spawn(background);
+         let response = client
+             .query(
+@@ -507,9 +548,9 @@ pub(super) mod tests {
+ 
+         println!("Response: {:?}", response);
+ 
+-        assert_eq!(response.answers().len(), 1);
++        assert_eq!(response.answers.len(), 1);
+         let expected_record: rr::Record = configured_record.try_into()?;
+-        assert_eq!(response.answers().first().unwrap(), &expected_record);
++        assert_eq!(response.answers.first().unwrap(), &expected_record);
+ 
+         server.shutdown().await?;
+         Ok(())
+@@ -518,8 +559,7 @@ pub(super) mod tests {
+     pub(in crate::instance::dns_server) async fn forwarding_server(
+         upstream: SocketAddr,
+     ) -> Result<Server> {
+-        use hickory_proto::xfer::Protocol;
+-        use hickory_resolver::config::NameServerConfig;
++        use hickory_resolver::config::{ConnectionConfig, NameServerConfig};
+ 
+         let config = RunConfigBuilder::default()
+             .general(
+@@ -529,15 +569,17 @@ pub(super) mod tests {
+             )
+             .build()?;
+         let server = Server::new(config);
++        let mut connection = ConnectionConfig::udp();
++        connection.port = upstream.port();
+         let mut options = ResolverOpts::default();
+         options.timeout = Duration::from_secs(10);
+         options.attempts = 1;
+-        let forwarder = ForwardAuthority::builder_with_config(
++        let forwarder = ForwardZoneHandler::builder_with_config(
+             ForwardConfig {
+-                name_servers: vec![NameServerConfig::new(upstream, Protocol::Udp)].into(),
++                name_servers: vec![NameServerConfig::new(upstream.ip(), true, vec![connection])],
+                 options: Some(options),
+             },
+-            TokioConnectionProvider::default(),
++            TokioRuntimeProvider::default(),
+         )
+         .build()
+         .map_err(anyhow::Error::msg)?;
+@@ -555,8 +597,8 @@ pub(super) mod tests {
+ 
+         async fn query(address: SocketAddr, name: &str) -> Result<Message> {
+             let socket = UdpSocket::bind("127.0.0.1:0").await?;
+-            let mut request = Message::new();
+-            request.set_recursion_desired(true);
++            let mut request = Message::query();
++            request.metadata.recursion_desired = true;
+             request.add_query(Query::query(name.parse()?, rr::RecordType::A));
+             socket.send_to(&request.to_vec()?, address).await?;
+             let mut response = [0; 4096];
+@@ -591,19 +633,18 @@ pub(super) mod tests {
+                 )
+                 .await;
+             let response = query(address, "svc.local.test.").await?;
+-            assert_eq!(response.answers().len(), 1);
+-            assert_eq!(response.answers()[0].ttl(), 42);
++            assert_eq!(response.answers.len(), 1);
++            assert_eq!(response.answers[0].ttl, 42);
+             assert!(!forwarding.is_finished());
+             anyhow::Ok(())
+         })
+         .await??;
+ 
+         let mut response = Message::from_vec(&packet[..length])?;
+-        response
+-            .set_message_type(hickory_proto::op::MessageType::Response)
+-            .set_response_code(ResponseCode::NXDomain);
++        response.metadata.message_type = hickory_proto::op::MessageType::Response;
++        response.metadata.response_code = ResponseCode::NXDomain;
+         upstream.send_to(&response.to_vec()?, source).await?;
+-        assert_eq!(forwarding.await??.response_code(), ResponseCode::NXDomain);
++        assert_eq!(forwarding.await??.response_code, ResponseCode::NXDomain);
+         server.shutdown().await?;
+         Ok(())
+     }
+diff --git a/easytier/src/instance/dns_server/server_instance.rs b/easytier/src/instance/dns_server/server_instance.rs
+index fffc1c9..9badc43 100644
+--- a/easytier/src/instance/dns_server/server_instance.rs
++++ b/easytier/src/instance/dns_server/server_instance.rs
+@@ -43,14 +43,15 @@ use easytier_core::gateway::magic_dns::{
+     MagicDnsRecordStore, MagicDnsResolverRegistration, MagicDnsRoute,
+ };
+ use easytier_core::instance::CorePacketPlane;
+-use hickory_proto::op::{Edns, Header, MessageType, OpCode, ResponseCode};
++use hickory_net::{NetError, runtime::TokioTime, xfer::Protocol};
++use hickory_proto::op::{Edns, MessageType, Metadata, OpCode, ResponseCode};
+ use hickory_proto::rr::LowerName;
+-use hickory_proto::serialize::binary::{BinDecodable, BinEncoder};
+-use hickory_server::authority::{
+-    MessageRequest, MessageResponse, MessageResponseBuilder, ZoneType,
+-};
++use hickory_proto::serialize::binary::BinEncoder;
+ use hickory_server::server::{Request, RequestHandler, ResponseHandler, ResponseInfo};
+-use hickory_server::store::in_memory::InMemoryAuthority;
++use hickory_server::store::in_memory::InMemoryZoneHandler;
++use hickory_server::zone_handler::{
++    AxfrPolicy, MessageRequest, MessageResponse, MessageResponseBuilder, ZoneType,
++};
+ use std::sync::Mutex;
+ use std::{
+     collections::{BTreeMap, BTreeSet},
+@@ -443,7 +444,7 @@ impl ResponseHandler for ResponseWrapper {
+             impl RecordIter<'a>,
+             impl RecordIter<'a>,
+         >,
+-    ) -> io::Result<ResponseInfo> {
++    ) -> Result<ResponseInfo, NetError> {
+         let mut buffer = self
+             .response
+             .lock()
+@@ -452,26 +453,26 @@ impl ResponseHandler for ResponseWrapper {
+         let mut encoder = BinEncoder::new(&mut buffer);
+ 
+         // `max_size` should be u16::MAX for protocol other than UDP.
+-        let max_size = if let Some(edns) = response.get_edns() {
++        let max_size = if let Some(edns) = response.edns() {
+             edns.max_payload()
+         } else {
+-            hickory_proto::udp::MAX_RECEIVE_BUFFER_SIZE as u16
++            hickory_net::udp::MAX_RECEIVE_BUFFER_SIZE as u16
+         };
+ 
+         encoder.set_max_size(max_size);
+         response
+             .destructive_emit(&mut encoder)
+-            .map_err(io::Error::other)
++            .map_err(NetError::from)
+     }
+ }
+ 
+ #[async_trait::async_trait]
+ impl MagicDnsQueryResolver for MagicDnsServerInstanceData {
+     async fn resolve(&self, query: MagicDnsQuery) -> MagicDnsQueryResult {
+-        let Ok(message) = MessageRequest::from_bytes(&query.payload) else {
++        let Ok(request) = Request::from_bytes(query.payload.to_vec(), query.source, Protocol::Udp)
++        else {
+             return MagicDnsQueryResult::Response(None);
+         };
+-        let request = Request::new(message, query.source, hickory_proto::xfer::Protocol::Udp);
+         let mut selected = self.dns_server.select_authority(&request).await;
+         if selected.forwarding
+             && let Some(name) = self.local_reverse_query(&request)
+@@ -479,7 +480,8 @@ impl MagicDnsQueryResolver for MagicDnsServerInstanceData {
+             // Keep configured authorities ahead of this fallback. The SOA at
+             // the queried name makes the negative answer specific to PTR.
+             let soa = default_soa(&name).expect("IPv4 reverse name fits the SOA names");
+-            let mut authority = InMemoryAuthority::empty((&name).into(), ZoneType::Primary, false);
++            let mut authority =
++                <InMemoryZoneHandler>::empty((&name).into(), ZoneType::Primary, AxfrPolicy::Deny);
+             authority.upsert_mut(soa, 0);
+             selected.catalog.upsert(name, vec![Arc::new(authority)]);
+             selected.forwarding = false;
+@@ -495,7 +497,7 @@ impl MagicDnsQueryResolver for MagicDnsServerInstanceData {
+             let response = Arc::new(Mutex::new(Vec::with_capacity(512)));
+             selected
+                 .catalog
+-                .handle_request(
++                .handle_request::<_, TokioTime>(
+                     &request,
+                     ResponseWrapper {
+                         response: response.clone(),
+@@ -519,14 +521,17 @@ impl MagicDnsQueryResolver for MagicDnsServerInstanceData {
+     }
+ 
+     fn overload_response(&self, query: &MagicDnsQuery) -> Option<Vec<u8>> {
+-        let message = MessageRequest::from_bytes(&query.payload).ok()?;
+-        servfail_response(&message)
++        let request =
++            Request::from_bytes(query.payload.to_vec(), query.source, Protocol::Udp).ok()?;
++        servfail_response(&request)
+     }
+ }
+ 
+ impl MagicDnsServerInstanceData {
+     fn local_reverse_query(&self, request: &Request) -> Option<LowerName> {
+-        if request.message_type() != MessageType::Query || request.op_code() != OpCode::Query {
++        if request.metadata.message_type != MessageType::Query
++            || request.metadata.op_code != OpCode::Query
++        {
+             return None;
+         }
+         let info = request.request_info().ok()?;
+@@ -546,22 +551,25 @@ impl MagicDnsServerInstanceData {
+ }
+ 
+ fn servfail_response(request: &MessageRequest) -> Option<Vec<u8>> {
+-    let mut header = Header::response_from_request(request.header());
+-    header.set_response_code(ResponseCode::ServFail);
+-    let mut response = MessageResponseBuilder::from_message_request(request);
+-    if let Some(request_edns) = request.edns() {
++    let mut metadata = Metadata::response_from_request(&request.metadata);
++    metadata.response_code = ResponseCode::ServFail;
++    let edns = request.edns.as_ref().map(|request_edns| {
+         let mut edns = Edns::new();
+         edns.set_dnssec_ok(true);
+         edns.set_max_payload(request_edns.max_payload().max(512));
+         if request_edns.version() > 0 {
+-            header.set_response_code(ResponseCode::BADVERS);
++            metadata.response_code = ResponseCode::BADVERS;
+             edns.set_rcode_high(ResponseCode::BADVERS.high());
+         }
++        edns
++    });
++    let mut response = MessageResponseBuilder::from_message_request(request);
++    if let Some(edns) = &edns {
+         response.edns(edns);
+     }
+     let mut bytes = Vec::with_capacity(512);
+     response
+-        .build_no_records(header)
++        .build_no_records(metadata)
+         .destructive_emit(&mut BinEncoder::new(&mut bytes))
+         .ok()?;
+     Some(bytes)
+@@ -1182,8 +1190,8 @@ mod tests {
+     }
+ 
+     fn query_message(name: &str, record_type: RecordType) -> Message {
+-        let mut request = Message::new();
+-        request.set_recursion_desired(true);
++        let mut request = Message::query();
++        request.metadata.recursion_desired = true;
+         request.add_query(Query::query(
+             hickory_proto::rr::Name::from_labels(
+                 name.trim_end_matches('.').split('.').map(str::as_bytes),
+@@ -1213,10 +1221,10 @@ mod tests {
+             };
+             for edns in [None, Some((0, 128)), Some((0, 1232)), Some((1, 1232))] {
+                 let mut request = query_message(name, kind);
+-                request.set_id(42);
++                request.metadata.id = 42;
+                 if let Some((version, payload)) = edns {
+                     request
+-                        .extensions_mut()
++                        .edns
+                         .get_or_insert_with(Edns::new)
+                         .set_version(version)
+                         .set_max_payload(payload);
+@@ -1240,30 +1248,30 @@ mod tests {
+                         assert_eq!(data.overload_response(&query).unwrap(), overload_response);
+                         if code == ResponseCode::BADVERS {
+                             let answer = Message::from_vec(&response.await.unwrap()).unwrap();
+-                            assert_eq!(u16::from(answer.response_code()), u16::from(code));
++                            assert_eq!(u16::from(answer.response_code), u16::from(code));
+                         }
+                         overload_response
+                     }
+                     _ => panic!("incorrect authority selection for {name}"),
+                 };
+                 let answer = Message::from_vec(&bytes).unwrap();
+-                assert_eq!(answer.id(), request.id());
+-                assert_eq!(answer.queries(), request.queries());
+-                assert_eq!(u16::from(answer.response_code()), u16::from(code));
+-                assert_eq!(
+-                    answer.authoritative(),
+-                    local && code != ResponseCode::BADVERS
+-                );
+-                assert!(answer.answers().is_empty());
++                assert_eq!(answer.id, request.id);
++                assert_eq!(answer.queries, request.queries);
++                assert_eq!(u16::from(answer.response_code), u16::from(code));
++                assert_eq!(answer.authoritative, local && code != ResponseCode::BADVERS);
++                assert!(answer.answers.is_empty());
+                 if local && code == ResponseCode::NoError {
+-                    let [record] = answer.name_servers() else {
++                    let [record] = answer.authorities.as_slice() else {
+                         panic!("expected one SOA in the authority section");
+                     };
+-                    assert_eq!(record.name(), request.queries()[0].name());
+-                    assert!(record.ttl().min(record.data().as_soa().unwrap().minimum()) > 0);
++                    assert_eq!(&record.name, request.queries[0].name());
++                    let RData::SOA(soa) = &record.data else {
++                        panic!("expected an SOA record");
++                    };
++                    assert!(record.ttl.min(soa.minimum) > 0);
+                 }
+                 assert_eq!(
+-                    answer.extensions().as_ref().map(|edns| (
++                    answer.edns.as_ref().map(|edns| (
+                         edns.version(),
+                         edns.max_payload(),
+                         edns.rcode_high(),
+@@ -1287,8 +1295,8 @@ mod tests {
+                 .unwrap()])));
+ 
+         let configured = query(&data, "100.126.126.10.in-addr.arpa.", RecordType::PTR).await;
+-        assert_eq!(configured.response_code(), ResponseCode::NoError);
+-        assert_eq!(configured.answers()[0].data().to_string(), "node.et.net.");
++        assert_eq!(configured.response_code, ResponseCode::NoError);
++        assert_eq!(configured.answers[0].data.to_string(), "node.et.net.");
+         // A configured reverse zone also owns its missing records.
+         assert!(matches!(
+             prepare_query(&data, "101.126.126.10.in-addr.arpa.", RecordType::PTR).await,
+@@ -1307,9 +1315,9 @@ mod tests {
+                 RecordType::PTR,
+             )
+             .await;
+-            assert_eq!(answer.response_code(), ResponseCode::NoError);
+-            assert!(answer.answers().is_empty());
+-            assert!(answer.authoritative());
++            assert_eq!(answer.response_code, ResponseCode::NoError);
++            assert!(answer.answers.is_empty());
++            assert!(answer.authoritative);
+         }
+         for name in [
+             "128.126.126.10.in-addr.arpa.",
+@@ -1349,7 +1357,7 @@ mod tests {
+         assert_eq!(
+             query(&data, "200.126.126.10.in-addr.arpa.", RecordType::PTR)
+                 .await
+-                .response_code(),
++                .response_code,
+             ResponseCode::NoError
+         );
+         data.local_ipv4_addresses.store(Arc::default());
+@@ -1362,9 +1370,9 @@ mod tests {
+     async fn a(data: &MagicDnsServerInstanceData, name: &str) -> Vec<Ipv4Addr> {
+         let mut answers = query(data, name, RecordType::A)
+             .await
+-            .answers()
++            .answers
+             .iter()
+-            .filter_map(|record| match record.data() {
++            .filter_map(|record| match &record.data {
+                 RData::A(ip) => Some(ip.0),
+                 _ => None,
+             })
+@@ -1445,7 +1453,7 @@ mod tests {
+                         result = socket.recv(&mut reply) => {
+                             let length = result.unwrap();
+                             assert_eq!(
+-                                Message::from_vec(&reply[..length]).unwrap().response_code(),
++                                Message::from_vec(&reply[..length]).unwrap().response_code,
+                                 ResponseCode::ServFail
+                             );
+                             None
+@@ -1474,17 +1482,20 @@ mod tests {
+                     .unwrap();
+                 let local = send_query("node.et.net.", RecordType::A).await;
+                 let response = receive(&local).await;
+-                assert_eq!(response.answers().len(), 1);
++                assert_eq!(response.answers.len(), 1);
+                 assert_eq!(
+-                    response.answers()[0].data().as_a().unwrap().0,
++                    match &response.answers[0].data {
++                        RData::A(address) => address.0,
++                        data => panic!("expected an A record, got {data}"),
++                    },
+                     Ipv4Addr::new(10, 0, 0, 8)
+                 );
+                 let reverse = send_query("42.100.100.100.in-addr.arpa.", RecordType::PTR).await;
+                 let response = receive(&reverse).await;
+-                assert_eq!(response.response_code(), ResponseCode::NoError);
+-                assert!(response.answers().is_empty());
+-                assert_eq!(response.name_servers()[0].record_type(), RecordType::SOA);
+-                assert!(response.authoritative());
++                assert_eq!(response.response_code, ResponseCode::NoError);
++                assert!(response.answers.is_empty());
++                assert_eq!(response.authorities[0].record_type(), RecordType::SOA);
++                assert!(response.authoritative);
+             })
+             .await
+             .unwrap();
+@@ -1494,14 +1505,13 @@ mod tests {
+                     .is_err()
+             );
+ 
+-            forwarded
+-                .set_message_type(MessageType::Response)
+-                .set_response_code(ResponseCode::NXDomain);
++            forwarded.metadata.message_type = MessageType::Response;
++            forwarded.metadata.response_code = ResponseCode::NXDomain;
+             upstream
+                 .send_to(&forwarded.to_vec().unwrap(), source)
+                 .await
+                 .unwrap();
+-            assert_eq!(receive(&slow).await.response_code(), ResponseCode::NXDomain);
++            assert_eq!(receive(&slow).await.response_code, ResponseCode::NXDomain);
+ 
+             // A pending reply from the old resolver cannot cross replacement.
+             let (cancelled, mut forwarded, source) = pending.remove(0);
+@@ -1518,9 +1528,8 @@ mod tests {
+             )
+             .await
+             .unwrap();
+-            forwarded
+-                .set_message_type(MessageType::Response)
+-                .set_response_code(ResponseCode::NXDomain);
++            forwarded.metadata.message_type = MessageType::Response;
++            forwarded.metadata.response_code = ResponseCode::NXDomain;
+             upstream
+                 .send_to(&forwarded.to_vec().unwrap(), source)
+                 .await
+@@ -1536,7 +1545,10 @@ mod tests {
+                 .unwrap();
+             let local = send_query("node.et.net.", RecordType::A).await;
+             assert_eq!(
+-                receive(&local).await.answers()[0].data().as_a().unwrap().0,
++                match &receive(&local).await.answers[0].data {
++                    RData::A(address) => address.0,
++                    data => panic!("expected an A record, got {data}"),
++                },
+                 Ipv4Addr::new(10, 0, 0, 9)
+             );
+             server.clean_env().await;
+@@ -1776,15 +1788,14 @@ mod tests {
+                         .unwrap()
+                         .unwrap();
+                 let mut response = Message::from_vec(&packet[..length]).unwrap();
+-                response
+-                    .set_message_type(MessageType::Response)
+-                    .set_response_code(ResponseCode::NXDomain);
++                response.metadata.message_type = MessageType::Response;
++                response.metadata.response_code = ResponseCode::NXDomain;
+                 upstream
+                     .send_to(&response.to_vec().unwrap(), source)
+                     .await
+                     .unwrap();
+                 assert_eq!(
+-                    forwarding.await.unwrap().response_code(),
++                    forwarding.await.unwrap().response_code,
+                     ResponseCode::NXDomain
+                 );
+ 
+@@ -1800,7 +1811,7 @@ mod tests {
+                     assert_eq!(
+                         query(&data, "svc.new.test.", RecordType::A)
+                             .await
+-                            .response_code(),
++                            .response_code,
+                         ResponseCode::NXDomain
+                     );
+                     assert_eq!(data.route_store.snapshot().clients.len(), 1);
+@@ -2096,14 +2107,14 @@ mod tests {
+                     }));
+                     let response = query(&data, name, record_type).await;
+                     let actual = response
+-                        .answers()
++                        .answers
+                         .iter()
+                         .map(|record| {
+                             (
+-                                record.name().to_string(),
+-                                record.ttl(),
++                                record.name.to_string(),
++                                record.ttl,
+                                 record.record_type(),
+-                                record.data().to_string(),
++                                record.data.to_string(),
+                             )
+                         })
+                         .collect::<Vec<_>>();
+@@ -2124,9 +2135,9 @@ mod tests {
+             );
+         }
+         let cname = query(&data, "chain.et.net.", RecordType::CNAME).await;
+-        assert_eq!(cname.answers().len(), 1);
++        assert_eq!(cname.answers.len(), 1);
+         assert!(matches!(
+-            cname.answers()[0].data(),
++            &cname.answers[0].data,
+             RData::CNAME(name) if name.0.to_string() == "alias.et.net."
+         ));
+         for name in ["missing.et.net.", "cycle.et.net."] {
+@@ -2138,21 +2149,15 @@ mod tests {
+             );
+         }
+         assert!(matches!(
+-            query(&data, "nas.et.net.", RecordType::AAAA)
+-                .await
+-                .answers()[0]
+-                .data(),
++            &query(&data, "nas.et.net.", RecordType::AAAA).await.answers[0].data,
+             RData::AAAA(_)
+         ));
+         assert!(matches!(
+-            query(&data, "info.et.net.", RecordType::TXT)
+-                .await
+-                .answers()[0]
+-                .data(),
++            &query(&data, "info.et.net.", RecordType::TXT).await.answers[0].data,
+             RData::TXT(_)
+         ));
+         assert_eq!(
+-            query(&data, "nas.et.net.", RecordType::A).await.answers()[0].ttl(),
++            query(&data, "nas.et.net.", RecordType::A).await.answers[0].ttl,
+             60
+         );
+         // Disconnecting a client removes its node records, not the server's
+@@ -2162,7 +2167,7 @@ mod tests {
+         assert!(
+             query(&data, "node.et.net.", RecordType::A)
+                 .await
+-                .answers()
++                .answers
+                 .is_empty()
+         );
+         assert_eq!(
+@@ -2555,11 +2560,11 @@ mod tests {
+         );
+         let response = query(&data, "svc.shared.test.", RecordType::AAAA).await;
+         let mut values = response
+-            .answers()
++            .answers
+             .iter()
+             .map(|record| {
+-                assert_eq!(record.ttl(), 60);
+-                record.data().to_string()
++                assert_eq!(record.ttl, 60);
++                record.data.to_string()
+             })
+             .collect::<Vec<_>>();
+         values.sort();
+@@ -2673,14 +2678,14 @@ mod tests {
+                 format!("{name}.shared.test.")
+             };
+             let response = query(&data, &name, kind).await;
+-            assert_eq!(response.answers().len(), count, "{name} {kind}");
++            assert_eq!(response.answers.len(), count, "{name} {kind}");
+             let values = response
+-                .answers()
++                .answers
+                 .iter()
+                 .map(|record| {
+                     assert_eq!(record.record_type(), kind);
+-                    assert_eq!(record.ttl(), 60);
+-                    record.data().to_string()
++                    assert_eq!(record.ttl, 60);
++                    record.data.to_string()
+                 })
+                 .collect::<BTreeSet<_>>();
+             assert_eq!(values.len(), count, "{name} {kind}");
+@@ -2718,8 +2723,8 @@ mod tests {
+             data.update_dns_record(controller(54003), contribution(1, config(&[])))
+                 .await
+                 .unwrap();
+-            for answer in query(&data, "node.et.net.", RecordType::A).await.answers() {
+-                assert_eq!(answer.ttl(), ttl);
++            for answer in query(&data, "node.et.net.", RecordType::A).await.answers {
++                assert_eq!(answer.ttl, ttl);
+             }
+             // Clearing the final static contribution keeps automatic values
+             // and restores their TTL instead of retaining the static TTL.
+@@ -2730,8 +2735,8 @@ mod tests {
+                 a(&data, "node.et.net.").await,
+                 ["10.0.0.8", "10.0.0.10"].map(|ip| ip.parse::<Ipv4Addr>().unwrap())
+             );
+-            for answer in query(&data, "node.et.net.", RecordType::A).await.answers() {
+-                assert_eq!(answer.ttl(), 1);
++            for answer in query(&data, "node.et.net.", RecordType::A).await.answers {
++                assert_eq!(answer.ttl, 1);
+             }
+             data.on_client_disconnected(controller(54001).get_tunnel_info().cloned())
+                 .await;
+@@ -2911,8 +2916,8 @@ mod tests {
+         assert_eq!(
+             query(&data, "svc.shared.test.", RecordType::A)
+                 .await
+-                .answers()[0]
+-                .ttl(),
++                .answers[0]
++                .ttl,
+             43
+         );
+         let calls = Arc::new(Mutex::new(Vec::new()));
+@@ -2968,7 +2973,7 @@ mod tests {
+                     .await
+                     .unwrap();
+                 let response = query(&data, "svc.et.net.", RecordType::A).await;
+-                assert_eq!(response.answers()[0].ttl(), ttl);
++                assert_eq!(response.answers[0].ttl, ttl);
+                 assert_eq!(
+                     a(&data, "svc.et.net.").await,
+                     vec![ip.parse::<Ipv4Addr>().unwrap()]
+@@ -2980,7 +2985,7 @@ mod tests {
+             assert!(
+                 query(&data, "svc.et.net.", RecordType::A)
+                     .await
+-                    .answers()
++                    .answers
+                     .is_empty()
+             );
+             assert!(!forwarding.is_finished());
+@@ -2989,15 +2994,14 @@ mod tests {
+         .unwrap();
+ 
+         let mut response = Message::from_vec(&packet[..length]).unwrap();
+-        response
+-            .set_message_type(MessageType::Response)
+-            .set_response_code(ResponseCode::NXDomain);
++        response.metadata.message_type = MessageType::Response;
++        response.metadata.response_code = ResponseCode::NXDomain;
+         upstream
+             .send_to(&response.to_vec().unwrap(), source)
+             .await
+             .unwrap();
+         assert_eq!(
+-            forwarding.await.unwrap().response_code(),
++            forwarding.await.unwrap().response_code,
+             ResponseCode::NXDomain
+         );
+     }
+@@ -3106,7 +3110,7 @@ mod tests {
+         assert_eq!(
+             query(&data, "svc.rejected.test.", RecordType::A)
+                 .await
+-                .response_code(),
++                .response_code,
+             ResponseCode::NXDomain
+         );
+         data.on_client_disconnected(controller(54001).get_tunnel_info().cloned())
+@@ -3120,7 +3124,7 @@ mod tests {
+         assert_eq!(
+             query(&data, "svc.new.test.", RecordType::A)
+                 .await
+-                .response_code(),
++                .response_code,
+             ResponseCode::NXDomain
+         );
+         data.system_config = Some(Arc::new(SystemConfigSpy(calls.clone())));
+@@ -3232,7 +3236,7 @@ mod tests {
+         assert!(task.await.unwrap().is_err());
+         assert_eq!(parent.unwrap(), ["10.0.0.1".parse::<Ipv4Addr>().unwrap()]);
+         assert_eq!(child.unwrap(), ["10.0.0.2".parse::<Ipv4Addr>().unwrap()]);
+-        assert_eq!(guarded.unwrap().response_code(), ResponseCode::NXDomain);
++        assert_eq!(guarded.unwrap().response_code, ResponseCode::NXDomain);
+         assert_eq!(data.route_store.snapshot().clients, previous);
+         assert!(
+             !data
+@@ -3244,7 +3248,7 @@ mod tests {
+         assert_eq!(
+             query(&data, "new.outside.test.", RecordType::A)
+                 .await
+-                .response_code(),
++                .response_code,
+             ResponseCode::NXDomain
+         );
+         let mut packet = [0; 4096];
+diff --git a/easytier/src/instance/dns_server/system_config/resolv_conf.rs b/easytier/src/instance/dns_server/system_config/resolv_conf.rs
+index a334a6c..e819d57 100644
+--- a/easytier/src/instance/dns_server/system_config/resolv_conf.rs
++++ b/easytier/src/instance/dns_server/system_config/resolv_conf.rs
+@@ -412,7 +412,7 @@ impl ResolvConfConfigurator {
+         if config
+             .name_servers()
+             .iter()
+-            .any(|server| !is_nonlocal_upstream(server.socket_addr.ip()))
++            .any(|server| !is_nonlocal_upstream(server.ip))
+         {
+             return Err(io::Error::other(
+                 "Automatic resolv.conf takeover requires a routable upstream outside Magic DNS and local stubs",
+diff --git a/easytier/src/instance/dns_server/tests.rs b/easytier/src/instance/dns_server/tests.rs
+index 66b5b39..688c316 100644
+--- a/easytier/src/instance/dns_server/tests.rs
++++ b/easytier/src/instance/dns_server/tests.rs
+@@ -10,10 +10,10 @@ use easytier_core::{
+     host::packet::{HostPacket, HostPacketChannelSink, HostPacketReceiver},
+     process_runtime::CoreProcessRuntime,
+ };
+-use hickory_client::client::{Client, ClientHandle as _};
++use hickory_net::client::{Client, ClientHandle as _};
++use hickory_net::runtime::TokioRuntimeProvider;
++use hickory_net::udp::UdpClientStream;
+ use hickory_proto::rr;
+-use hickory_proto::runtime::TokioRuntimeProvider;
+-use hickory_proto::udp::UdpClientStream;
+ use tokio::sync::Notify;
+ use tokio_util::sync::CancellationToken;
+ 
+@@ -93,7 +93,7 @@ pub async fn check_dns_record(fake_ip: &Ipv4Addr, domain: &str, expected_ip: &st
+         TokioRuntimeProvider::default(),
+     )
+     .build();
+-    let (mut client, background) = Client::connect(stream).await.unwrap();
++    let (mut client, background) = Client::<TokioRuntimeProvider>::from_sender(stream);
+     let background_task = tokio::spawn(background);
+     let response = client
+         .query(
+@@ -108,10 +108,13 @@ pub async fn check_dns_record(fake_ip: &Ipv4Addr, domain: &str, expected_ip: &st
+ 
+     println!("Response: {:?}", response);
+ 
+-    assert_eq!(response.answers().len(), 1, "{:?}", response.answers());
+-    let resp = response.answers().first().unwrap();
++    assert_eq!(response.answers.len(), 1, "{:?}", response.answers);
++    let resp = response.answers.first().unwrap();
+     assert_eq!(
+-        resp.clone().into_parts().rdata.into_a().unwrap().0,
++        match &resp.data {
++            rr::RData::A(address) => address.0,
++            data => panic!("expected an A record, got {data}"),
++        },
+         expected_ip.parse::<Ipv4Addr>().unwrap()
+     );
+ }
+@@ -410,7 +413,7 @@ async fn dns_address(server: &MagicDnsServerInstance, name: &str) -> Option<Ipv4
+     use easytier_core::gateway::magic_dns::{MagicDnsQuery, MagicDnsQueryResolver};
+     use hickory_proto::op::{Message, Query};
+ 
+-    let mut message = Message::new();
++    let mut message = Message::query();
+     message.add_query(Query::query(name.parse().unwrap(), rr::RecordType::A));
+     let bytes = server
+         .data
+@@ -428,9 +431,12 @@ async fn dns_address(server: &MagicDnsServerInstance, name: &str) -> Option<Ipv4
+     .unwrap();
+     Message::from_vec(&bytes)
+         .unwrap()
+-        .answers()
++        .answers
+         .iter()
+-        .find_map(|record| record.data().as_a().map(|address| address.0))
++        .find_map(|record| match &record.data {
++            rr::RData::A(address) => Some(address.0),
++            _ => None,
++        })
+ }
+ 
+ #[cfg(target_os = "linux")]
+diff --git a/easytier/src/tests/shared_virtual_nic.rs b/easytier/src/tests/shared_virtual_nic.rs
+index 13770ee..e0974ec 100644
+--- a/easytier/src/tests/shared_virtual_nic.rs
++++ b/easytier/src/tests/shared_virtual_nic.rs
+@@ -832,10 +832,8 @@ async fn wait_shared_magic_dns_record(
+ 
+     let expected_source = expected_source.parse::<Ipv4Addr>().unwrap();
+     let expected_ip = expected_ip.parse::<Ipv4Addr>().unwrap();
+-    let mut query = Message::new();
+-    query
+-        .set_id(rand::random())
+-        .add_query(Query::query(domain.parse().unwrap(), RecordType::A));
++    let mut query = Message::query();
++    query.add_query(Query::query(domain.parse().unwrap(), RecordType::A));
+     let payload = query.to_vec().unwrap();
+     wait_for_condition(
+         || async {
+@@ -861,11 +859,11 @@ async fn wait_shared_magic_dns_record(
+             };
+             let response = Message::from_vec(&buffer[..len]).unwrap();
+             source == std::net::IpAddr::V4(expected_source)
+-                && response.id() == query.id()
+-                && response.message_type() == MessageType::Response
+-                && response.response_code() == ResponseCode::NoError
+-                && response.answers().len() == 1
+-                && matches!(response.answers()[0].data(), RData::A(ip) if ip.0 == expected_ip)
++                && response.id == query.id
++                && response.message_type == MessageType::Response
++                && response.response_code == ResponseCode::NoError
++                && response.answers.len() == 1
++                && matches!(&response.answers[0].data, RData::A(ip) if ip.0 == expected_ip)
+         },
+         WAIT,
+     )

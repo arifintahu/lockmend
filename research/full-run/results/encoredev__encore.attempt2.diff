@@ -1,0 +1,250 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 6f027d5..0570a07 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1567,27 +1567,27 @@ dependencies = [
+ 
+ [[package]]
+ name = "buffa"
+-version = "0.7.1"
++version = "0.8.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ec95898e2ef31d6266042f21c398fa5ff8334d14d6b2ac5fb38b55448d94f595"
++checksum = "33f29a40702df4b86ccd84211bfde8cee0bce6d0811450ade4a86a7d0958a23a"
+ dependencies = [
+  "base64 0.22.1",
+  "bytes",
+- "compact_str",
+- "ecow",
++ "foldhash 0.1.5",
+  "hashbrown 0.15.5",
+  "once_cell",
++ "rustversion",
+  "serde",
+  "serde_json",
+- "smol_str 0.3.2",
++ "smoothutf8",
+  "thiserror 2.0.18",
+ ]
+ 
+ [[package]]
+ name = "buffa-codegen"
+-version = "0.7.1"
++version = "0.8.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "855364959e603cad456c1656bcf57f431ae6e5b4d4e4f166f7d594df882b6218"
++checksum = "c6681b562b18ea719622d0d12684e88ecbdca600d517557dc7bcef7704631e28"
+ dependencies = [
+  "buffa",
+  "buffa-descriptor",
+@@ -1600,20 +1600,21 @@ dependencies = [
+ 
+ [[package]]
+ name = "buffa-descriptor"
+-version = "0.7.1"
++version = "0.8.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "f74c0bf128c53f22b0fc3c1e8e66969cd21375879061293fd4e5298e839099a9"
++checksum = "57ed423c4ecec86d1500879ce42e7e5f6def01bc632985ac756c1fd723fa21fc"
+ dependencies = [
+  "buffa",
++ "rustversion",
+  "serde",
+  "serde_json",
+ ]
+ 
+ [[package]]
+ name = "buffa-types"
+-version = "0.7.1"
++version = "0.8.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "5103995623b8e213abfa84b89feb98a0df84514607aafd52e6add9ca53c57d2e"
++checksum = "22cb54bcbf6946c58e550eeaf6209047146363dbc7cbdc87e49e67089ed2ff5f"
+ dependencies = [
+  "buffa",
+  "bytes",
+@@ -2172,9 +2173,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "connectrpc"
+-version = "0.7.0"
++version = "0.8.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "003fac88ace432fd8e6adbe13da8b20e90613b89e70c72186c505ad1bea307b2"
++checksum = "9427cfdfde21ced38118af1fa5fa4256327b8f4fa45119b97f9a79a80c7d7c6f"
+ dependencies = [
+  "async-trait",
+  "axum",
+@@ -2203,9 +2204,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "connectrpc-build"
+-version = "0.7.0"
++version = "0.8.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e5d70e6771939f6cb0943d7672929c9eed2f735cbdce219040cffb09ec5bbf9f"
++checksum = "f8cdec2dacacd00437898dad38f98105c82d51086a78baa62cee6dc66c031070"
+ dependencies = [
+  "anyhow",
+  "buffa",
+@@ -2216,9 +2217,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "connectrpc-codegen"
+-version = "0.7.0"
++version = "0.8.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "02bca5ca0b62a25e3b41dd8c021e62aa1c8151f51b6258c2aa44f5bd83fded7b"
++checksum = "36c6e3bb62a4a77f41d5cd3d290a488bf529dc7e26b444cda67a3e5544c97542"
+ dependencies = [
+  "anyhow",
+  "buffa",
+@@ -3096,15 +3097,6 @@ dependencies = [
+  "spki 0.7.3",
+ ]
+ 
+-[[package]]
+-name = "ecow"
+-version = "0.2.6"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "78e4f79b296fbaab6ce2e22d52cb4c7f010fe0ebe7a32e34fa25885fd797bd02"
+-dependencies = [
+- "serde",
+-]
+-
+ [[package]]
+ name = "either"
+ version = "1.16.0"
+@@ -4486,7 +4478,7 @@ dependencies = [
+  "rand 0.9.5",
+  "serde",
+  "serde_json",
+- "smol_str 0.1.24",
++ "smol_str",
+  "socket2 0.5.10",
+  "time 0.2.27",
+  "time 0.3.53",
+@@ -9308,7 +9300,7 @@ dependencies = [
+  "postgres-protocol",
+  "serde",
+  "serde_json",
+- "smol_str 0.1.24",
++ "smol_str",
+  "time 0.2.27",
+  "time 0.3.53",
+  "uuid 0.8.2",
+@@ -9338,7 +9330,7 @@ dependencies = [
+  "postgres-protocol",
+  "serde_core",
+  "serde_json",
+- "smol_str 0.1.24",
++ "smol_str",
+  "time 0.2.27",
+  "time 0.3.53",
+  "uuid 0.8.2",
+@@ -11738,13 +11730,12 @@ dependencies = [
+ ]
+ 
+ [[package]]
+-name = "smol_str"
+-version = "0.3.2"
++name = "smoothutf8"
++version = "0.1.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9676b89cd56310a87b93dec47b11af744f34d5fc9f367b829474eec0a891350d"
++checksum = "36358427d32ecdb1624616deed99eccfef0a167fe5bf40ddb51efe6980bc1ec8"
+ dependencies = [
+- "borsh",
+- "serde",
++ "simdutf8",
+ ]
+ 
+ [[package]]
+diff --git a/crates/encore_cli/Cargo.toml b/crates/encore_cli/Cargo.toml
+index 7ecd986..9506ef0 100644
+--- a/crates/encore_cli/Cargo.toml
++++ b/crates/encore_cli/Cargo.toml
+@@ -62,8 +62,8 @@ encore-daemon-api = { path = "../encore_daemon_api" }
+ encore-devdash = { path = "../encore_devdash" }
+ # The daemon's API is served and called with connectrpc: see `encore_daemon_api`,
+ # which pins the same version.
+-connectrpc = { version = "=0.7.0", default-features = false, features = ["server", "client", "axum"] }
+-buffa = "=0.7.1"
++connectrpc = { version = "=0.8.2", default-features = false, features = ["server", "client", "json", "axum"] }
++buffa = "=0.8.1"
+ # The part of the API a browser reaches: the routes beside the dashboard's
+ # frontend, and which origins may call them. axum is what `encore_devdash`
+ # serves the frontend with.
+diff --git a/crates/encore_cli/src/components/cli.rs b/crates/encore_cli/src/components/cli.rs
+index 8a58fd8..044cecd 100644
+--- a/crates/encore_cli/src/components/cli.rs
++++ b/crates/encore_cli/src/components/cli.rs
+@@ -283,6 +283,7 @@ where
+     B: hyper::body::Body<Data = bytes::Bytes> + Unpin,
+     B::Error: std::fmt::Display,
+     V: buffa::view::MessageView<'static, Owned = v3::ComponentEvent> + Send,
++    v3::ComponentEvent: buffa::view::HasMessageView<View<'static> = V>,
+ {
+     let mut view = super::view::DownloadsView::stderr();
+     let mut any = false;
+diff --git a/crates/encore_cli/src/daemon/api/tests.rs b/crates/encore_cli/src/daemon/api/tests.rs
+index 6faffdb..7d9b6b5 100644
+--- a/crates/encore_cli/src/daemon/api/tests.rs
++++ b/crates/encore_cli/src/daemon/api/tests.rs
+@@ -3831,7 +3831,7 @@ async fn a_pubsub_message_to_an_ordered_topic_needs_an_ordering_key() {
+                 workspace: workspace_at(&app),
+                 topic: "signups".into(),
+                 body: br#"{"id":"u1"}"#.to_vec(),
+-                attrs: [("region".to_string(), "us".to_string())].into(),
++                attrs: [("region".to_string(), "us".to_string())].into_iter().collect(),
+                 ordering_key: ordering_key.map(str::to_owned),
+                 ..Default::default()
+             })
+diff --git a/crates/encore_cli/src/daemon/mcp/clickhouse.rs b/crates/encore_cli/src/daemon/mcp/clickhouse.rs
+index 619219e..3cdc04c 100644
+--- a/crates/encore_cli/src/daemon/mcp/clickhouse.rs
++++ b/crates/encore_cli/src/daemon/mcp/clickhouse.rs
+@@ -25,7 +25,7 @@ impl Tools {
+                 workspace: workspace_at(Path::new(&app_root)),
+                 database: text(args, "database").unwrap_or_default(),
+                 sql,
+-                params: params(args)?,
++                params: params(args)?.into_iter().collect(),
+                 read_only,
+                 max_rows: number(args, "max_rows").unwrap_or(0) as u32,
+                 ..Default::default()
+diff --git a/crates/encore_cli/src/pubsub.rs b/crates/encore_cli/src/pubsub.rs
+index dbc6b1c..470882f 100644
+--- a/crates/encore_cli/src/pubsub.rs
++++ b/crates/encore_cli/src/pubsub.rs
+@@ -400,7 +400,7 @@ pub fn run(cmd: PubSubCommands) -> anyhow::Result<()> {
+                         workspace: workspace(&app_root, ns.namespace),
+                         topic: topic.clone(),
+                         body: message.into_bytes(),
+-                        attrs,
++                        attrs: attrs.into_iter().collect(),
+                         ordering_key,
+                         ..Default::default()
+                     })
+diff --git a/crates/encore_daemon_api/Cargo.toml b/crates/encore_daemon_api/Cargo.toml
+index 27a5d22..8f159d4 100644
+--- a/crates/encore_daemon_api/Cargo.toml
++++ b/crates/encore_daemon_api/Cargo.toml
+@@ -8,13 +8,13 @@ edition = "2024"
+ # the dev dashboard in a browser (Connect, over localhost) from one set of
+ # handlers, which is what connectrpc gives. Pinned exactly: connectrpc is
+ # pre-1.0, and a minor bump may reshape the generated handler traits.
+-connectrpc = { version = "=0.7.0", default-features = false, features = ["server", "client"] }
+-buffa = "=0.7.1"
+-buffa-types = { version = "=0.7.1", features = ["json"] }
++connectrpc = { version = "=0.8.2", default-features = false, features = ["server", "client", "json"] }
++buffa = "=0.8.1"
++buffa-types = { version = "=0.8.1", features = ["json"] }
+ # The buffa-generated code references `::serde` and `::http_body` at the crate
+ # root, so they must be direct dependencies even though we never name them.
+ serde = { version = "1", features = ["derive"] }
+ http-body = "1"
+ 
+ [build-dependencies]
+-connectrpc-build = "=0.7.0"
++connectrpc-build = "=0.8.0"

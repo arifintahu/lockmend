@@ -1,0 +1,468 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 28fb1c0..d4134e2 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1630,38 +1630,14 @@ dependencies = [
+  "syn 2.0.119",
+ ]
+ 
+-[[package]]
+-name = "darling"
+-version = "0.21.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9cdf337090841a411e2a7f3deb9187445851f91b309c0c0a29e05f74a00a48c0"
+-dependencies = [
+- "darling_core 0.21.3",
+- "darling_macro 0.21.3",
+-]
+-
+ [[package]]
+ name = "darling"
+ version = "0.24.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "ed17f5901b6630b993ca003def43f2f8ef4014fc13b047b57aad617ff32bc2ec"
+ dependencies = [
+- "darling_core 0.24.1",
+- "darling_macro 0.24.1",
+-]
+-
+-[[package]]
+-name = "darling_core"
+-version = "0.21.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1247195ecd7e3c85f83c8d2a366e4210d588e802133e1e355180a9870b517ea4"
+-dependencies = [
+- "fnv",
+- "ident_case",
+- "proc-macro2",
+- "quote",
+- "strsim",
+- "syn 2.0.119",
++ "darling_core",
++ "darling_macro",
+ ]
+ 
+ [[package]]
+@@ -1677,24 +1653,13 @@ dependencies = [
+  "syn 3.0.9",
+ ]
+ 
+-[[package]]
+-name = "darling_macro"
+-version = "0.21.3"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "d38308df82d1080de0afee5d069fa14b0326a88c14f15c5ccda35b4a6c414c81"
+-dependencies = [
+- "darling_core 0.21.3",
+- "quote",
+- "syn 2.0.119",
+-]
+-
+ [[package]]
+ name = "darling_macro"
+ version = "0.24.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "2ac7135c3ef02b2f7833bbeb1be5ba7f966dcde8a87c6b87f65a778d71a02785"
+ dependencies = [
+- "darling_core 0.24.1",
++ "darling_core",
+  "quote",
+  "syn 3.0.9",
+ ]
+@@ -1852,41 +1817,57 @@ dependencies = [
+ 
+ [[package]]
+ name = "diesel"
+-version = "2.3.14"
++version = "2.4.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ebe9f7eaef33febd60290c5a9f3b0571d03c4c04a24739cd64808ce30e65a5d3"
++checksum = "1ac315e5813dd853251e69c1606af087992f6018c73a9e9d19d3b75ff676d35e"
+ dependencies = [
+  "bigdecimal",
++ "bitflags 2.13.2",
+  "chrono",
+  "diesel_derives",
+  "downcast-rs",
++ "jiff 1.1.1",
+  "libsqlite3-sys",
+  "num-bigint",
+  "num-integer",
+  "num-traits",
+  "r2d2",
++ "serde_json",
+  "sqlite-wasm-rs",
++ "sqlstate",
+  "time",
+ ]
+ 
++[[package]]
++name = "diesel_attribute_parser"
++version = "0.1.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "de6c008369e0bc4e26f385874b8d1da517112b4ebe2f8e6b1e3331c781039d71"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 3.0.9",
++]
++
+ [[package]]
+ name = "diesel_derives"
+-version = "2.3.10"
++version = "2.4.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "ecbd51fb6c020672543641167efa4e6417ff7ad76849ed556ace3595e72de03a"
++checksum = "bc832d4506caa226aca5e05ac947428b5896643aa9105fa11ee1c716f2def476"
+ dependencies = [
++ "diesel_attribute_parser",
+  "diesel_table_macro_syntax",
+  "dsl_auto_type",
+  "proc-macro2",
+  "quote",
+- "syn 2.0.119",
++ "syn 3.0.9",
+ ]
+ 
+ [[package]]
+ name = "diesel_migrations"
+-version = "2.3.2"
++version = "2.4.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "28d0f4a98124ba6d4ca75da535f65984badec16a003b6e2f94a01e31a79490b8"
++checksum = "08c9f048650c19d17cbe5918afd81d21a5c1c92f5f37dd9a66846958cd81c3c0"
+ dependencies = [
+  "diesel",
+  "migrations_internals",
+@@ -1895,11 +1876,11 @@ dependencies = [
+ 
+ [[package]]
+ name = "diesel_table_macro_syntax"
+-version = "0.3.0"
++version = "0.4.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "fe2444076b48641147115697648dc743c2c00b61adade0f01ce67133c7babe8c"
++checksum = "d05c7977b58892eda3f17d46fd57fb23e865d1e54f59b224a6cc09935013747c"
+ dependencies = [
+- "syn 2.0.119",
++ "syn 3.0.9",
+ ]
+ 
+ [[package]]
+@@ -2050,16 +2031,16 @@ dependencies = [
+ 
+ [[package]]
+ name = "dsl_auto_type"
+-version = "0.2.0"
++version = "0.3.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "dd122633e4bef06db27737f21d3738fb89c8f6d5360d6d9d7635dda142a7757e"
++checksum = "cc51ea5a4c1cfac05a51e51cdbb6a5471bbb88091fcb045a27ff13b38e9a3204"
+ dependencies = [
+- "darling 0.21.3",
++ "darling",
+  "either",
+  "heck",
+  "proc-macro2",
+  "quote",
+- "syn 2.0.119",
++ "syn 3.0.9",
+ ]
+ 
+ [[package]]
+@@ -2258,7 +2239,7 @@ dependencies = [
+  "anstream",
+  "anstyle",
+  "env_filter 2.0.0",
+- "jiff",
++ "jiff 0.2.39",
+  "log",
+ ]
+ 
+@@ -3580,8 +3561,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3ac703058abac89e5c39b0b879dce2b6b14a4ba36600c7e7e3d0c60a6883ef3c"
+ dependencies = [
+  "defmt",
+- "jiff-core",
+- "jiff-static",
++ "jiff-core 0.1.2",
++ "jiff-static 0.2.39",
+  "jiff-tzdb-platform",
+  "log",
+  "portable-atomic",
+@@ -3590,6 +3571,20 @@ dependencies = [
+  "windows-link",
+ ]
+ 
++[[package]]
++name = "jiff"
++version = "1.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec"
++dependencies = [
++ "jiff-core 1.1.1",
++ "jiff-static 1.1.1",
++ "log",
++ "portable-atomic",
++ "portable-atomic-util",
++ "serde_core",
++]
++
+ [[package]]
+ name = "jiff-core"
+ version = "0.1.2"
+@@ -3600,18 +3595,39 @@ dependencies = [
+  "log",
+ ]
+ 
++[[package]]
++name = "jiff-core"
++version = "1.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b1f918f02a7e79250969f68b51dd20caaf737427f9d48d66067690338cbce62c"
++dependencies = [
++ "log",
++]
++
+ [[package]]
+ name = "jiff-static"
+ version = "0.2.39"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "6dc32470c67eb7d0e9ccb74303fa925313dc04cecb1aa048beaa6f391e36a93d"
+ dependencies = [
+- "jiff-core",
++ "jiff-core 0.1.2",
+  "proc-macro2",
+  "quote",
+  "syn 2.0.119",
+ ]
+ 
++[[package]]
++name = "jiff-static"
++version = "1.1.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "b59343d353d716f83000dd6cb7aad197cdb44001e4ada78d71f93d4e57bb851b"
++dependencies = [
++ "jiff-core 1.1.1",
++ "proc-macro2",
++ "quote",
++ "syn 3.0.9",
++]
++
+ [[package]]
+ name = "jiff-tzdb"
+ version = "0.1.9"
+@@ -3885,13 +3901,14 @@ dependencies = [
+ 
+ [[package]]
+ name = "libsqlite3-sys"
+-version = "0.38.2"
++version = "0.40.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "f1d20bef17f513b9b3004532233187769cd072d790971f4e4da0e346eb6401e8"
++checksum = "b06e69070b7e12262b0cd90832f0a7396f142a2b330181255562decf9f0c6215"
+ dependencies = [
+  "cc",
+  "openssl-sys",
+  "pkg-config",
++ "sqlcipher-src",
+  "vcpkg",
+ ]
+ 
+@@ -4037,19 +4054,19 @@ dependencies = [
+ 
+ [[package]]
+ name = "migrations_internals"
+-version = "2.3.0"
++version = "2.4.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "36c791ecdf977c99f45f23280405d7723727470f6689a5e6dbf513ac547ae10d"
++checksum = "ec54a4ea92c533f8ed6b8c80dc4bbd60f5b578b173399d92f19bfb5a34bd99a3"
+ dependencies = [
+  "serde",
+- "toml 0.9.12+spec-1.1.0",
++ "toml 1.2.1+spec-1.1.0",
+ ]
+ 
+ [[package]]
+ name = "migrations_macros"
+-version = "2.3.1"
++version = "2.4.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "9423d6affd681fb4d25d35885d0d0262c52f8ade16e96f87c064c442e5aa5d47"
++checksum = "befb6974b8d7e9d8c48865f5f38f170f0db42faacdbc54682846bee108e0ef81"
+ dependencies = [
+  "migrations_internals",
+  "proc-macro2",
+@@ -6115,19 +6132,18 @@ dependencies = [
+ 
+ [[package]]
+ name = "rsqlite-vfs"
+-version = "0.1.1"
++version = "0.2.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "c51c9ae4df8a7fba42103df5c621fa3c37eccf3a3c650879e90fc48b11cc192c"
++checksum = "353b74f9810d5b085b6c42c9d86a5f0fdb795553235cdd48753b32e3809d18a7"
+ dependencies = [
+- "hashbrown 0.16.1",
+  "thiserror 2.0.21",
+ ]
+ 
+ [[package]]
+ name = "rusqlite"
+-version = "0.40.2"
++version = "0.42.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "23f2a97da3e3873c73cb2a2e71b35c40ff95e0b1eefa8d72d8499a6928c3b5b3"
++checksum = "a4edff0039f148731aee2fd80f76dbfeb12d204ab3d1c544838d34e02151049b"
+ dependencies = [
+  "bitflags 2.13.2",
+  "fallible-iterator",
+@@ -6754,7 +6770,7 @@ dependencies = [
+  "hex",
+  "indexmap 1.9.3",
+  "indexmap 2.14.2",
+- "jiff",
++ "jiff 0.2.39",
+  "schemars 0.9.0",
+  "schemars 1.2.3",
+  "serde_core",
+@@ -6769,7 +6785,7 @@ version = "3.24.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "3e17bbc68e28663bbbb90df47e058aa7eda4fb445b89fe70457bb94fbccf6e49"
+ dependencies = [
+- "darling 0.24.1",
++ "darling",
+  "proc-macro2",
+  "quote",
+  "syn 3.0.9",
+@@ -7098,18 +7114,28 @@ dependencies = [
+  "der 0.8.3",
+ ]
+ 
++[[package]]
++name = "sqlcipher-src"
++version = "420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "fd6b5280ed2593d07b2816ec531821c15c306903bcca224716f1fbcc2bbfedfe"
++
+ [[package]]
+ name = "sqlite-wasm-rs"
+-version = "0.5.5"
++version = "0.6.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "dc3efc0da82635d7e1ced0053bbbfa8c7ab9645d0bf36ceb4f7127bb85315d75"
++checksum = "a6cd504cecbfe7eef649988840f9a6cb768d11085efec138f8e99f160632d867"
+ dependencies = [
+  "cc",
+- "js-sys",
+  "rsqlite-vfs",
+- "wasm-bindgen",
+ ]
+ 
++[[package]]
++name = "sqlstate"
++version = "0.2.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "858cea190fe7555971c35a5eb336858f1bf962a2bd7ceb8704fb1759b36af2cd"
++
+ [[package]]
+ name = "sse-stream"
+ version = "0.2.6"
+@@ -8066,19 +8092,6 @@ dependencies = [
+  "toml_edit 0.20.2",
+ ]
+ 
+-[[package]]
+-name = "toml"
+-version = "0.9.12+spec-1.1.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "cf92845e79fc2e2def6a5d828f0801e29a2f8acc037becc5ab08595c7d5e9863"
+-dependencies = [
+- "serde_core",
+- "serde_spanned 1.1.3",
+- "toml_datetime 0.7.5+spec-1.1.0",
+- "toml_parser",
+- "winnow 0.7.15",
+-]
+-
+ [[package]]
+ name = "toml"
+ version = "1.2.1+spec-1.1.0"
+@@ -8103,15 +8116,6 @@ dependencies = [
+  "serde",
+ ]
+ 
+-[[package]]
+-name = "toml_datetime"
+-version = "0.7.5+spec-1.1.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "92e1cfed4a3038bc5a127e35a2d360f145e1f4b971b551a2ba5fd7aedf7e1347"
+-dependencies = [
+- "serde_core",
+-]
+-
+ [[package]]
+ name = "toml_datetime"
+ version = "1.1.3+spec-1.1.0"
+@@ -9782,12 +9786,6 @@ dependencies = [
+  "memchr",
+ ]
+ 
+-[[package]]
+-name = "winnow"
+-version = "0.7.15"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "df79d97927682d2fd8adb29682d1140b343be4ac0f08fd68b7765d9c059d3945"
+-
+ [[package]]
+ name = "winnow"
+ version = "1.0.5"
+diff --git a/Cargo.toml b/Cargo.toml
+index 5bc4821..550a596 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -45,14 +45,14 @@ serde = { version = "1", features = ["derive"] }
+ serde_json = "1"
+ 
+ # Database
+-diesel = { version = "2.2", features = ["sqlite", "chrono", "r2d2", "numeric", "returning_clauses_for_sqlite_3_35"] }
+-diesel_migrations = { version = "2.2", features = ["sqlite"] }
+-rusqlite = { version = "0.40", features = ["bundled"] }
++diesel = { version = "2.4", features = ["sqlite", "chrono", "r2d2", "numeric", "returning_clauses_for_sqlite_3_35"] }
++diesel_migrations = { version = "2.4", features = ["sqlite"] }
++rusqlite = { version = "0.42", features = ["bundled"] }
+ # SQLCipher: enabling it on the single shared `libsqlite3-sys` transparently
+ # encrypts Diesel's and rusqlite's query layers alike. Always compiled in — with
+ # no key applied SQLCipher behaves as plain SQLite and opens plaintext databases
+ # unchanged, so there is exactly one build configuration to test.
+-libsqlite3-sys = { version = "0.38", features = ["bundled-sqlcipher-vendored-openssl"] }
++libsqlite3-sys = { version = "0.40", features = ["bundled-sqlcipher-vendored-openssl"] }
+ r2d2 = "0.8"
+ 
+ # Time
+diff --git a/apps/server/tests/agent_access.rs b/apps/server/tests/agent_access.rs
+index be97c54..67ef159 100644
+--- a/apps/server/tests/agent_access.rs
++++ b/apps/server/tests/agent_access.rs
+@@ -6838,7 +6838,6 @@ async fn transfer_edits_preserve_classification_and_unlink_only_counterpart_fiel
+         let mut statement = db.prepare(sql).unwrap();
+         let columns: Vec<String> = statement
+             .column_names()
+-            .iter()
+             .map(|name| name.to_string())
+             .collect();
+         statement
+diff --git a/crates/workspace-hack/Cargo.toml b/crates/workspace-hack/Cargo.toml
+index ba4bf8d..65f68a2 100644
+--- a/crates/workspace-hack/Cargo.toml
++++ b/crates/workspace-hack/Cargo.toml
+@@ -154,7 +154,7 @@ errno = { version = "0.3" }
+ hyper-util = { version = "0.1", default-features = false, features = ["client-proxy", "client-proxy-system"] }
+ idna = { version = "1" }
+ libc = { version = "0.2", features = ["extra_traits"] }
+-libsqlite3-sys = { version = "0.38", features = ["bundled-sqlcipher-vendored-openssl"] }
++libsqlite3-sys = { version = "0.40", features = ["bundled-sqlcipher-vendored-openssl"] }
+ reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+ rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "aws_lc_rs", "ring", "std", "tls12"] }
+ rustls-webpki = { version = "0.103", default-features = false, features = ["aws-lc-rs", "ring", "std"] }

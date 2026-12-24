@@ -33,7 +33,11 @@ def verdict(repo, how, wanted):
     if not prep.exists():
         return "not run", ""
     if not (OUT / f"{key}.{how}.audit.tsv").exists():
-        failed = re.search(r"^(RESOLVE|FETCH)_FAILED", prep.read_text(errors="replace"), re.MULTILINE)
+        failed = re.search(
+            r"^(RESOLVE|FETCH|APPLY)_FAILED|^PROTECTED_FILE|^FOREIGN_SOURCE",
+            prep.read_text(errors="replace"),
+            re.MULTILINE,
+        )
         return "fail: does not resolve" if failed else "unfinished", ""
     before, after = audit(OUT / f"{key}.original.audit.tsv"), audit(OUT / f"{key}.{how}.audit.tsv")
     left = sorted({(p, a) for p, _, a in after} & wanted)
@@ -68,5 +72,5 @@ if __name__ == "__main__":
     goal = targets()
     for r in csv.DictReader(open(HERE / "eligible.csv")):
         if r["eligible"] == "yes":
-            for how in ("update", "upgrade", "minimal"):
+            for how in ("update", "upgrade", "minimal", "patch"):
                 print(f"{r['repo']:26} {how:8} {' | '.join(verdict(r['repo'], how, goal[r['repo']]))}")

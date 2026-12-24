@@ -1,6 +1,6 @@
 # Full run
 
-Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of the 17 projects are eligible, and all three baselines. No patch has been written.
+Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of the 17 projects are eligible, all three baselines, and 4 proven patches. The other 7 projects are not final.
 
 **Result, 23 Dec 2026:** 11 of 17 are eligible (`eligible.csv`). The plan needs 8.
 
@@ -22,6 +22,21 @@ Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of 
 | encore | does not compile: its code generator, `connectrpc-build`, stays on the old version |
 | swc | builds, but 10 of 39,328 tests fail: the new `serde_json` prints `1e+21` where the old one printed `1e21` |
 
+**Patches, 24 Dec 2026 (in progress):** 4 of the 11 eligible projects (36%) have a proven patch. The plan's bar is 30%. None of the 4 passes without test edits, so that count is 0 of 11.
+
+| Project | Check runs used | Original passing tests kept | Edited places in tests | Whole project compiles |
+|---|---|---|---|---|
+| encore | 2 of 3 | 2,602 of 2,602 | 1 | no code errors; `encore-infra-proxy` not reached, needs `bison` |
+| gitbutler | 2 of 3 | 2,228 of 2,228 | 5 | no code errors; `but-gpui`, `but-tty`, `but-ui-gpui` not reached, a build script needs the network |
+| EasyTier | 1 of 3 | 1,752 of 1,752 | 69 | yes |
+| wealthfolio | 2 of 3 | 786 of 786 | 1 | yes |
+
+- An AI model, `claude-opus-5-6`, wrote the patches. The project owner reviewed and approved every test edit: [test-edits.md](results/test-edits.md).
+- The planned check builds and tests only the packages that use a target library directly. The last column is an extra compile of everything else, tests included, without running it. It found one broken test file in wealthfolio's first patch, which had passed the check. The second patch fixes it.
+- A proven patch removes the target advisories. Others that were there before can remain: see each `.patch.audit.tsv`.
+- Two patches change behaviour. gitbutler's MCP server now advertises protocol version 2025-11-25 instead of 2025-03-26. EasyTier's fallback DNS resolver now uses EDNS by default.
+- surrealdb is in progress. Its first patch passed the check, but the main package did not compile, so it does not count.
+
 | File | What it holds |
 |---|---|
 | `projects.txt` | Projects, commits and target packages from the plan |
@@ -33,7 +48,10 @@ Follows the [analysis plan](../../docs/analysis-plan.md). Done so far: which of 
 | `passes.py` | Tests that passed in both runs, by name |
 | `upgrade.sh`, `check.sh` | Apply one automatic upgrade, then build and test it |
 | `verdict.py` | Compare each upgrade with the original, in the order of the plan's checks |
-| `results/` | Lockfile, manifest diff and audit after each upgrade. The files belong to the projects and follow their licences |
+| `patch.sh`, `attempts.txt` | Run the full check on one patch, at most 3 times per project, and log each run |
+| `sh.sh`, `parents.py` | Run a command in a patch workspace; list which packages bring in a target |
+| `results/*.attempt<n>.diff` | The patch as checked in run n. `.patch.diff` is the latest one |
+| `results/` | Lockfile, manifest diff and audit after each upgrade. The files belong to the projects and follow their licences. gitbutler's terms are in `gitbutlerapp__gitbutler.LICENSE.md` |
 | `logs/` | Raw output, created by a run and not published |
 
 ## Choices the plan did not cover
