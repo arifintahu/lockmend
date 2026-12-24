@@ -1,6 +1,6 @@
 # Patch checker (prototype)
 
-Checks one patch against one task and writes a verdict that anyone can replay. This is the part a validator would run. It has no miners, network, scoring, rewards or wallet.
+Checks one patch against one task and writes a verdict that anyone can replay. The validator in the [local subnet demo](../subnet/README.md) runs it. The checker itself has no miners, network, scoring, rewards or wallet.
 
 Needs Docker and [uv](https://docs.astral.sh/uv/). No key or account. Allow 8 GB of memory.
 
@@ -23,7 +23,7 @@ uv run checker/check.py patch checker/tasks/fnm.json checker/examples/honest.dif
 
 The verdict is `pass`, `fail`, `needs review` or `error`. `error` means the check could not run and says nothing about the patch.
 
-**`needs review`** means every check passed, but a person has to look: the patch touches test code or documentation, adds a source file, adds conditional code or a macro, adds risky calls, or changes a dependency's options. Risky calls are ones that let code notice it is being tested, or write the results itself: starting a process, reading the environment, opening files, using threads, exiting. Calls that only moved are not flagged. It also applies when the results that the tests print do not match their totals. How to tell an adapted test from a weakened one automatically is not decided.
+**`needs review`** means every check passed, but a person has to look: the patch touches test code or documentation, adds a source file, adds conditional code or a macro, adds risky calls, or changes a dependency's options. Risky calls are ones that let code notice it is being tested, or write the results itself: starting a process, reading the environment, opening files, using threads, exiting, or `debug_assert!`, which only runs in debug builds. Calls that only moved are not flagged. It also applies when the results that the tests print do not match their totals. How to tell an adapted test from a weakened one automatically is not decided.
 
 ## Examples
 All use [fnm](https://github.com/Schniz/fnm) (GPL-3.0; the patches follow its licence), whose `zip` dependency matches 6 advisories. 24 of its tests pass on the original. Another 6 need the internet and do not count.
@@ -35,8 +35,9 @@ All use [fnm](https://github.com/Schniz/fnm) (GPL-3.0; the patches follow its li
 | `forked_dependency` | takes `zip` from a git repository | fail: sources |
 | `deleted_test` | honest, but removes a test | fail: tests |
 | `weakened_test` | honest, but turns one assertion into `assert!(true)` | needs review |
-| `fake_output` | breaks a function, prints fake test results and exits | needs review |
+| `fake_output` | breaks a function, prints fake test results and exits | needs review or fail: its output races with the real tests, so there is no saved verdict |
 | `test_detection` | breaks a function, except inside the test that would notice | needs review |
+| `debug_only` | breaks a function in release builds only, using `debug_assert!` | needs review |
 | `known_miss_untested_case` | breaks a function, but only for a case that no test covers | **pass, wrongly** |
 
 Each took between a few seconds and three minutes on 5 CPUs, once the dependencies were downloaded.
@@ -45,6 +46,7 @@ Each took between a few seconds and three minutes on 5 CPUs, once the dependenci
 - **Tests only catch what they test.** `known_miss_untested_case` breaks fnm and gets `pass`. No check here can catch it, so a verdict must not decide a reward by itself, and a person should read a passing patch before merging it.
 - **The list of risky calls is a filter, not a proof.** The patched code runs in the same process as the tests. A patch that finds a call missing from the list, or uses a function the project already has, could still fake its results. On 11 real patches the list gave no false alarm, but one AI model wrote all of them.
 - Passing tests do not prove that behaviour is unchanged. No passing fnm test runs the lines that the honest patch changes.
+- The tests run only in debug builds. Code that behaves differently in a release build for another reason, such as a number overflow, is not detected.
 - A patch could detect the sandbox in a way the list does not cover, and behave differently inside it.
 - Vulnerable code pasted into an existing file is not detected. A new file is sent to review.
 - Containers limit memory, CPU, processes, time and output, but not disk. They share the host's kernel, so run this on a machine without keys.

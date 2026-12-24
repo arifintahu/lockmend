@@ -177,6 +177,9 @@ def test_lost_and_newly_failing_tests():
         "if std::thread::current().name().is_some() {}",
         "use std::process as p;",
         "unsafe { f() }",
+        "debug_assert!({ testing = true; testing });",
+        "debug_assert_eq!(f(), 1);",
+        "arithmetic_side_effect(cfg!(debug_assertions));",
     ],
 )
 def test_risky_calls_need_review(line):

@@ -61,11 +61,11 @@ TEST_CODE = re.compile(r"cfg\s*\(.*\btest\b|#\s*!?\[\s*(\w+::)*\w*test\w*\b")
 SWITCHES = re.compile(
     r"\bcfg(_attr)?\s*!?\s*\(|#\s*!?\[\s*(ignore|path)\b|\binclude(_str|_bytes)?\s*!|\bmacro_rules\s*!"
 )
-# Calls that let code notice that it is being tested, or write the results itself.
+# Calls that let code notice that it is being tested (tests are debug builds), or write the results itself.
 RISKY = re.compile(
     r"(?:\w+::)*\b(?:process|Command|current_exe|exit|_exit|abort|env|fs|File|OpenOptions|os|stdout|stderr|print|println"
     r"|thread|backtrace|Backtrace|type_name|catch_unwind|set_hook|unsafe|extern|libc|nix|rustix|syscall|asm|transmute"
-    r"|no_mangle|link_section|link_name|ctor)\b(?:::\w+)*|\"/(?:dev|proc|sys)\b"
+    r"|no_mangle|link_section|link_name|ctor|debug_assert\w*)\b(?:::\w+)*|\"/(?:dev|proc|sys)\b"
 )
 DOC = re.compile(r"\s*(///|//!|/\*[*!])")
 
