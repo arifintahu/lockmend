@@ -1,10 +1,14 @@
-# Subnet demo on a local chain
+# Subnet demo
+
+This page covers the demo on a local chain, which anyone can run, and [our subnet on testnet](#testnet), NetUID 774.
+
+## Local chain
 
 One validator and four miners on a private Bittensor chain on your own computer. The validator asks each miner for a patch, runs the [patch checker](../checker/README.md) on it and sets weights on the chain.
 
-**This is a demo, not the subnet.** It uses public test keys and worthless test money. It is not on testnet or mainnet and has no NetUID there. The rule "a pass gets weight 1, everything else gets nothing" is a placeholder: the [reward design](../docs/reward-design.md) is not built yet.
+**This part is a demo.** It uses public test keys and worthless test money, and never connects to testnet or mainnet. The rule "a pass gets weight 1, everything else gets nothing" is a placeholder: the [reward design](../docs/reward-design.md) is not built yet.
 
-## Run it
+### Run it
 Needs Docker with about 11 GB of memory. No wallet, key or account. The project uses Bittensor SDK 11.3.17.
 
 ```
@@ -15,7 +19,7 @@ docker compose -f subnet/compose.yaml down
 
 Run `down` before you start it again, because each run needs a new chain.
 
-## What happens
+### What happens
 1. `register.py` creates subnet 2 on the local chain and registers one validator and four miners.
 2. Each miner publishes its address on the chain and waits. It answers only requests signed by a validator of the subnet.
 3. The validator asks each miner for a patch, with limits on time and size, and runs the checker on each one.
@@ -32,7 +36,7 @@ Result of a run on 24 Dec 2026, which took 7.5 minutes with the images already d
 
 The faker can also get `needs review`. Either way it gets no weight. The checker still has [a known miss](../checker/README.md#limits): a patch that is broken only where no test looks would earn incentive here.
 
-## Limits
+### Limits
 - Each miner serves one prepared patch. None of them writes patches yet.
 - One round, one task, one validator, which also owns the subnet.
 - If two miners send the same patch, both get weight. Copying is not handled.
@@ -43,7 +47,16 @@ The faker can also get `needs review`. Either way it gets no weight. The checker
 - The chain container has a normal network connection, because the node crashed without one. The miners and the validator do not.
 
 ## Testnet
-**Not deployed yet.** These steps were rehearsed on 24 Dec 2026 on the local chain with a throwaway wallet. That wallet had no password. The password prompt was tested separately, for creating and unlocking a wallet only.
+**NetUID 774**, registered on 24 Dec 2026 at block 8732039. In the first round, on 25 Dec 2026, the validator checked one patch from each miner and sent its weights to the chain at block 8733806:
+
+| Miner | Its patch | Verdict | Weight |
+|---|---|---|---|
+| honest | [honest](../checker/examples/honest.diff) | pass | 1 |
+| faker | [fake_output](../checker/examples/fake_output.diff) | needs review | 0 |
+
+Testnet keeps weights hidden at first, so the incentive appears only after a later epoch. The miners and the validator run on our own computer and are not always online.
+
+### Set up your own
 
 One validator and two miners (honest and faker) run on one computer. The project refuses to connect to mainnet. You need test TAO: a new subnet cost 1 test TAO on 24 Dec 2026, plus small fees. The price rises when someone registers a subnet. Test TAO comes from the Bittensor Discord.
 
@@ -65,6 +78,12 @@ Send test TAO to the coldkey address. Then check the balance and the price, and 
 docker compose -f subnet/compose.testnet.yaml run --rm btcli wallet balance
 docker compose -f subnet/compose.testnet.yaml run --rm btcli query subnet-registration-cost
 docker compose -f subnet/compose.testnet.yaml run --rm btcli tx register-subnet
+```
+
+If this fails with `RateLimitExceeded`, someone registered a subnet recently: testnet allows one per 720 blocks (about 2.4 hours) for everyone. This script asks for your password once, waits for the next slot and sends the transaction when it opens. It pays at most 1.5 test TAO and adds a tip of 0.001:
+
+```
+docker compose -f subnet/compose.testnet.yaml run --rm --entrypoint python btcli subnet/register_testnet.py
 ```
 
 Use that number instead of `123` below:
