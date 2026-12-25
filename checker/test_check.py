@@ -1,3 +1,6 @@
+import io
+import json
+
 import check
 import pytest
 
@@ -262,6 +265,126 @@ def test_totals_must_match_the_results():
     assert check.check_totals(good + summary) == []
     assert check.check_totals(good)  # the program ended early
     assert check.check_totals(good + "test c ... ok\n" + summary)
+
+
+def test_a_test_must_fail_twice_to_count():
+    first = {"flaky": "FAILED", "broken": "FAILED", "a": "ok"}
+    second = {"flaky": "ok", "broken": "FAILED", "a": "FAILED"}
+    assert check.merge_runs(first, second) == {"flaky": "ok", "broken": "FAILED", "a": "ok"}
+
+
+def test_a_deleted_test_stays_lost():
+    base = {"passing": ["a", "gone"], "failing": []}
+    assert check.check_tests(base, check.merge_runs({"a": "FAILED"}, {"a": "ok"}))[0] == ["no longer passes: gone"]
+
+
+def member(name, deps=(), **target):
+    """A workspace package for `metadata`. deps: (package id, kind)."""
+    target = {"name": name, "kind": ["lib"]} | target
+    package = {"id": name, "name": name, "manifest_path": f"/w/src/crates/{name}/Cargo.toml", "targets": [target]}
+    return package, {"id": name, "deps": [{"pkg": d, "dep_kinds": [{"kind": k}]} for d, k in deps]}
+
+
+def metadata(*members):
+    outside = [{"id": f"zip@{v}", "name": "zip", "version": v, "source": check.CRATES_IO} for v in ("2.0.0", "3.0.0")]
+    return {
+        "packages": [p for p, _ in members] + outside,
+        "resolve": {"nodes": [n for _, n in members]},
+        "workspace_members": [p["id"] for p, _ in members],
+        "workspace_default_members": [members[0][0]["id"]],
+        "workspace_root": "/w/src",
+    }
+
+
+NEW_LOCK = LOCK.replace("2.0.0", "3.0.0")
+
+
+def test_packages_that_use_a_changed_dependency_are_built():
+    meta = metadata(
+        member("tested", [("zip@3.0.0", None)]),
+        member("server", [("zip@3.0.0", None)]),
+        member("script", [("zip@3.0.0", "build")]),
+        member("only-tests", [("zip@3.0.0", "dev")]),
+        member("unrelated"),
+    )
+    assert check.other_packages(meta, LOCK, NEW_LOCK, [], ["-p", "tested"]) == ["script", "server"]
+    assert check.other_packages(meta, LOCK, NEW_LOCK, [], []) == ["script", "server"]  # tests the default package
+    assert check.other_packages(meta, LOCK, NEW_LOCK, [], ["--workspace"]) == []
+    assert check.other_packages(meta, NEW_LOCK, NEW_LOCK, [], ["-p", "tested"]) == []
+
+
+def test_packages_near_changed_code_are_built():
+    meta = metadata(member("tested"), member("core"), member("core-user", [("core", None)]), member("unrelated"))
+    changed = ["crates/core/src/lib.rs", "Cargo.lock"]
+    assert check.other_packages(meta, LOCK, LOCK, changed, ["-p", "tested"]) == ["core", "core-user"]
+
+
+def test_only_packages_with_every_target_built_count():
+    a, b, c = member("a"), member("b"), member("c", kind=["bin"], **{"required-features": ["x"]})
+    b[0]["targets"].append({"name": "tool", "kind": ["bin"]})
+    a[0]["targets"].append({"name": "it", "kind": ["test"]})
+
+    def built(name, target):
+        return json.dumps(
+            {"reason": "compiler-artifact", "package_id": name, "target": {"name": target, "kind": ["lib"]}}
+        )
+
+    out = "\n".join(["warning: x", built("a", "a"), built("b", "b"), "{not json"])
+    assert check.built_packages(metadata(a, b, c), ["a", "b", "c"], out) == ["a", "c"]
+
+
+class FakeBox:
+    """Answers `cargo check` for the packages that build, and nothing else."""
+
+    def __init__(self, meta, builds, code=0):
+        self.meta, self.builds, self.code, self.asked = meta, builds, code, []
+        self.task = {"test_args": ["-p", "tested"], "limit_seconds": 9}
+
+    def run(self, command, **_):
+        if "metadata" in " ".join(command):
+            return 0, "warning: x\n" + json.dumps(self.meta)
+        asked = [x for x in command if x in self.meta["workspace_members"]]
+        self.asked.append(asked)
+        if self.code is None:
+            return None, ""
+        good = [x for x in asked if x in self.builds]
+        lines = [
+            json.dumps({"reason": "compiler-artifact", "package_id": x, "target": {"name": x, "kind": ["lib"]}})
+            for x in good
+        ]
+        lines += [f"error: could not compile `{x}` (lib) due to 1 previous error" for x in asked if x not in good]
+        return (0 if good == asked else 101), "\n".join(lines)
+
+
+def others(patched, original, **kw):
+    meta = metadata(
+        member("tested", [("zip@3.0.0", None)]),
+        member("server", [("zip@3.0.0", None)]),
+        member("sound", [("zip@3.0.0", None)]),
+    )
+    got = {"changes": [], "old_lock": LOCK, "new_lock": NEW_LOCK}
+    box, before = FakeBox(meta, patched, **kw), FakeBox(meta, original)
+    fail, review, note = check.check_others(box, got, lambda: before, io.StringIO())
+    return fail, bool(review), len(note), len(before.asked)
+
+
+def test_a_broken_package_outside_the_tests_fails():
+    assert others(["server", "sound"], []) == ([], False, 0, 0)  # the original is not needed
+    assert others(["sound"], ["server", "sound"]) == (["server no longer builds"], False, 0, 1)
+
+
+def test_a_package_that_never_built_here_is_not_held_against_the_patch():
+    assert others(["server"], ["server"]) == ([], False, 1, 1)
+    assert others([], ["server"]) == (["server no longer builds"], False, 1, 1)
+
+
+def test_too_slow_to_build_needs_review():
+    assert others([], [], code=None) == ([], True, 0, 0)
+
+
+def test_unreliable_tests_do_not_count():
+    runs = [{"a": "ok", "slow": "ok", "net": "FAILED"}, {"a": "ok", "slow": "ok", "net": "ok"}]
+    assert check.split_tests(runs, ["slow"]) == (["a"], ["net", "slow"])
 
 
 @pytest.fixture

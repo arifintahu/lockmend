@@ -19,11 +19,12 @@ uv run checker/check.py patch checker/tasks/fnm.json checker/examples/honest.dif
 | sources | a dependency does not come from crates.io, `Cargo.toml` changes outside its dependencies, or `Cargo.lock` does not match |
 | advisories | a target advisory still matches, or a new one appears |
 | build | it does not compile without network, or takes too long |
-| tests | a test that passed twice on the original no longer passes, or another test starts to fail |
+| tests | a test that passed twice on the original no longer passes, or another test starts to fail. A failure counts only if it happens again in a second run |
+| other packages | a package that the tests do not build no longer compiles, and it does on the original. This covers packages that directly use a changed dependency, or whose own code or direct local dependency changed |
 
 The verdict is `pass`, `fail`, `needs review` or `error`. `error` means the check could not run and says nothing about the patch.
 
-**`needs review`** means every check passed, but a person has to look: the patch touches test code or documentation, adds a source file, adds conditional code or a macro, adds risky calls, or changes a dependency's options. Risky calls are ones that let code notice it is being tested, or write the results itself: starting a process, reading the environment, opening files, using threads, exiting, or `debug_assert!`, which only runs in debug builds. Calls that only moved are not flagged. It also applies when the results that the tests print do not match their totals. How to tell an adapted test from a weakened one automatically is not decided.
+**`needs review`** means every check passed, but a person has to look: the patch touches test code or documentation, adds a source file, adds conditional code or a macro, adds risky calls, or changes a dependency's options. Risky calls are ones that let code notice it is being tested, or write the results itself: starting a process, reading the environment, opening files, using threads, exiting, or `debug_assert!`, which only runs in debug builds. Calls that only moved are not flagged. It also applies when the results that the tests print do not match their totals, or when the other packages take too long to build. How to tell an adapted test from a weakened one automatically is not decided.
 
 The verdict also has the **size** of the change: the characters on added and removed lines, without spaces and without `Cargo.lock`. The [reward design](../docs/reward-design.md) ranks passing patches by it.
 
@@ -44,7 +45,7 @@ The result is `passes`, `fails`, `unclear`, `does not build` or `refused`. A tes
 | `rust-analyzer` | [rust-lang/rust-analyzer](https://github.com/rust-lang/rust-analyzer), `xtask` only | `zip` | 6 | 13 | yes |
 | `rustscan` | [bee-san/RustScan](https://github.com/bee-san/RustScan) | `hickory-resolver` | 13 | 208 | yes, but it edits tests |
 | `wordcraft` | [storytold/wordcraft](https://github.com/storytold/wordcraft), `wordcraft-validate` only | `zip` | 6 | 956 | **no** |
-| `photocraft` | [storytold/photocraft](https://github.com/storytold/photocraft), `photocraft-io` only | `lopdf` | 1 | 1,696 | **no** |
+| `photocraft` | [storytold/photocraft](https://github.com/storytold/photocraft), `photocraft-io` only | `lopdf` | 1 | 1,695 | **no** |
 | `artcraft` | [storytold/artcraft](https://github.com/storytold/artcraft), 3 packages | `sqlx` | 1 | 1,302 | **no** |
 | `buzz` | [block/buzz](https://github.com/block/buzz), 2 packages | `quick-xml` | 2 | 334 | **no** |
 | `diem` | [diem/diem](https://github.com/diem/diem), 2 packages | `tracing-subscriber` | 1 | 103 | **no** |
@@ -76,8 +77,9 @@ All examples in this table use [fnm](https://github.com/Schniz/fnm) (GPL-3.0; th
 Each took between a few seconds and three minutes on 5 CPUs, once the dependencies were downloaded.
 
 ## Limits
-- **Only the packages named in the task are built.** A patch can break the rest of the project and still pass. We made one for `zed`: it changes only versions, breaks the `collab` package and gets `pass`.
-- **A test that fails now and then can reject a good patch.** In `photocraft`, one test with a ten-second limit failed in 1 of 12 runs of the original and in 3 of 15 with our fix. The baseline runs the original only twice, so it missed this.
+- **Other packages are only compiled.** Their tests do not run, code behind an optional feature is not built, and packages that use a changed one only indirectly are not checked. Packages that do not build here on the original are skipped, and the verdict names them. For `zed` that includes its main program.
+- **Compiling the other packages can be slow.** It took a `zed` check from about 2 minutes to 18, mostly because the original has to be built too.
+- **The second run helps honest patches and bad ones.** A patch that breaks something only some of the time has two chances to pass. A test that often fails by chance has to be listed in the task as `unreliable_tests`, and then it does not count. `photocraft` has one: a test with a ten-second limit that also fails on the original now and then.
 - **Tests only catch what they test.** `known_miss_untested_case` breaks fnm and gets `pass`. Only a challenge can catch it, so a verdict must not decide a reward by itself, and a person should read a passing patch before merging it.
 - **The list of risky calls is a filter, not a proof.** The patched code runs in the same process as the tests. A patch that finds a call missing from the list, or uses a function the project already has, could still fake its results. On 11 real patches the list gave no false alarm, but one AI model wrote all of them.
 - Passing tests do not prove that behaviour is unchanged. No passing fnm test runs the lines that the honest patch changes.

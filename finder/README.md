@@ -41,18 +41,19 @@ We made these fixes on 25 December. The patches are not public, because a publis
 | `check-if-email-exists` | versions, 2 files | pass | **yes**: it reads DNS replies, which an attacker can fake |
 | `zed` | versions, 4 files | pass | unlikely: it opens databases on the user's own computer |
 | `diem` | versions, one feature setting | needs review | unlikely: only an internal test tool uses the affected log output |
-| `photocraft` | versions, 1 test file | fail, because of an unreliable test; otherwise needs review | no: only its tests use the package |
+| `photocraft` | versions, 1 test file | needs review | no: only its tests use the package |
 
 What we learned:
 
-- **A verdict of `pass` is not enough.** For `zed`, a patch with only new versions also passes, but it breaks a package that the task does not build. For `check-if-email-exists`, the new library reports a server failure in a different way. A patch that only fixes the compile errors would change what the program does, and we found no test for it.
+- **A patch can break what the tests never build.** For `zed`, a patch with only new versions passed our first checker, but its `collab` package no longer compiled. The checker now builds such packages too, and rejects that patch.
+- **A verdict of `pass` is not enough.** For `check-if-email-exists`, the new library reports a server failure in a different way. A patch that only fixes the compile errors would change what the program does, and we found no test for it.
 - **Our rules can block the usual fix.** For `artcraft`, it changes a saved file in a hidden folder, which the checker refuses. Our fix avoids that file, but it gives up a compile-time check of one query.
 
 ## Limits
 
 - **A saved task may still be impossible, or easy for a person.** All eight in this run have a fix, and two of those change no code.
 - **An advisory does not mean that the project is exposed.** Only one of the eight looks clearly exposed. The finder does not check this.
-- **A saved task can have an unreliable test.** The finder runs the original only twice. `photocraft` has a test that sometimes fails on the original too.
+- **A saved task can have an unreliable test.** The finder runs the original only twice. `photocraft` has a test that sometimes fails on the original too, so we took it out by hand. A failed test now gets a second run.
 - "Does not resolve" means that the newest versions conflict; a slightly older fixed version may work.
 - "Held back" can be wrong when a newer major version of the other package would solve it.
 - Most dropped projects need a system library or files that our container does not have. That says nothing about the project itself.

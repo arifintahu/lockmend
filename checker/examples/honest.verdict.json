@@ -33,6 +33,11 @@
    "check": "tests",
    "result": "pass",
    "why": []
+  },
+  {
+   "check": "other packages",
+   "result": "pass",
+   "why": []
   }
  ],
  "tests": {

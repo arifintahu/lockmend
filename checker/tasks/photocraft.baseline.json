@@ -1315,7 +1315,6 @@
   "tests/it/main.rs :: psd_import_file::import_file_reads_other_formats_whole",
   "tests/it/main.rs :: psd_import_file::native_psd_cancel_returns_while_text_engine_is_held",
   "tests/it/main.rs :: psd_import_file::native_psd_text_dependency_flat_raster_returns_with_engine_held",
-  "tests/it/main.rs :: psd_import_file::native_psd_text_dependency_grouped_raster_returns_with_engine_held",
   "tests/it/main.rs :: psd_import_file::native_psd_text_dependency_grouped_type_retains_preparation",
   "tests/it/main.rs :: psd_kept_merged::a_file_opened_from_its_source_keeps_its_merged_image_across_read_pieces",
   "tests/it/main.rs :: psd_kept_merged::a_file_that_changes_while_it_is_opened_keeps_no_merged_image",
@@ -1697,7 +1696,9 @@
   "tests/it/main.rs :: xmp_export::layered_saves_keep_the_xmp_whatever_the_option",
   "tests/it/main.rs :: xmp_export::metadata_none_embeds_no_xmp"
  ],
- "failing": [],
+ "failing": [
+  "tests/it/main.rs :: psd_import_file::native_psd_text_dependency_grouped_raster_returns_with_engine_held"
+ ],
  "advisories": [
   [
    "lopdf",

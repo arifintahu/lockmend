@@ -246,6 +246,98 @@ def check_tests(baseline, results):
     return fail, {"before": len(passing), "kept": len(passing & ok), "lost": lost}
 
 
+def merge_runs(first, second):
+    """A test that fails counts as failed only if it fails again."""
+    return first | {t: "ok" for t, r in first.items() if r == "FAILED" and second.get(t) == "ok"}
+
+
+def split_tests(runs, unreliable):
+    """The tests that count, and the ones that do not: they failed at least once, or the task names them."""
+    passing = {t for t, r in runs[0].items() if r == "ok" == runs[1].get(t)} - set(unreliable)
+    return sorted(passing), sorted((runs[0].keys() | runs[1].keys()) - passing)
+
+
+# ---------------------------------------------------------------- check 6: the packages that the tests do not build
+
+
+def other_packages(meta, old_lock, new_lock, changed, test_args):
+    """IDs of workspace packages that use a changed dependency or changed code, and that the tests do not build."""
+    if "--workspace" in test_args or "--all" in test_args:
+        return []
+    before, after = ({(p["name"], p["version"]) for p in tomllib.loads(t)["package"]} for t in (old_lock, new_lock))
+    own, packages = set(meta["workspace_members"]), {p["id"]: p for p in meta["packages"]}
+    moved = {i for i, p in packages.items() if i not in own and (p["name"], p["version"]) in after - before}
+    root = pathlib.PurePosixPath(meta["workspace_root"])
+    folders = {pathlib.PurePosixPath(packages[i]["manifest_path"]).parent: i for i in own}
+    for path in changed:  # each file belongs to the nearest folder that holds a package
+        if near := [folders[f] for f in (root / path).parents if f in folders]:
+            moved.add(near[0])
+    uses = {
+        node["id"]
+        for node in meta["resolve"]["nodes"]
+        for dep in node["deps"]
+        if dep["pkg"] in moved and any(k["kind"] != "dev" for k in dep["dep_kinds"])
+    }
+    named = {test_args[i + 1] for i, a in enumerate(test_args[:-1]) if a in ("-p", "--package")}
+    default = set() if named else set(meta["workspace_default_members"])
+    return sorted(i for i in own & (uses | moved) if packages[i]["name"] not in named and i not in default)
+
+
+def built_packages(meta, ids, text):
+    """The packages of which cargo built every library and program."""
+    built = collections.defaultdict(set)
+    for line in text.splitlines():
+        with contextlib.suppress(json.JSONDecodeError, KeyError, TypeError):
+            if line.startswith("{") and (m := json.loads(line))["reason"] == "compiler-artifact":
+                built[m["package_id"]].add(m["target"]["name"])
+    targets = {p["id"]: p["targets"] for p in meta["packages"] if p["id"] in ids}
+    extra = {"test", "bench", "example", "custom-build"}
+    needed = {
+        i: {t["name"] for t in ts if not extra & set(t["kind"]) and not t.get("required-features")}
+        for i, ts in targets.items()
+    }
+    return [i for i in ids if needed[i] <= built[i]]
+
+
+def check_others(box, got, original, log):
+    """original() gives a box with the original project. It is asked only when something does not build."""
+
+    def build(where, ids, *extra):
+        command = ["cargo", "check", "--locked", "--offline", *extra, *(x for i in ids for x in ("-p", i))]
+        code, out = where.run(command, seconds=box.task["limit_seconds"])
+        log.write(out)
+        return code, out
+
+    command = ["cargo", "metadata", "--locked", "--offline", "--format-version", "1"]
+    code, out = box.run([*command, "--filter-platform", "x86_64-unknown-linux-gnu"])
+    lines = [line for line in out.splitlines() if line.startswith('{"packages"')]
+    if code != 0 or not lines:
+        raise Infra(f"cargo metadata: {out[-300:]}")
+    meta, slow, note = json.loads(lines[-1]), "the other packages take too long to build here", []
+    names = {p["id"]: p["name"] for p in meta["packages"]}
+    changed = [c["path"] for c in got["changes"]]
+    ids = other_packages(meta, got["old_lock"], got["new_lock"], changed, box.task["test_args"])
+    log.write(f"\nother packages: {[names[i] for i in ids]}\n")
+    if not ids:
+        return [], [], []
+    code, out = build(box, ids)
+    if code not in (0, None):
+        # The results of the original decide what counts, because the patch cannot change them.
+        code_before, out_before = build(original(), ids, "--keep-going", "--message-format", "json")
+        if code_before is None:
+            return [], [slow], []
+        good = ids if code_before == 0 else built_packages(meta, ids, out_before)
+        if skipped := [names[i] for i in ids if i not in good]:
+            note = [f"not checked, the original does not build here either: {', '.join(skipped)}"]
+            code, out = build(box, good) if good else (0, "")
+    if code is None:
+        return [], [slow], note
+    if code == 0:
+        return [], [], note
+    broken = sorted(set(re.findall(r"^error: could not compile `([^`]+)`", out, re.MULTILINE)))
+    return [f"{', '.join(broken) or 'another package'} no longer builds"], [], note
+
+
 # ---------------------------------------------------------------- challenges: a new test that shows hidden damage
 
 MAX_CHALLENGE = 10_000
@@ -418,9 +510,7 @@ def make_baseline(task):
         box.close()
     if why := [*check_totals(outputs[0]), *check_totals(outputs[1])]:
         raise Infra(f"the original is not usable as a task: {why[0]}")
-    runs = [parse_tests(out) for out in outputs]
-    passing = sorted(t for t, r in runs[0].items() if r == "ok" == runs[1].get(t))
-    failing = sorted((runs[0].keys() | runs[1].keys()) - set(passing))
+    passing, failing = split_tests([parse_tests(out) for out in outputs], task.get("unreliable_tests", []))
     if not passing:
         raise Infra("no test passes on the original")
     return {"passing": passing, "failing": failing, "advisories": found}
@@ -428,10 +518,19 @@ def make_baseline(task):
 
 def check_patch(task, baseline, patch, log):
     checks, tests, size, start = [], None, None, time.time()
+    boxes = [Box(task)]
+    box = boxes[0]
 
-    def done(name, fail, review=()):
+    def original():
+        boxes.append(Box(task))
+        clone(boxes[-1])
+        if why := fetch(boxes[-1]):
+            raise Infra(why)
+        return boxes[-1]
+
+    def done(name, fail, review=(), note=()):
         result = "fail" if fail else "needs review" if review else "pass"
-        checks.append({"check": name, "result": result, "why": [*fail, *review]})
+        checks.append({"check": name, "result": result, "why": [*fail, *review, *note]})
         print(f"{time.time() - start:5.0f}s  {name}: {result}", *checks[-1]["why"][:5], sep="\n         ", flush=True)
         return not fail
 
@@ -466,14 +565,19 @@ def check_patch(task, baseline, patch, log):
             log.write(out)
             if code is not None:
                 break
-        fail, tests = check_tests(baseline, parse_tests(out))
+        results, odd = parse_tests(out), check_totals(out)
+        if code == 101 and check_tests(baseline, results)[0]:
+            again, out = cargo_test(box, "--no-fail-fast")
+            log.write(out)
+            if again in (0, 101) and not check_totals(out):
+                results = merge_runs(results, parse_tests(out))
+        fail, tests = check_tests(baseline, results)
         if code is None:
             fail = ["over the limit twice"]
         elif code not in (0, 101):
             fail.append(f"cargo test ended with exit {code}")
-        return done("tests", fail, check_totals(out))
+        return done("tests", fail, odd) and done("other packages", *check_others(box, got, original, log))
 
-    box = Box(task)
     try:
         steps()
         results = [c["result"] for c in checks]
@@ -482,7 +586,8 @@ def check_patch(task, baseline, patch, log):
         verdict = "error"
         checks.append({"check": "setup", "result": "error", "why": [str(e)]})
     finally:
-        box.close()
+        for b in boxes:
+            b.close()
     return {"verdict": verdict, "size": size, "checks": checks, "tests": tests}
 
 

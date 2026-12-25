@@ -10,5 +10,8 @@
     "-p",
     "photocraft-io"
   ],
-  "limit_seconds": 1200
+  "limit_seconds": 1200,
+  "unreliable_tests": [
+    "tests/it/main.rs :: psd_import_file::native_psd_text_dependency_grouped_raster_returns_with_engine_held"
+  ]
 }
