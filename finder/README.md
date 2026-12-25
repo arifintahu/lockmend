@@ -28,9 +28,32 @@ The snapshot of 24 December has 300 projects, and 30 of them were new candidates
 | Held back by another package | 3 |
 | Does not load, build or pass a test in our container | 18 |
 
+## We solved the eight tasks
+
+We made these fixes on 25 December. The patches are not public, because a published fix can be copied. "Exposed" is our reading of the code, not a tested attack.
+
+| Task | What the fix changes | Verdict | Exposed? |
+|---|---|---|---|
+| `fff` | versions, 6 lines of code | pass | unlikely: it does not enable the HTTP clients that the advisory is about |
+| `zluda` | versions only | pass | unlikely: it only writes zip files, and SQLite opens its own cache |
+| `buzz` | versions, 1 file | pass | unlikely: it reads XML only from its storage and cloud services |
+| `artcraft` | versions, 2 files | pass | unlikely: the attack needs a value over 4 GB |
+| `check-if-email-exists` | versions, 2 files | pass | **yes**: it reads DNS replies, which an attacker can fake |
+| `zed` | versions, 4 files | pass | unlikely: it opens databases on the user's own computer |
+| `diem` | versions, one feature setting | needs review | unlikely: only an internal test tool uses the affected log output |
+| `photocraft` | versions, 1 test file | fail, because of an unreliable test; otherwise needs review | no: only its tests use the package |
+
+What we learned:
+
+- **A verdict of `pass` is not enough.** For `zed`, a patch with only new versions also passes, but it breaks a package that the task does not build. For `check-if-email-exists`, the new library reports a server failure in a different way. A patch that only fixes the compile errors would change what the program does, and we found no test for it.
+- **Our rules can block the usual fix.** For `artcraft`, it changes a saved file in a hidden folder, which the checker refuses. Our fix avoids that file, but it gives up a compile-time check of one query.
+
 ## Limits
 
-- **A saved task may still be impossible, or easy for a person.** Nobody has solved the eight tasks yet. "Does not resolve" means that the newest versions conflict; a slightly older fixed version may work.
+- **A saved task may still be impossible, or easy for a person.** All eight in this run have a fix, and two of those change no code.
+- **An advisory does not mean that the project is exposed.** Only one of the eight looks clearly exposed. The finder does not check this.
+- **A saved task can have an unreliable test.** The finder runs the original only twice. `photocraft` has a test that sometimes fails on the original too.
+- "Does not resolve" means that the newest versions conflict; a slightly older fixed version may work.
 - "Held back" can be wrong when a newer major version of the other package would solve it.
 - Most dropped projects need a system library or files that our container does not have. That says nothing about the project itself.
 - This run was not one clean pass. We made the automatic upgrade stronger halfway and repeated it on the projects that had become tasks, not on the 18 unusable ones.

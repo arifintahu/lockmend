@@ -53,7 +53,7 @@ The result is `passes`, `fails`, `unclear`, `does not build` or `refused`. A tes
 | `zed` | [zed-industries/zed](https://github.com/zed-industries/zed), `sqlez` only | `libsqlite3-sys` | 1 | 21 | **no** |
 | `zluda` | [vosen/ZLUDA](https://github.com/vosen/ZLUDA), 2 packages | `libsqlite3-sys`, `zip` | 9 | 4 | **no** |
 
-**The first three are for practice and demos.** Their fixes are public in [`examples/`](examples), so anyone can copy them. `wordcraft` is open: our best attempt breaks 21 of its tests, and it may not be solvable at all. The last eight come from the [task finder](../finder/README.md). An automatic upgrade does not solve them, and we have not tried to solve them ourselves. `zluda` has only 4 tests, so they protect little.
+**The first three are for practice and demos.** Their fixes are public in [`examples/`](examples), so anyone can copy them. `wordcraft` is open: our best attempt breaks 21 of its tests, and it may not be solvable at all. The last eight come from the [task finder](../finder/README.md). An automatic upgrade does not solve them. We have a fix for each one, and [the finder's page](../finder/README.md#we-solved-the-eight-tasks) has the results. Those patches are not public. `zluda` has only 4 tests, so they protect little.
 
 Each task covers only the packages named above. The projects have other advisories that are not part of the task. The patches in [`examples/tasks/`](examples/tasks) follow each project's licence: Apache-2.0 for wordcraft and rust-analyzer (also available under MIT), GPL-3.0 for RustScan.
 
@@ -76,6 +76,8 @@ All examples in this table use [fnm](https://github.com/Schniz/fnm) (GPL-3.0; th
 Each took between a few seconds and three minutes on 5 CPUs, once the dependencies were downloaded.
 
 ## Limits
+- **Only the packages named in the task are built.** A patch can break the rest of the project and still pass. We made one for `zed`: it changes only versions, breaks the `collab` package and gets `pass`.
+- **A test that fails now and then can reject a good patch.** In `photocraft`, one test with a ten-second limit failed in 1 of 12 runs of the original and in 3 of 15 with our fix. The baseline runs the original only twice, so it missed this.
 - **Tests only catch what they test.** `known_miss_untested_case` breaks fnm and gets `pass`. Only a challenge can catch it, so a verdict must not decide a reward by itself, and a person should read a passing patch before merging it.
 - **The list of risky calls is a filter, not a proof.** The patched code runs in the same process as the tests. A patch that finds a call missing from the list, or uses a function the project already has, could still fake its results. On 11 real patches the list gave no false alarm, but one AI model wrote all of them.
 - Passing tests do not prove that behaviour is unchanged. No passing fnm test runs the lines that the honest patch changes.
