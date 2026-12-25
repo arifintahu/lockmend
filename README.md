@@ -10,5 +10,6 @@ Of 108 popular Rust projects with known vulnerabilities, 66 (61%) still had at l
 
 We then took 11 projects that build and test in our sandbox and that automatic upgrades could not fix. AI-written patches fixed 5 of them (45%) and kept every passing test that our planned check covers, which is not every test in each project. All 5 patches needed test edits, which a person approved. 3 projects are blocked by another package and 3 are unfinished. Results and limits: [research/full-run](research/full-run/README.md).
 
+- [Pitch and go-to-market](docs/pitch.md): why this needs a subnet, who pays, and the road to mainnet.
 - [Gate 2 build check](research/gate2/README.md): 10 projects tested before and after an automatic upgrade.
 - [Mockup](docs/mockup/index.html): open it in a browser. Its projects, miners and verdicts are samples.
