@@ -365,9 +365,12 @@ def clone(box):
 
 def fetch(box):
     """Download the dependencies. Cargo runs no code from them here. Returns why the lockfile is refused, or None."""
-    script = "CARGO_HOME=/cache cargo fetch --locked && mkdir -p /w/cargo && cp -r /cache/registry /w/cargo/"
+    home = "/cache/" + box.task["repo"].replace("/", "__")  # one folder per project, because all of it is copied
+    script = 'CARGO_HOME="$1" cargo fetch --locked && mkdir -p /w/cargo && cp -r "$1/registry" /w/cargo/'
+    if 'source = "git+' in box.run(["cat", "Cargo.lock"])[1]:  # the original already takes packages from git
+        script += ' && cp -r "$1/git" /w/cargo/'
     for _ in range(2):
-        code, out = box.run(["sh", "-c", script], network=True, cache=True, seconds=1200)
+        code, out = box.run(["sh", "-c", script, "_", home], network=True, cache=True, seconds=1200)
         if code == 0:
             return None
     if "--locked" in out:

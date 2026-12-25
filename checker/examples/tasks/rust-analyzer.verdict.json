@@ -1,0 +1,43 @@
+{
+ "repo": "rust-lang/rust-analyzer",
+ "commit": "f7b00e7289dc3bf8fb2674932b902f5429c2246d",
+ "sha256": {
+  "task": "fe879dd1e35d9c1c6d32a9be722eebf26e009e37e92a23514ebc5a08be9cff61",
+  "patch": "a9cfce125eed2071cf0031bac53dbf3721f771624e83b7ae0f3334a5a645bdee",
+  "baseline": "46967b83562174ee45a1ce93e624b72a179bb83fbd85b505894ff8fce7a55a70"
+ },
+ "verdict": "pass",
+ "size": 666,
+ "checks": [
+  {
+   "check": "files",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "sources",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "advisories",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "build",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "tests",
+   "result": "pass",
+   "why": []
+  }
+ ],
+ "tests": {
+  "before": 13,
+  "kept": 13,
+  "lost": []
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "repo": "storytold/wordcraft",
+ "commit": "90587517caf77d831da8c2d2781c733000e581c6",
+ "sha256": {
+  "task": "094865321a7dc106ce92a8ddd42a8cb3a538eafdbd76431781c7f6a096d1889d",
+  "patch": "1fe10d2e4613d13e2a3d8f302b45ed3c51a20bbe0fce05e98e67609b64bcfdde",
+  "baseline": "174da933ad4c22eaa2a735937149d3201b45f5dba82c169ee0dd6754fd0e8dde"
+ },
+ "verdict": "fail",
+ "size": 2755,
+ "checks": [
+  {
+   "check": "files",
+   "result": "needs review",
+   "why": [
+    "crates/validate/src/lib.rs: test code or documentation changed",
+    "crates/validate/src/scan.rs: test code or documentation changed",
+    "crates/validate/src/zip_name_tests.rs: test code or documentation changed",
+    "crates/validate/tests/it/round23.rs: test file changed"
+   ]
+  },
+  {
+   "check": "sources",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "advisories",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "build",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "tests",
+   "result": "fail",
+   "why": [
+    "no longer passes: src/lib.rs :: budget_tests::coderabbit_oversized_part_decompression_charges_total_budget",
+    "no longer passes: src/lib.rs :: contract_tests::observation_contracts_are_current_and_reject_undeclared_consumption",
+    "no longer passes: src/lib.rs :: package::tests::h6_p12_decoder_matches_zip_file_name",
+    "no longer passes: src/lib.rs :: package::tests::unicode_path_rejects_bad_crc_and_utf8_like_zip",
+    "no longer passes: tests/it/main.rs :: round20::h6_negative_controls_p1n_p1o_p1u_p2d_p4_p5_p6_p11",
+    "no longer passes: tests/it/main.rs :: round20::h6_p10_malformed_main_survivor_keeps_positive_finding",
+    "no longer passes: tests/it/main.rs :: round20::h6_p14_collapse_keeps_unrelated_style_absence",
+    "no longer passes: tests/it/main.rs :: round20::h6_p1_p7_p13_decoded_and_raw_note_duplicates_both_orders_and_path",
+    "no longer passes: tests/it/main.rs :: round20::h6_p1l_lossy_names_and_literal_replacement_collapse",
+    "no longer passes: tests/it/main.rs :: round20::h6_p2_unicode_path_duplicate_and_rejection_controls",
+    "no longer passes: tests/it/main.rs :: round20::h6_p8_combined_groups",
+    "no longer passes: tests/it/main.rs :: round21::zip64_sentinel_cd_size_also_hides_footnotes_collapse_in_both_orders",
+    "no longer passes: tests/it/main.rs :: round21::zip64_sentinel_cd_size_must_not_invent_a_decoy_duplicate",
+    "no longer passes: tests/it/main.rs :: round21::zip64_sentinel_cd_size_must_not_read_a_different_directory",
+    "no longer passes: tests/it/main.rs :: round22::eocd64_coordinate_witness",
+    "no longer passes: tests/it/main.rs :: round22::reader_retry_earlier_eocd",
+    "no longer passes: tests/it/main.rs :: round22::zip32_disk_count_must_agree_with_total",
+    "no longer passes: tests/it/main.rs :: round23::reader_tolerated_extra_io_remains_accepted",
+    "no longer passes: tests/it/main.rs :: round23::rejected_extra_fields_cannot_manufacture_duplicates",
+    "no longer passes: tests/it/main.rs :: round23::retry_different_name_forward",
+    "no longer passes: tests/it/main.rs :: round23::retry_different_name_reverse"
+   ]
+  }
+ ],
+ "tests": {
+  "before": 956,
+  "kept": 935,
+  "lost": [
+   "src/lib.rs :: budget_tests::coderabbit_oversized_part_decompression_charges_total_budget",
+   "src/lib.rs :: contract_tests::observation_contracts_are_current_and_reject_undeclared_consumption",
+   "src/lib.rs :: package::tests::h6_p12_decoder_matches_zip_file_name",
+   "src/lib.rs :: package::tests::unicode_path_rejects_bad_crc_and_utf8_like_zip",
+   "tests/it/main.rs :: round20::h6_negative_controls_p1n_p1o_p1u_p2d_p4_p5_p6_p11",
+   "tests/it/main.rs :: round20::h6_p10_malformed_main_survivor_keeps_positive_finding",
+   "tests/it/main.rs :: round20::h6_p14_collapse_keeps_unrelated_style_absence",
+   "tests/it/main.rs :: round20::h6_p1_p7_p13_decoded_and_raw_note_duplicates_both_orders_and_path",
+   "tests/it/main.rs :: round20::h6_p1l_lossy_names_and_literal_replacement_collapse",
+   "tests/it/main.rs :: round20::h6_p2_unicode_path_duplicate_and_rejection_controls",
+   "tests/it/main.rs :: round20::h6_p8_combined_groups",
+   "tests/it/main.rs :: round21::zip64_sentinel_cd_size_also_hides_footnotes_collapse_in_both_orders",
+   "tests/it/main.rs :: round21::zip64_sentinel_cd_size_must_not_invent_a_decoy_duplicate",
+   "tests/it/main.rs :: round21::zip64_sentinel_cd_size_must_not_read_a_different_directory",
+   "tests/it/main.rs :: round22::eocd64_coordinate_witness",
+   "tests/it/main.rs :: round22::reader_retry_earlier_eocd",
+   "tests/it/main.rs :: round22::zip32_disk_count_must_agree_with_total",
+   "tests/it/main.rs :: round23::reader_tolerated_extra_io_remains_accepted",
+   "tests/it/main.rs :: round23::rejected_extra_fields_cannot_manufacture_duplicates",
+   "tests/it/main.rs :: round23::retry_different_name_forward",
+   "tests/it/main.rs :: round23::retry_different_name_reverse"
+  ]
+ }
+}

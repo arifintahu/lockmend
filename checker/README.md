@@ -37,8 +37,20 @@ uv run checker/check.py challenge checker/tasks/fnm.json checker/examples/challe
 
 The result is `passes`, `fails`, `unclear`, `does not build` or `refused`. A test is refused when it uses risky calls or a way to see which version it runs on, such as the time, random values, file details, or the address of a function. This is a filter too, not a proof: a test could still reach such information through the project's own functions. A crash or a hang counts as a failure.
 
+## Tasks
+| Task | Project | Vulnerable package | Advisories to remove | Tests that count | Known fix |
+|---|---|---|---|---|---|
+| `fnm` | [Schniz/fnm](https://github.com/Schniz/fnm) | `zip` | 6 | 24 | yes |
+| `rust-analyzer` | [rust-lang/rust-analyzer](https://github.com/rust-lang/rust-analyzer), `xtask` only | `zip` | 6 | 13 | yes |
+| `rustscan` | [bee-san/RustScan](https://github.com/bee-san/RustScan) | `hickory-resolver` | 13 | 208 | yes, but it edits tests |
+| `wordcraft` | [storytold/wordcraft](https://github.com/storytold/wordcraft), `wordcraft-validate` only | `zip` | 6 | 956 | **no** |
+
+**The first three are for practice and demos.** Their fixes are public in [`examples/`](examples), so anyone can copy them. `wordcraft` is open: our best attempt breaks 21 of its tests, and it may not be solvable at all. Real rounds need new tasks without a public fix.
+
+Each task covers only the packages named above. The projects have other advisories that are not part of the task. The patches in [`examples/tasks/`](examples/tasks) follow each project's licence: Apache-2.0 for wordcraft and rust-analyzer (also available under MIT), GPL-3.0 for RustScan.
+
 ## Examples
-All use [fnm](https://github.com/Schniz/fnm) (GPL-3.0; the patches follow its licence), whose `zip` dependency matches 6 advisories. 24 of its tests pass on the original. Another 6 need the internet and do not count.
+All examples in this table use [fnm](https://github.com/Schniz/fnm) (GPL-3.0; the patches follow its licence), whose `zip` dependency matches 6 advisories. 24 of its tests pass on the original. Another 6 need the internet and do not count.
 
 | Patch | What it does | Verdict |
 |---|---|---|
@@ -66,6 +78,6 @@ Each took between a few seconds and three minutes on 5 CPUs, once the dependenci
 - Containers limit memory, CPU, processes, time and output, but not disk. They share the host's kernel, so run this on a machine without keys.
 
 ## Add a task
-Write `tasks/<name>.json` like `tasks/fnm.json`, then run `uv run checker/check.py baseline checker/tasks/<name>.json`. It tests the original twice and saves which tests count.
+A good task has a vulnerable direct dependency, a fixed version on crates.io and tests that run without network. Write `tasks/<name>.json` like `tasks/fnm.json`, then run `uv run checker/check.py baseline checker/tasks/<name>.json`. It tests the original twice and saves which tests count.
 
 Tests: `uvx --python 3.12 pytest checker`.

@@ -1,0 +1,75 @@
+{
+ "passing": [
+  "src/main.rs :: codegen::assists_doc_tests::test",
+  "src/main.rs :: codegen::grammar::test",
+  "src/main.rs :: codegen::parser_inline_tests::test",
+  "src/main.rs :: publish::notes::tests::inline_macro_processing_for_empty_line",
+  "src/main.rs :: publish::notes::tests::inline_macro_processing_for_line_with_no_macro",
+  "src/main.rs :: publish::notes::tests::inline_macro_processing_for_macro_in_line_end",
+  "src/main.rs :: publish::notes::tests::inline_macro_processing_for_macro_in_line_start",
+  "src/main.rs :: publish::notes::tests::inline_macro_processing_for_macro_in_the_middle_of_line",
+  "src/main.rs :: publish::notes::tests::inline_macro_processing_for_several_macros",
+  "src/main.rs :: publish::notes::tests::inline_macro_processing_for_several_macros_without_text_in_between",
+  "src/main.rs :: publish::notes::tests::test_asciidoc_to_markdown_conversion",
+  "src/main.rs :: publish::tests::original_changelog_url_creation",
+  "src/main.rs :: tidy::test"
+ ],
+ "failing": [],
+ "advisories": [
+  [
+   "crossbeam-epoch",
+   "0.9.18",
+   "RUSTSEC-2026-0204"
+  ],
+  [
+   "serde_json",
+   "1.0.150",
+   "RUSTSEC-2026-0649"
+  ],
+  [
+   "serde_json",
+   "1.0.150",
+   "RUSTSEC-2026-0650"
+  ],
+  [
+   "serde_json",
+   "1.0.150",
+   "RUSTSEC-2026-0659"
+  ],
+  [
+   "url",
+   "2.5.8",
+   "RUSTSEC-2026-0592"
+  ],
+  [
+   "zip",
+   "4.6.1",
+   "RUSTSEC-2026-0367"
+  ],
+  [
+   "zip",
+   "4.6.1",
+   "RUSTSEC-2026-0368"
+  ],
+  [
+   "zip",
+   "4.6.1",
+   "RUSTSEC-2026-0369"
+  ],
+  [
+   "zip",
+   "4.6.1",
+   "RUSTSEC-2026-0429"
+  ],
+  [
+   "zip",
+   "4.6.1",
+   "RUSTSEC-2026-0545"
+  ],
+  [
+   "zip",
+   "4.6.1",
+   "RUSTSEC-2026-0548"
+  ]
+ ]
+}

@@ -1,0 +1,23 @@
+{
+  "repo": "bee-san/RustScan",
+  "commit": "ada829c6eb19d9c505f23087cd11d379f8171073",
+  "advisories": [
+    "RUSTSEC-2026-0119",
+    "RUSTSEC-2026-0487",
+    "RUSTSEC-2026-0489",
+    "RUSTSEC-2026-0490",
+    "RUSTSEC-2026-0491",
+    "RUSTSEC-2026-0505",
+    "RUSTSEC-2026-0511",
+    "RUSTSEC-2026-0512",
+    "RUSTSEC-2026-0514",
+    "RUSTSEC-2026-0530",
+    "RUSTSEC-2026-0531",
+    "RUSTSEC-2026-0550",
+    "RUSTSEC-2026-0551"
+  ],
+  "advisory_db": "29d9e4e844651b31bd6068413007e75158cdb6e4",
+  "toolchain": "1.100.1",
+  "test_args": [],
+  "limit_seconds": 1200
+}

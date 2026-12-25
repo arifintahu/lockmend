@@ -1,0 +1,106 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index fb3caf0..adfa2a2 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3018,6 +3018,7 @@ checksum = "743bd48c283afc0388f9b8827b976905fb217ad9e647fae3a379a9283c4def2c"
+ dependencies = [
+  "deranged",
+  "itoa",
++ "js-sys",
+  "libc",
+  "num-conv",
+  "num_threads",
+@@ -3208,6 +3209,12 @@ version = "2.0.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "6af6ae20167a9ece4bcb41af5b80f8a1f1df981f6391189ce00fd257af04126a"
+ 
++[[package]]
++name = "typed-path"
++version = "0.12.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "54ec2755506471f54baf5e4bb5499d8e510cc1caf271270e778a736bd2d7336c"
++
+ [[package]]
+ name = "unarray"
+ version = "0.1.4"
+@@ -3838,16 +3845,17 @@ dependencies = [
+ 
+ [[package]]
+ name = "zip"
+-version = "4.6.1"
++version = "9.0.5"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "caa8cd6af31c3b31c6631b8f483848b91589021b28fffe50adada48d4f4d2ed1"
++checksum = "6e04976da629d3b04204ba8105b396a193af8ad2583b2c79bfb3ab8af580a11e"
+ dependencies = [
+- "arbitrary",
+  "crc32fast",
+  "flate2",
+  "indexmap",
+  "memchr",
++ "nix",
+  "time",
++ "typed-path",
+ ]
+ 
+ [[package]]
+diff --git a/xtask/Cargo.toml b/xtask/Cargo.toml
+index 9d8a195..ce9ec60 100644
+--- a/xtask/Cargo.toml
++++ b/xtask/Cargo.toml
+@@ -13,7 +13,7 @@ write-json = "0.1.4"
+ xshell.workspace = true
+ xflags = "0.3.2"
+ time = { version = "0.3", default-features = false }
+-zip = { version = "4.0", default-features = false, features = ["deflate-flate2", "time"] }
++zip = { version = "=9.0.5", default-features = false, features = ["deflate-flate2", "time"] }
+ stdx.workspace = true
+ proc-macro2 = "1.0.95"
+ quote = "1.0.40"
+diff --git a/xtask/src/dist.rs b/xtask/src/dist.rs
+index 0b8b14c..198a0c6 100644
+--- a/xtask/src/dist.rs
++++ b/xtask/src/dist.rs
+@@ -5,7 +5,7 @@ use std::{
+     io::{self, BufWriter},
+     path::{Path, PathBuf},
+ };
+-use time::OffsetDateTime;
++use time::{OffsetDateTime, PrimitiveDateTime};
+ use xshell::{Cmd, Shell, cmd};
+ use zip::{DateTime, ZipWriter, write::SimpleFileOptions};
+ 
+@@ -170,6 +170,11 @@ fn gzip(src_path: &Path, dest_path: &Path) -> anyhow::Result<()> {
+     Ok(())
+ }
+ 
++fn zip_date_time(path: &Path) -> anyhow::Result<DateTime> {
++    let modified = OffsetDateTime::from(std::fs::metadata(path)?.modified()?);
++    Ok(DateTime::try_from(PrimitiveDateTime::new(modified.date(), modified.time()))?)
++}
++
+ fn zip(src_path: &Path, symbols_path: Option<&PathBuf>, dest_path: &Path) -> anyhow::Result<()> {
+     let file = File::create(dest_path)?;
+     let mut writer = ZipWriter::new(BufWriter::new(file));
+@@ -177,8 +182,7 @@ fn zip(src_path: &Path, symbols_path: Option<&PathBuf>, dest_path: &Path) -> any
+         src_path.file_name().unwrap().to_str().unwrap(),
+         SimpleFileOptions::default()
+             .last_modified_time(
+-                DateTime::try_from(OffsetDateTime::from(std::fs::metadata(src_path)?.modified()?))
+-                    .unwrap(),
++                zip_date_time(src_path)?,
+             )
+             .unix_permissions(0o755)
+             .compression_method(zip::CompressionMethod::Deflated)
+@@ -191,10 +195,7 @@ fn zip(src_path: &Path, symbols_path: Option<&PathBuf>, dest_path: &Path) -> any
+             symbols_path.file_name().unwrap().to_str().unwrap(),
+             SimpleFileOptions::default()
+                 .last_modified_time(
+-                    DateTime::try_from(OffsetDateTime::from(
+-                        std::fs::metadata(src_path)?.modified()?,
+-                    ))
+-                    .unwrap(),
++                    zip_date_time(src_path)?,
+                 )
+                 .compression_method(zip::CompressionMethod::Deflated)
+                 .compression_level(Some(9)),

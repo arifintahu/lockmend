@@ -1,0 +1,19 @@
+{
+  "repo": "rust-lang/rust-analyzer",
+  "commit": "f7b00e7289dc3bf8fb2674932b902f5429c2246d",
+  "advisories": [
+    "RUSTSEC-2026-0367",
+    "RUSTSEC-2026-0368",
+    "RUSTSEC-2026-0369",
+    "RUSTSEC-2026-0429",
+    "RUSTSEC-2026-0545",
+    "RUSTSEC-2026-0548"
+  ],
+  "advisory_db": "29d9e4e844651b31bd6068413007e75158cdb6e4",
+  "toolchain": "1.100.1",
+  "test_args": [
+    "-p",
+    "xtask"
+  ],
+  "limit_seconds": 1200
+}

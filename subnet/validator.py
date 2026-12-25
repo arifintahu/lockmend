@@ -7,6 +7,7 @@ import base64
 import concurrent.futures
 import contextlib
 import dataclasses
+import functools
 import http.client
 import json
 import os
@@ -19,12 +20,11 @@ import threading
 import time
 
 import bittensor as bt
-from chain import LOCAL, MINERS, NETUID, ROUND, URL, address, execute, seal, wallet, window
+from chain import LOCAL, MINERS, NETUID, ROUND, URL, address, execute, seal, task_at, wallet, window
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / "checker"))
 from check import MAX_CHALLENGE, MAX_PATCH, sha
 
-TASK = "fnm"
 CHECKER = pathlib.Path(__file__).parent.parent / "checker"
 CHALLENGE_SECONDS = int(os.environ.get("LOCKMEND_CHALLENGE_SECONDS") or (30 if LOCAL else 600))
 FOLDER = pathlib.Path(os.environ.get("LOCKMEND_ROUND_FOLDER", "/round"))  # results, and patches for a person to read
@@ -119,10 +119,10 @@ def weights(entries, owner):
 # ---------------------------------------------------------------- miners and the checker
 
 
-def ask(me, hotkey, where, path="/patch", limit=MAX_PATCH, seconds=30, **extra):
+def ask(me, hotkey, where, task, path="/patch", limit=MAX_PATCH, seconds=30, **extra):
     """The miner's answer, or None. Never follows redirects; stops at the size and time limits."""
     host, port = where.rsplit(":", 1)
-    body = json.dumps({"task": TASK} | extra).encode()
+    body = json.dumps({"task": task} | extra).encode()
     headers = bt.http_auth.sign(me, method="POST", path=path, body=body, receiver_ss58=hotkey)
     connection, timer = http.client.HTTPConnection(host, int(port), timeout=min(10, seconds)), None
     late = threading.Event()
@@ -151,19 +151,19 @@ def ask(me, hotkey, where, path="/patch", limit=MAX_PATCH, seconds=30, **extra):
         connection.close()
 
 
-def ask_for_test(me, n, patches, end):
+def ask_for_test(me, n, task, patches, end):
     """Show the miner every patch, then keep asking for its test until the challenge period ends."""
     shown = [base64.b64encode(p).decode() for p in patches]
     while time.monotonic() < end:
         patch = shown.pop(0) if shown else None
-        if test := ask(me, n.hotkey, n.axon, "/challenge", MAX_CHALLENGE, patch=patch):
+        if test := ask(me, n.hotkey, n.axon, task, "/challenge", MAX_CHALLENGE, patch=patch):
             return test
         if not shown:
             time.sleep(min(10, max(0, end - time.monotonic())))
     return b""
 
 
-def checker(command, **files):
+def checker(command, task, **files):
     """Run the checker and return its result. It runs project code only in its own closed containers."""
     with tempfile.TemporaryDirectory() as folder:
         paths = {name: pathlib.Path(folder, name) for name in files}
@@ -171,7 +171,7 @@ def checker(command, **files):
             path.write_bytes(files[name])
         out = pathlib.Path(folder, "out.json")
         args = [paths["test"], "--patch", paths["patch"]] if len(paths) == 2 else [*paths.values()]
-        full = [sys.executable, CHECKER / "check.py", command, CHECKER / f"tasks/{TASK}.json", *args, "--out", out]
+        full = [sys.executable, CHECKER / "check.py", command, CHECKER / f"tasks/{task}.json", *args, "--out", out]
         for _ in range(2):  # an error says nothing about the patch, so try once more
             subprocess.run(full, check=False)
             result = json.loads(out.read_text()) if out.exists() else {"verdict": "error", "result": "error"}
@@ -180,9 +180,9 @@ def checker(command, **files):
         return result
 
 
-def run_test(test, patch):
+def run_test(task, test, patch):
     files = {"test": test} if patch is None else {"test": test, "patch": patch}
-    return checker("challenge", **files)["result"]
+    return checker("challenge", task, **files)["result"]
 
 
 # ---------------------------------------------------------------- one round
@@ -199,7 +199,8 @@ def main():
     start, deadline = window(client.block)
     if client.block >= deadline:  # too late for this round
         start, deadline = window(start + ROUND)
-    print(f"round {start}: waiting for sealed patches until block {deadline}")
+    task = task_at(start)
+    print(f"round {start}, task {task}: waiting for sealed patches until block {deadline}")
     wait_for(deadline)
 
     graph = client.subnets.metagraph(NETUID)
@@ -209,7 +210,7 @@ def main():
     pool = concurrent.futures.ThreadPoolExecutor(max(1, len(miners)))  # a slow miner must not hold up the others
 
     def fetch(n):
-        answers = (ask(me, n.hotkey, n.axon) for _ in range(3) if n.axon)
+        answers = (ask(me, n.hotkey, n.axon, task) for _ in range(3) if n.axon)
         return next((a for a in answers if a), b"")
 
     entries = []
@@ -224,7 +225,7 @@ def main():
         print(f"\nminer {e.uid} ({e.name}): {e.verdict} {e.why}")
         if e.verdict == "sealed":
             if (key := sha(e.patch)) not in seen:
-                seen[key] = checker("patch", patch=e.patch)
+                seen[key] = checker("patch", task, patch=e.patch)
             e.verdict, e.size = seen[key]["verdict"], seen[key].get("size")
 
     FOLDER.mkdir(exist_ok=True)
@@ -239,19 +240,19 @@ def main():
     print(f"\nchallenges are open for {CHALLENGE_SECONDS} seconds")
     able = [e for e in entries if e.earns or e.verdict == "needs review"]
     patches, end = list(dict.fromkeys(e.patch for e in able)), time.monotonic() + CHALLENGE_SECONDS
-    tests = pool.map(lambda e: ask_for_test(me, miners[e.uid], patches, end), able)
+    tests = pool.map(lambda e: ask_for_test(me, miners[e.uid], task, patches, end), able)
     for e, test in zip(able, tests, strict=True):
         e.test = test
     time.sleep(max(0, end - time.monotonic()))  # the full period, so that a person can approve patches
     listed = FOLDER / "approved.txt"
     approve(entries, set(listed.read_text().split()) if listed.exists() else set())
-    log = challenge_all(entries, run_test)
+    log = challenge_all(entries, functools.partial(run_test, task))
 
     chosen = weights(entries, owner)
     execute(client, bt.SetWeights(netuid=NETUID, weights=chosen), me)
     best = winner(entries)
     report = [dataclasses.asdict(e) | {"patch": sha(e.patch), "test": e.test.decode(errors="replace")} for e in entries]
-    result = {"task": TASK, "round": start, "winner": best and best.name, "challenges": log, "miners": report}
+    result = {"task": task, "round": start, "winner": best and best.name, "challenges": log, "miners": report}
     (FOLDER / f"round-{start}.json").write_text(json.dumps(result, indent=1) + "\n")
 
     print("\n" + "\n".join(log or ["no challenges"]))

@@ -7,6 +7,7 @@ x-subnet: &subnet
   build: { context: .., dockerfile: subnet/Dockerfile }
   networks: [closed]
   init: true
+  environment: { LOCKMEND_TASKS: "${LOCKMEND_TASKS:-fnm}" }
 
 x-miner: &miner
   <<: *subnet
@@ -25,12 +26,12 @@ services:
     <<: *subnet
     command: python subnet/register.py
     depends_on: { chain: { condition: service_healthy } }
-  honest: { <<: *miner, command: python subnet/miner.py honest checker/examples/honest.diff checker/examples/challenges/log_level.rs }
-  lazy: { <<: *miner, command: python subnet/miner.py lazy checker/examples/bump_only.diff }
-  faker: { <<: *miner, command: python subnet/miner.py faker checker/examples/fake_output.diff }
+  honest: { <<: *miner, command: "python subnet/miner.py honest fnm=checker/examples/honest.diff,checker/examples/challenges/log_level.rs rust-analyzer=checker/examples/tasks/rust-analyzer.diff rustscan=checker/examples/tasks/rustscan.diff" }
+  lazy: { <<: *miner, command: "python subnet/miner.py lazy fnm=checker/examples/bump_only.diff" }
+  faker: { <<: *miner, command: "python subnet/miner.py faker fnm=checker/examples/fake_output.diff" }
   # One cheater with two identities: a small broken patch, and a second miner whose test breaks it.
-  cheater: { <<: *miner, command: python subnet/miner.py cheater checker/examples/small_but_broken.diff }
-  twin: { <<: *miner, command: python subnet/miner.py twin checker/examples/known_miss_untested_case.diff checker/examples/challenges/unzip.rs }
+  cheater: { <<: *miner, command: "python subnet/miner.py cheater fnm=checker/examples/small_but_broken.diff" }
+  twin: { <<: *miner, command: "python subnet/miner.py twin fnm=checker/examples/known_miss_untested_case.diff,checker/examples/challenges/unzip.rs" }
   validator:
     <<: *subnet
     command: python subnet/validator.py

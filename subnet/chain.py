@@ -22,6 +22,8 @@ LOCAL = URL == LOCAL_URL
 # A round starts every ROUND blocks. Miners seal their patches in its first SEAL blocks.
 ROUND = int(os.environ.get("LOCKMEND_ROUND") or (20_000 if LOCAL else 1_800))
 SEAL = int(os.environ.get("LOCKMEND_SEAL") or (300 if LOCAL else 50))
+# Rounds use these tasks in turn, so everyone knows the task from the block number.
+TASKS = tuple((os.environ.get("LOCKMEND_TASKS") or "fnm").split())
 
 if URL not in (LOCAL_URL, "test"):
     raise SystemExit(f"refusing chain {URL}: only the local chain and testnet are allowed")
@@ -48,6 +50,11 @@ def window(block):
     """The round at this block: its first block, and the first block that is too late to seal."""
     start = block // ROUND * ROUND
     return start, start + SEAL
+
+
+def task_at(start):
+    """The task of the round that starts at this block."""
+    return TASKS[start // ROUND % len(TASKS)]
 
 
 def seal(hotkey, patch):

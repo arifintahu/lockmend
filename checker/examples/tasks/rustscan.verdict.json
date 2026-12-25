@@ -1,0 +1,47 @@
+{
+ "repo": "bee-san/RustScan",
+ "commit": "ada829c6eb19d9c505f23087cd11d379f8171073",
+ "sha256": {
+  "task": "8e1fdabfaf68b37ad863d3ae44c5e1f4927dbd76d0e9814b647c330a5871a6b9",
+  "patch": "f897540fbdb142f83ef63bf43f67e3b59f701b0652395f0959b5bd2083e1938a",
+  "baseline": "26ff3e359e5338645e5bedda6b32e6e8b6339d6597762d4180d5d964ac971e85"
+ },
+ "verdict": "needs review",
+ "size": 2565,
+ "checks": [
+  {
+   "check": "files",
+   "result": "needs review",
+   "why": [
+    "src/address.rs: test code or documentation changed"
+   ]
+  },
+  {
+   "check": "sources",
+   "result": "needs review",
+   "why": [
+    "Cargo.toml: hickory-resolver: features or options changed"
+   ]
+  },
+  {
+   "check": "advisories",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "build",
+   "result": "pass",
+   "why": []
+  },
+  {
+   "check": "tests",
+   "result": "pass",
+   "why": []
+  }
+ ],
+ "tests": {
+  "before": 208,
+  "kept": 208,
+  "lost": []
+ }
+}

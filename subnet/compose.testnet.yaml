@@ -11,6 +11,7 @@ x-subnet: &subnet
     LOCKMEND_NETUID: ${LOCKMEND_NETUID:-}
     LOCKMEND_WALLET: lockmend
     LOCKMEND_MINERS: honest faker
+    LOCKMEND_TASKS: ${LOCKMEND_TASKS:-fnm}
     LOCKMEND_ROUND: ${LOCKMEND_ROUND:-}
     LOCKMEND_SEAL: ${LOCKMEND_SEAL:-}
     LOCKMEND_CHALLENGE_SECONDS: ${LOCKMEND_CHALLENGE_SECONDS:-}
@@ -30,11 +31,11 @@ services:
     volumes: ["${LOCKMEND_WALLETS:-~/.bittensor}:/root/.bittensor"]
   honest:
     <<: *miner
-    command: python subnet/miner.py honest checker/examples/honest.diff
+    command: python subnet/miner.py honest fnm=checker/examples/honest.diff rust-analyzer=checker/examples/tasks/rust-analyzer.diff rustscan=checker/examples/tasks/rustscan.diff
     volumes: ["${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/honest:/root/.bittensor/wallets/lockmend/hotkeys/honest:ro", "${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/honestpub.txt:/root/.bittensor/wallets/lockmend/hotkeys/honestpub.txt:ro"]
   faker:
     <<: *miner
-    command: python subnet/miner.py faker checker/examples/fake_output.diff
+    command: python subnet/miner.py faker fnm=checker/examples/fake_output.diff
     volumes: ["${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/faker:/root/.bittensor/wallets/lockmend/hotkeys/faker:ro", "${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/fakerpub.txt:/root/.bittensor/wallets/lockmend/hotkeys/fakerpub.txt:ro"]
   validator:
     <<: *subnet

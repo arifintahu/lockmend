@@ -8,6 +8,7 @@ import sys
 import threading
 import time
 import unittest
+import unittest.mock
 
 import bittensor as bt
 import chain
@@ -45,7 +46,9 @@ def replies(write):
 
 def real_miner(is_open=True):
     is_validator = VALIDATOR.hotkey.ss58_address.__eq__
-    return miner.make_handler(HOTKEY, b"a patch", lambda patch: patch, is_validator, lambda: is_open)
+    return miner.make_handler(
+        HOTKEY, {"fnm": b"a patch"}, lambda task, patch: patch, is_validator, lambda task: is_open
+    )
 
 
 BIG = base64.b64encode(b"x" * 50_000).decode()
@@ -54,42 +57,51 @@ BIG = base64.b64encode(b"x" * 50_000).decode()
 class Miner(unittest.TestCase):
     def test_gives_the_patch_to_a_validator(self):
         with serve(real_miner()) as address:
-            self.assertEqual(validator.ask(VALIDATOR, HOTKEY, address), b"a patch")
+            self.assertEqual(validator.ask(VALIDATOR, HOTKEY, address, "fnm"), b"a patch")
 
     def test_shows_nothing_before_the_deadline(self):
         with serve(real_miner(is_open=False)) as address:
-            self.assertIsNone(validator.ask(VALIDATOR, HOTKEY, address))
-            self.assertIsNone(validator.ask(VALIDATOR, HOTKEY, address, "/challenge", patch="eA=="))
+            self.assertIsNone(validator.ask(VALIDATOR, HOTKEY, address, "fnm"))
+            self.assertIsNone(validator.ask(VALIDATOR, HOTKEY, address, "fnm", "/challenge", patch="eA=="))
 
     def test_answers_a_challenge_request(self):
         with serve(real_miner()) as address:
             self.assertEqual(
-                validator.ask(VALIDATOR, HOTKEY, address, "/challenge", patch=BIG, limit=60_000),
+                validator.ask(VALIDATOR, HOTKEY, address, "fnm", "/challenge", patch=BIG, limit=60_000),
                 b"x" * 50_000,
             )
-            self.assertIsNone(validator.ask(VALIDATOR, HOTKEY, address, "/challenge", patch=BIG, limit=10))
-            self.assertIsNone(validator.ask(STRANGER, HOTKEY, address, "/challenge", patch="eA=="))
+            self.assertIsNone(validator.ask(VALIDATOR, HOTKEY, address, "fnm", "/challenge", patch=BIG, limit=10))
+            self.assertIsNone(validator.ask(STRANGER, HOTKEY, address, "fnm", "/challenge", patch="eA=="))
 
     def test_seals_once_per_round_and_opens_at_the_deadline(self):
-        sent, start = [], chain.ROUND * 5
-        sealer = miner.Sealer(lambda: sent.append(1))
-        self.assertFalse(sealer.is_open(start))
+        start = chain.ROUND * 5
+        sealer = miner.Sealer(lambda task: True)
+        self.assertFalse(sealer.is_open("fnm", start))
         self.assertFalse(sealer.step(start + chain.SEAL))  # too late for this round
         start += chain.ROUND
         self.assertEqual([sealer.step(start), sealer.step(start + 1)], [True, False])
-        self.assertFalse(sealer.is_open(start + chain.SEAL - 1))
-        self.assertTrue(sealer.is_open(start + chain.SEAL))
+        self.assertFalse(sealer.is_open("fnm", start + chain.SEAL - 1))
+        self.assertTrue(sealer.is_open("fnm", start + chain.SEAL))
         sealer.step(start + chain.ROUND)  # sealed again for the next round, so hidden again
-        self.assertFalse(sealer.is_open(start + chain.ROUND + 1))
+        self.assertFalse(sealer.is_open("fnm", start + chain.ROUND + 1))
+
+    def test_shows_only_the_patch_of_this_rounds_task(self):
+        with unittest.mock.patch.object(chain, "TASKS", ("a", "b")):
+            self.assertEqual([chain.task_at(chain.ROUND * i) for i in range(3)], ["a", "b", "a"])
+            sealer, opened = miner.Sealer(lambda task: task == "b"), chain.ROUND + chain.SEAL
+            self.assertFalse(sealer.step(0))  # no patch for task a
+            self.assertFalse(sealer.is_open("a", chain.SEAL))
+            self.assertTrue(sealer.step(chain.ROUND))
+            self.assertEqual([sealer.is_open(t, opened) for t in "ab"], [False, True])
 
     def test_a_failed_seal_is_tried_again_and_shows_nothing(self):
-        def fail():
+        def fail(task):
             raise OSError
 
         sealer = miner.Sealer(fail)
         for _ in range(2):
             self.assertRaises(OSError, sealer.step, chain.ROUND)
-        self.assertFalse(sealer.is_open(chain.ROUND + chain.SEAL))
+        self.assertFalse(sealer.is_open("fnm", chain.ROUND + chain.SEAL))
 
     def test_a_slow_stranger_does_not_block_a_validator(self):
         server = miner.make_server(real_miner(), port=0)
@@ -98,15 +110,17 @@ class Miner(unittest.TestCase):
         self.addCleanup(server.shutdown)
         with socket.create_connection(("127.0.0.1", server.server_port)) as stranger:
             stranger.sendall(b"POST /patch HTTP/1.1\r\nContent-Length: 100\r\n\r\nx")
-            self.assertEqual(validator.ask(VALIDATOR, HOTKEY, f"127.0.0.1:{server.server_port}", seconds=3), b"a patch")
+            self.assertEqual(
+                validator.ask(VALIDATOR, HOTKEY, f"127.0.0.1:{server.server_port}", "fnm", seconds=3), b"a patch"
+            )
 
     def test_refuses_a_stranger(self):
         with serve(real_miner()) as address:
-            self.assertIsNone(validator.ask(STRANGER, HOTKEY, address))
+            self.assertIsNone(validator.ask(STRANGER, HOTKEY, address, "fnm"))
 
     def test_refuses_a_request_signed_for_another_miner(self):
         with serve(real_miner()) as address:
-            self.assertIsNone(validator.ask(VALIDATOR, STRANGER.hotkey.ss58_address, address))
+            self.assertIsNone(validator.ask(VALIDATOR, STRANGER.hotkey.ss58_address, address, "fnm"))
 
     def test_status_codes(self):
         def status(headers, body=b'{"task": "fnm"}'):
@@ -130,7 +144,7 @@ class Miner(unittest.TestCase):
 class Validator(unittest.TestCase):
     def ask(self, write, **limits):
         with serve(replies(write)) as address:
-            return validator.ask(VALIDATOR, HOTKEY, address, **limits)
+            return validator.ask(VALIDATOR, HOTKEY, address, "fnm", **limits)
 
     def test_refuses_a_huge_patch(self):
         def write(h):
@@ -174,7 +188,7 @@ class Validator(unittest.TestCase):
             self.assertIsNone(self.ask(write))
 
     def test_offline_miner(self):
-        self.assertIsNone(validator.ask(VALIDATOR, HOTKEY, "127.0.0.1:1"))
+        self.assertIsNone(validator.ask(VALIDATOR, HOTKEY, "127.0.0.1:1", "fnm"))
 
 
 OWNER = 0

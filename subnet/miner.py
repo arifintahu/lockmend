@@ -1,6 +1,6 @@
-"""Seal one prepared patch on the chain in every round, then serve it to validators after the deadline.
+"""Seal a prepared patch for the round's task on the chain, then serve it to validators after the deadline.
 
-python subnet/miner.py honest checker/examples/honest.diff [my_challenge.rs]
+python subnet/miner.py honest fnm=my_patch.diff,my_test.rs other_task=other.diff    (a test is optional)
 """
 
 import base64
@@ -13,18 +13,17 @@ import threading
 import time
 
 import bittensor as bt
-from chain import NETUID, URL, address, execute, publish_seal, seal, wallet, window
+from chain import NETUID, URL, address, execute, publish_seal, seal, task_at, wallet, window
 
 PORT = 8091
-TASK = "fnm"
 MAX_REQUEST = {"/patch": 10_000, "/challenge": 3_000_000}  # a challenge request holds one other patch
 READ_SECONDS = 20
 
 
-def make_handler(hotkey, patch, challenge, is_validator, is_open):
-    """challenge(patch) sees another miner's patch, or None, and returns a new test, or None.
+def make_handler(hotkey, patches, challenge, is_validator, is_open):
+    """patches holds one patch per task. challenge(task, patch) sees another miner's patch, or None, and returns a new test, or None.
 
-    Nothing is served before is_open().
+    Nothing is served before is_open(task).
     """
 
     class Handler(http.server.BaseHTTPRequestHandler):
@@ -54,14 +53,15 @@ def make_handler(hotkey, patch, challenge, is_validator, is_open):
             if not is_validator(caller.hotkey_ss58):
                 return self.answer(403)
             request = json.loads(body)
-            if request["task"] != TASK:
+            task = request["task"]
+            if task not in patches:
                 return self.answer(404)
-            if not is_open():
+            if not is_open(task):
                 return self.answer(425)  # too early: a patch that leaks before the deadline can be copied
             data = (
-                patch
+                patches[task]
                 if self.path == "/patch"
-                else challenge(base64.b64decode(request["patch"]) if request.get("patch") else None)
+                else challenge(task, base64.b64decode(request["patch"]) if request.get("patch") else None)
             )
             return self.answer(200, data) if data else self.answer(204)
 
@@ -85,27 +85,34 @@ def make_server(handler, port=PORT):
 
 
 class Sealer:
-    """Seals the patch once per round and knows when it may be shown."""
+    """Seals the patch once per round and knows when it may be shown.
+
+    publish(task) returns False if there is no patch for this task.
+    """
 
     def __init__(self, publish):
-        self.publish, self.round, self.deadline = publish, None, None
+        self.publish, self.round, self.deadline, self.task = publish, None, None, None
 
     def step(self, block):
         start, deadline = window(block)
         if start != self.round and block < deadline - 2:  # leave time to get into a block
             self.deadline = None  # the old patch is sealed again, so stop showing it
-            self.publish()
-            self.round, self.deadline = start, deadline
-            return True
+            sealed = self.publish(task_at(start))
+            self.round, self.task = start, task_at(start)
+            self.deadline = deadline if sealed else None
+            return sealed
         return False
 
-    def is_open(self, block):
-        return self.deadline is not None and block >= self.deadline
+    def is_open(self, task, block):
+        return task == self.task and self.deadline is not None and block >= self.deadline
 
 
 def main():
-    name, patch = sys.argv[1], pathlib.Path(sys.argv[2])
-    test = pathlib.Path(sys.argv[3]).read_bytes() if len(sys.argv) > 3 else None
+    name, patches, tests = sys.argv[1], {}, {}
+    for arg in sys.argv[2:]:
+        task, files = arg.split("=", 1)
+        patches[task], *test = (pathlib.Path(f).read_bytes() for f in files.split(","))
+        tests[task] = test[0] if test else None
     me, client, own, lock = wallet(name), bt.Subtensor(URL), address(name), threading.Lock()
 
     def neuron(hotkey):
@@ -123,19 +130,25 @@ def main():
         execute(client, bt.ServeAxon(netuid=NETUID, ip=ip, port=PORT), me)
 
     chain = bt.Subtensor(URL)  # the server runs in another thread and uses the other connection
-    sealer = Sealer(lambda: publish_seal(chain, me, seal(own, patch.read_bytes())))
 
-    def is_open():
+    def publish(task):
+        if task in patches:
+            publish_seal(chain, me, seal(own, patches[task]))
+        return task in patches
+
+    sealer = Sealer(publish)
+
+    def is_open(task):
         with lock:
-            return sealer.is_open(client.block)
+            return sealer.is_open(task, client.block)
 
-    handler = make_handler(own, patch.read_bytes(), lambda other: test, is_validator, is_open)
+    handler = make_handler(own, patches, lambda task, other: tests[task], is_validator, is_open)
     threading.Thread(target=make_server(handler).serve_forever, daemon=True).start()
-    print(f"miner {name} offers {patch.name}")
+    print(f"miner {name} has patches for {', '.join(patches)}")
     while True:
         try:
             if sealer.step(chain.block):
-                print(f"miner {name} sealed its patch, to be shown at block {sealer.deadline}")
+                print(f"miner {name} sealed its patch for {sealer.task}, to be shown at block {sealer.deadline}")
         except (bt.ChainError, OSError) as e:
             print(f"miner {name}: trying again ({e})")
         time.sleep(3)

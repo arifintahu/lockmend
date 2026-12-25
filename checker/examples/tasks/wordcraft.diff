@@ -1,0 +1,258 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 1cf2ba3..c1e7f60 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -291,15 +291,6 @@ version = "1.0.104"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
+ 
+-[[package]]
+-name = "arbitrary"
+-version = "1.5.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "3bc62ac97cc33321f50863d514c3bc38a453947a8f9e781137e47c7401020aed"
+-dependencies = [
+- "derive_arbitrary",
+-]
+-
+ [[package]]
+ name = "arboard"
+ version = "3.7.0"
+@@ -2645,7 +2636,7 @@ dependencies = [
+  "verifysign",
+  "winreg",
+  "winsafe",
+- "zip 9.8.2",
++ "zip",
+ ]
+ 
+ [[package]]
+@@ -2781,7 +2772,7 @@ source = "git+https://github.com/storytold/craft-libs?rev=c09cc994ba803972cbf7ae
+ dependencies = [
+  "flate2",
+  "thiserror 2.0.21",
+- "zip 9.8.2",
++ "zip",
+ ]
+ 
+ [[package]]
+@@ -2917,17 +2908,6 @@ version = "0.5.9"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "9e9de72ce2ad1f90dc62fa25f0f430ef85eb4b0d8fa0be4f30373bc40a21d28e"
+ 
+-[[package]]
+-name = "derive_arbitrary"
+-version = "1.5.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1b034bd7d5f032402a2479444dcc6f74e36a03f31854d41680fb240ef682a1ac"
+-dependencies = [
+- "proc-macro2",
+- "quote",
+- "syn 3.0.6",
+-]
+-
+ [[package]]
+ name = "dify"
+ version = "0.8.0"
+@@ -9239,7 +9219,7 @@ dependencies = [
+  "rayon",
+  "serde",
+  "serde_json",
+- "zip 3.0.0",
++ "zip",
+ ]
+ 
+ [[package]]
+@@ -9697,20 +9677,6 @@ dependencies = [
+  "syn 3.0.6",
+ ]
+ 
+-[[package]]
+-name = "zip"
+-version = "3.0.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "12598812502ed0105f607f941c386f43d441e00148fce9dec3ca5ffb0bde9308"
+-dependencies = [
+- "arbitrary",
+- "crc32fast",
+- "flate2",
+- "indexmap",
+- "memchr",
+- "zopfli",
+-]
+-
+ [[package]]
+ name = "zip"
+ version = "9.8.2"
+@@ -9728,6 +9694,7 @@ dependencies = [
+  "typed-path",
+  "windows-sys 0.61.2",
+  "zeroize",
++ "zopfli",
+ ]
+ 
+ [[package]]
+diff --git a/Cargo.toml b/Cargo.toml
+index d65b9a6..5ae3c85 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -65,7 +65,7 @@ clap_mangen = "0.2"
+ serde = { version = "1", features = ["derive", "rc"] }
+ serde_json = { version = "1", features = ["float_roundtrip"] }
+ quick-xml = "0.41"
+-zip = { version = "3", default-features = false, features = ["deflate"] }
++zip = { version = "9.0.5", default-features = false, features = ["deflate"] }
+ log = "0.4"
+ # All date/time conversion goes through chrono (no hand-rolled calendar code beyond the 400-year range extension; AGENTS.md).
+ chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+diff --git a/crates/validate/src/lib.rs b/crates/validate/src/lib.rs
+index a4f0a42..764417d 100644
+--- a/crates/validate/src/lib.rs
++++ b/crates/validate/src/lib.rs
+@@ -12000,8 +12000,8 @@ mod round5_completeness_tests {
+             let mut entry = input.by_index(i).unwrap();
+             let mut data = Vec::new();
+             entry.read_to_end(&mut data).unwrap();
+-            output.start_file(entry.name(), zip::write::SimpleFileOptions::default()).unwrap();
+-            output.write_all(if entry.name() == target { text.as_bytes() } else { &data }).unwrap();
++            output.start_file(entry.name().unwrap(), zip::write::SimpleFileOptions::default()).unwrap();
++            output.write_all(if entry.name().unwrap() == target { text.as_bytes() } else { &data }).unwrap();
+         }
+         output.finish().unwrap().into_inner()
+     }
+diff --git a/crates/validate/src/package.rs b/crates/validate/src/package.rs
+index bb97b86..bc1b3cc 100644
+--- a/crates/validate/src/package.rs
++++ b/crates/validate/src/package.rs
+@@ -432,7 +432,7 @@ pub(crate) fn load(bytes: &[u8], acc: &mut Acc) -> Option<Package> {
+         // The identity is read before opening: `by_index` holds a mutable borrow of the archive for
+         // the whole match, so the name must be cloned first. Both come from the same table, keyed by
+         // the same index, so the recovered name can never disagree with the entry that failed.
+-        let name = zip.name_for_index(i).map(|n| n.trim_start_matches('/').to_string());
++        let name = zip.name_for_index(i).and_then(Result::ok).map(|n| n.trim_start_matches('/').to_string());
+         let mut f = match zip.by_index(i) {
+             Ok(f) => f,
+             Err(_) => {
+@@ -459,7 +459,15 @@ pub(crate) fn load(bytes: &[u8], acc: &mut Acc) -> Option<Package> {
+                 continue;
+             }
+         };
+-        let name = f.name().trim_start_matches('/').to_string();
++        let name = match f.name() {
++            Ok(n) => n.trim_start_matches('/').to_string(),
++            Err(_) => {
++                acc.note(format!("entry {i} has an undecodable name and was not checked"));
++                acc.set_incomplete();
++                unknown_unreadable = true;
++                continue;
++            }
++        };
+         if f.is_dir() {
+             entries.push(blank_entry(name, true));
+             continue;
+@@ -1105,7 +1113,7 @@ fn reader_accepts_central_record(header: &[u8], extra: &[u8], comment: &[u8], di
+                 aes = true;
+                 method = u16_at(field, 5)?;
+             }
+-            0x5455 => match zip::extra_fields::ExtendedTimestamp::try_from_reader(&mut Cursor::new(extra.get(offset..)?), len) {
++            0x5455 => match zip::extra_fields::ExtendedTimestamp::try_from_reader(&mut Cursor::new(extra.get(offset..)?), len, false) {
+                 Ok(_) => {}
+                 Err(zip::result::ZipError::Io(_)) => break,
+                 Err(_) => return None,
+@@ -1245,7 +1253,7 @@ fn directory_matches_reader(dir: &CentralDirectory, zip: &zip::ZipArchive<Cursor
+     if names.len() != zip.len() {
+         return false;
+     }
+-    (0..zip.len()).all(|i| zip.name_for_index(i).is_some_and(|name| names.remove(name))) && names.is_empty()
++    (0..zip.len()).all(|i| zip.name_for_index(i).is_some_and(|name| name.is_ok_and(|n| names.remove(&*n)))) && names.is_empty()
+ }
+ 
+ /// The raw entry name bytes in the zip central directory, in stored order, including duplicates,
+@@ -2155,8 +2163,8 @@ fn parse_content_types(text: &str, ct: &mut ContentTypes, cap: usize, guard: &mu
+             }
+             Event::GeneralRef(e) => {
+                 walk.pending = None;
+-                let defined = matches!(e.as_ref(), b"lt" | b"gt" | b"amp" | b"apos" | b"quot");
+-                walk.unknown_namespace |= !defined && !e.as_ref().starts_with(b"#");
++                let defined = matches!(&e[..], b"lt" | b"gt" | b"amp" | b"apos" | b"quot");
++                walk.unknown_namespace |= !defined && !e.starts_with(b"#");
+             }
+             // Any CDATA section (including whitespace-only) is explicit character data and disqualifies.
+             Event::CData(_) | Event::Decl(_) => walk.pending = None,
+@@ -2319,8 +2327,8 @@ fn parse_opc_children(
+                 inventory_complete &= if depth == 0 { crate::scan::is_whitespace(&e) } else { !e.windows(3).any(|bytes| bytes == b"]]>") };
+             }
+             Event::GeneralRef(e) => {
+-                let defined = matches!(e.as_ref(), b"lt" | b"gt" | b"amp" | b"apos" | b"quot");
+-                unknown_namespace |= !defined && !e.as_ref().starts_with(b"#");
++                let defined = matches!(&e[..], b"lt" | b"gt" | b"amp" | b"apos" | b"quot");
++                unknown_namespace |= !defined && !e.starts_with(b"#");
+                 inventory_complete &= depth > 0 && (defined || e.resolve_char_ref().is_ok_and(|c| c.is_some_and(craft_xml::is_xml_char)));
+             }
+             Event::CData(_) => inventory_complete &= depth > 0,
+diff --git a/crates/validate/src/scan.rs b/crates/validate/src/scan.rs
+index a5674cc..091d839 100644
+--- a/crates/validate/src/scan.rs
++++ b/crates/validate/src/scan.rs
+@@ -5177,7 +5177,7 @@ fn misplaced_markup_problem(ev: &Event<'_>, event: usize, outside_root: bool) ->
+ 
+ /// Check whether the text event consists entirely of XML whitespace characters.
+ pub(crate) fn is_whitespace(e: &quick_xml::events::BytesText) -> bool {
+-    e.as_ref().iter().all(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r'))
++    e.iter().all(|b| matches!(b, b' ' | b'\t' | b'\n' | b'\r'))
+ }
+ 
+ enum GeneralRefOutcome {
+diff --git a/crates/validate/src/zip_name_tests.rs b/crates/validate/src/zip_name_tests.rs
+index 568bc4f..eae9482 100644
+--- a/crates/validate/src/zip_name_tests.rs
++++ b/crates/validate/src/zip_name_tests.rs
+@@ -23,7 +23,7 @@ fn h6_p12_decoder_matches_zip_file_name() {
+         let bytes = build(std::slice::from_ref(&record));
+         let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).unwrap();
+         let file = archive.by_index(0).unwrap();
+-        assert_eq!(decode_zip_name(&record.name, record.flags & 0x800 != 0, &record.extra).unwrap(), file.name());
++        assert_eq!(decode_zip_name(&record.name, record.flags & 0x800 != 0, &record.extra).unwrap(), file.name().unwrap());
+     }
+     assert_eq!(name_crc32(b"123456789"), 0xcbf43926);
+ }
+diff --git a/crates/validate/tests/it/round23.rs b/crates/validate/tests/it/round23.rs
+index f665c4b..c5d99fd 100644
+--- a/crates/validate/tests/it/round23.rs
++++ b/crates/validate/tests/it/round23.rs
+@@ -343,7 +343,7 @@ fn retry_case(far: bool, reverse: bool, duplicate: bool) {
+     assert_eq!(a.central_directory_start(), u64::from(start));
+     assert_eq!(a.offset(), 0);
+     assert_eq!(a.len(), 5);
+-    assert_eq!(a.file_names().collect::<std::collections::HashSet<_>>(), recs.iter().map(|r| std::str::from_utf8(&r.name).unwrap()).collect());
++    assert_eq!(a.file_names().map(Result::unwrap).collect::<std::collections::HashSet<_>>(), recs.iter().map(|r| std::str::from_utf8(&r.name).unwrap().into()).collect());
+     println!("reader start={start}, len=5, embedded={embedded}, tail_from={tail_lo}");
+     let r = run(&format!("retry far={far} reverse={reverse} duplicate={duplicate}"), &z);
+     disputed("retry", &r).unwrap();
+@@ -627,7 +627,7 @@ fn stored_nested_zip64_embedded_final_entry_passes() {
+         let mut a = zip::ZipArchive::new(Cursor::new(z_rel.as_slice())).unwrap();
+         assert_eq!(a.len(), 6);
+         assert_eq!(a.offset(), 0);
+-        a.by_name("word/embeddings/pkg.bin").unwrap().data_start() as usize
++        a.by_name("word/embeddings/pkg.bin").unwrap().data_start().unwrap() as usize
+     };
+     assert_clean(&run("stored nested zip64 (inner-relative locator)", &z_rel));
+ 
+@@ -877,7 +877,7 @@ fn reader_tolerated_extra_io_remains_accepted() {
+             let mut a = zip::ZipArchive::new(Cursor::new(z.as_slice())).unwrap();
+             let f = a.by_name("word/footnotes.xml").unwrap();
+             let record = f.central_header_start() as usize;
+-            (record, record + 46 + f.name().len())
++            (record, record + 46 + f.name().unwrap().len())
+         };
+         let mut extra = Vec::new();
+         le16(&mut extra, tag);
+@@ -916,7 +916,7 @@ fn unicode_path_case_collision_fires_from_decoded_names() {
+             let f = a.by_name(raw_name).unwrap();
+             let record = f.central_header_start() as usize;
+             let old_extra_len = u16::from_le_bytes(z[record + 30..record + 32].try_into().unwrap());
+-            (record, record + 46 + f.name().len(), old_extra_len)
++            (record, record + 46 + f.name().unwrap().len(), old_extra_len)
+         };
+         let mut payload = Vec::new();
+         payload.push(1);

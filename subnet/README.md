@@ -44,7 +44,7 @@ The faker can also get `fail`. For a patch that needs review, the validator save
 ### Limits
 - Each miner has one prepared patch and at most one prepared test. None of them writes patches or looks for damage yet.
 - One round, one task, one validator, which also owns the subnet.
-- The same task is used every round, so a patch shown in one round can be copied in the next. Real rounds need a new task each time.
+- The demo uses one task, `fnm`. A round with `rust-analyzer` also worked: honest got 1.00 on 25 Dec 2026. With several tasks in `LOCKMEND_TASKS`, such as `"rust-analyzer rustscan"`, the rounds take them in turn. When a task comes up again, its earlier patches can be copied, so real rounds need new tasks.
 - The lengths of a round, the time to seal and the challenge period are placeholders. Change them with `LOCKMEND_ROUND`, `LOCKMEND_SEAL` (blocks) and `LOCKMEND_CHALLENGE_SECONDS`.
 - Hidden weights (commit-reveal) are switched off, because they need outside randomness and the demo network is closed.
 - Miners do not sign their answers, and the traffic is not encrypted.
