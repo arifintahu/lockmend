@@ -1,0 +1,31 @@
+repo,commit,packages,advisories,automatic_upgrade,kept_by,tests,result,why
+oven-sh/bun,f4d77acea0cafb126149762d7b155707ac7d99ec,quick-xml,2,,,,unusable,the original does not resolve here: error: no matching package named `lol_html` found
+rustdesk/rustdesk,bce0943f6163462ab63eb81922062de2e8664e11,ringbuf,1,,,,unusable,the original does not resolve here: error: failed to load manifest for workspace member `/w/src/libs/scrap`
+rustdesk/rustdesk-server,691a45e851f68fd7144d5936990a7f7eab9278b4,sqlx,1,,,,unusable,the original does not resolve here: error: failed to load manifest for workspace member `/w/src/libs/hbb_common`
+tinyhumansai/openhuman,737e798ed9d649fa8f92b3440480c5ac536cf582,zip,6,,,,unusable,the original does not resolve here: error: patch location `/w/src/vendor/tinystoragedrivers/crates/tinystoragedrivers` does not contain packages matching `tinystoragedrivers`
+vercel/turborepo,445f19dce5af58ea183db33a4cad133b08b53451,webbrowser,1,,,,unusable,the original does not resolve here: error: failed to run `rustc` to learn about target-specific information
+BigPizzaV3/CodexPlusPlus,8e8e14fae42062095097188804d4864ceef29599,zip,6,,,,unusable,the original does not build: error: failed to run custom build command for `sherpa-onnx-sys v1.13.8`
+dmtrKovalenko/fff,3a8d621eaaa938c72724d9b9c280cf9bbb749c0b,rmcp,1,fails: build,,90,task,
+FuelLabs/fuel-core,3db01b573ed49d7a969618073e168b4d2c209b2d,libp2p-gossipsub,1,,,,unusable,"the original does not build: error[E0512]: cannot transmute between types of different sizes, or dependently-sized types; error: could not compile `ethnum` (lib) due to 1 previous error"
+gyroflow/gyroflow,0534e6aa909246e1d36069886085db9811af0dc9,zip,8,,,,unusable,the original does not build: error: failed to run custom build command for `qttypes v0.2.12 (https://github.com/AdrianEddy/qmetaobject-rs.git?rev=ff1e23d#ff1e23dc)`
+horizon-rust/horizon,793815d26dc0b8a3ae973cc762a4af133380e55f,curve25519-dalek,1,still vulnerable,spake2@0.4.0,922,held back,the packages in kept_by still need a vulnerable version
+parcel-bundler/parcel,8965c1fd229f35161f3643998825dfede0ff9678,rquickjs-sys,1,,,,unusable,the original does not build: error: failed to run custom build command for `parcel-plugin-js v0.1.0 (/w/src/crates/plugin-js)`
+reacherhq/check-if-email-exists,f971568195740bf97f44658aa55384f4aff99ad3,hickory-proto hickory-resolver,13,fails: build,,49,task,
+storytold/photocraft,f1707fe6d3c058b392aa10fcef045ddaaa404780,lopdf,1,fails: build,,1696,task,
+typst/typst,172df910adba27499c471d187b2b4461ea109828,zip,8,works,,30,too easy,no patch is needed
+yewstack/yew,ea86ce881f8ed54f9e1a3b33abd301f65875b953,actix-files,1,,,,unusable,no test passes on the original
+zed-industries/zed,61d40031a8a0ff4e5ed3cdecdcdc406c4a4336c5,libsqlite3-sys,1,does not resolve,,21,task,
+block/buzz,091d026fea013d7d579da064528bde2e29afaa00,quick-xml,2,fails: build,,334,task,
+databendlabs/databend,90fccff9b38b60c0d79587bb9c457cabd5b9c8d6,hickory-resolver,1,,,,unusable,the original does not build: error: linking with `clang` failed: exit status: 1; error: linking with `clang` failed: exit status: 1
+diem/diem,fc4714a8ea273b6efe8b13dbce72ea60aad9a16c,tracing-subscriber,1,does not resolve,,103,task,
+espanso/espanso,96b58d38b289b0803029ee0e2f372db5cd05ba81,zip,5,,,,unusable,the original does not build: error: failed to run custom build command for `espanso-modulo v0.1.0 (/w/src/espanso-modulo)`
+lapce/lapce,fb9151b0729002c3ec500fa86bf8b7bdcb2f3d77,wasmtime wasmtime-wasi zip,52,still vulnerable,wasi-common@14.0.4 wiggle@14.0.4,130,held back,the packages in kept_by still need a vulnerable version
+spacedriveapp/spacedrive,d5728ee6b9eb8ee22b767a8e8d79ccb2fb7533ae,cmov quick-xml ring zip,10,,,,unusable,the original does not build: error: could not compile `sd-core` (lib test)
+vosen/ZLUDA,e9959efebdddb5f2646d6a8562d062b84a06921f,libsqlite3-sys zip,9,does not resolve,,4,task,
+CapSoftware/Cap,647184ad3af0d5b72654919869c59cfb705c961d,ringbuf rmcp,3,,,,unusable,the original does not build: error: failed to run custom build command for `alsa-sys v0.3.1`
+fastrepl/anarlog,c07224906b4070bdb66a595e962ebca0e578793e,libsqlite3-sys ringbuf,2,,,,unusable,the original does not build: error: failed to run custom build command for `alsa-sys v0.4.0`
+Nasiko-Labs/nasiko,00e7c47bb608d8c17da31db890967ae604c9d201,zip,6,,,,unusable,Cargo.lock does not match Cargo.toml
+storytold/artcraft,1f3977c6a8d1245c6406e8dc9e2f191b4de5ddd1,sqlx,1,does not resolve,,1302,task,
+BloopAI/vibe-kanban,09576b3e6589abe3ee11d090fc1abd506bc39272,aws-lc-sys rmcp russh,12,does not resolve,codex-app-server-protocol@0.132.0,86,held back,the packages in kept_by still need a vulnerable version
+chroma-core/chroma,de23e66316caa9edbc571427c9d9e617a8abf458,pyo3 rmcp,3,,,,unusable,the original does not build: error: failed to run custom build command for `chroma-types v0.15.0 (/w/src/rust/types)`
+screenpipe/screenpipe,35d8627cb8df0b5b66da27eebf8346a44c9de870,libsqlite3-sys rsa russh,4,,,,unusable,the original does not build: error: failed to run custom build command for `libdbus-sys v0.2.7`

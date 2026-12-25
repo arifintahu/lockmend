@@ -1,0 +1,16 @@
+{
+  "repo": "diem/diem",
+  "commit": "fc4714a8ea273b6efe8b13dbce72ea60aad9a16c",
+  "advisory_db": "29d9e4e844651b31bd6068413007e75158cdb6e4",
+  "toolchain": "1.100.1",
+  "advisories": [
+    "RUSTSEC-2025-0055"
+  ],
+  "test_args": [
+    "-p",
+    "diem-logger",
+    "-p",
+    "test-generation"
+  ],
+  "limit_seconds": 1200
+}

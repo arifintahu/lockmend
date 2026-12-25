@@ -1,0 +1,14 @@
+{
+  "repo": "storytold/photocraft",
+  "commit": "f1707fe6d3c058b392aa10fcef045ddaaa404780",
+  "advisory_db": "29d9e4e844651b31bd6068413007e75158cdb6e4",
+  "toolchain": "1.100.1",
+  "advisories": [
+    "RUSTSEC-2026-0187"
+  ],
+  "test_args": [
+    "-p",
+    "photocraft-io"
+  ],
+  "limit_seconds": 1200
+}

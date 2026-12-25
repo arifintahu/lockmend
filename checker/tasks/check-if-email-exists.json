@@ -1,0 +1,26 @@
+{
+  "repo": "reacherhq/check-if-email-exists",
+  "commit": "f971568195740bf97f44658aa55384f4aff99ad3",
+  "advisory_db": "29d9e4e844651b31bd6068413007e75158cdb6e4",
+  "toolchain": "1.100.1",
+  "advisories": [
+    "RUSTSEC-2026-0119",
+    "RUSTSEC-2026-0487",
+    "RUSTSEC-2026-0489",
+    "RUSTSEC-2026-0490",
+    "RUSTSEC-2026-0491",
+    "RUSTSEC-2026-0505",
+    "RUSTSEC-2026-0511",
+    "RUSTSEC-2026-0512",
+    "RUSTSEC-2026-0514",
+    "RUSTSEC-2026-0530",
+    "RUSTSEC-2026-0531",
+    "RUSTSEC-2026-0550",
+    "RUSTSEC-2026-0551"
+  ],
+  "test_args": [
+    "-p",
+    "check-if-email-exists"
+  ],
+  "limit_seconds": 1200
+}

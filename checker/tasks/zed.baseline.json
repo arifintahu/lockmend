@@ -1,0 +1,153 @@
+{
+ "passing": [
+  "src/lib.rs :: connection::test::backup_works",
+  "src/lib.rs :: connection::test::bool_round_trips",
+  "src/lib.rs :: connection::test::multi_step_statement_works",
+  "src/lib.rs :: connection::test::named_memory_connections_do_not_create_literal_backing_files",
+  "src/lib.rs :: connection::test::string_round_trips",
+  "src/lib.rs :: connection::test::test_alter_table_syntax",
+  "src/lib.rs :: connection::test::tuple_round_trips",
+  "src/lib.rs :: migrations::test::changed_migration_fails",
+  "src/lib.rs :: migrations::test::migrations_dont_rerun",
+  "src/lib.rs :: migrations::test::migrations_from_newer_version",
+  "src/lib.rs :: migrations::test::non_additive_migrations",
+  "src/lib.rs :: migrations::test::test_create_alter_drop",
+  "src/lib.rs :: migrations::test::test_migration_setup_works",
+  "src/lib.rs :: migrations::test::test_migrations_are_added_to_table",
+  "src/lib.rs :: savepoint::tests::test_nested_savepoints",
+  "src/lib.rs :: statement::test::binding_multiple_statements_with_parameter_gaps",
+  "src/lib.rs :: statement::test::blob_round_trips",
+  "src/lib.rs :: statement::test::maybe_returns_options",
+  "src/lib.rs :: statement::test::statement_is_reset_when_callback_panics",
+  "src/lib.rs :: thread_safe_connection::test::connection_initialize_query_retries_transient_schema_lock",
+  "src/lib.rs :: thread_safe_connection::test::many_initialize_and_migrate_queries_at_once"
+ ],
+ "failing": [],
+ "advisories": [
+  [
+   "ammonia",
+   "4.1.8",
+   "RUSTSEC-2026-0533"
+  ],
+  [
+   "h2",
+   "0.3.27",
+   "RUSTSEC-2026-0258"
+  ],
+  [
+   "libsqlite3-sys",
+   "0.30.1",
+   "RUSTSEC-2026-0459"
+  ],
+  [
+   "quick-xml",
+   "0.30.0",
+   "RUSTSEC-2026-0194"
+  ],
+  [
+   "quick-xml",
+   "0.30.0",
+   "RUSTSEC-2026-0195"
+  ],
+  [
+   "quick-xml",
+   "0.37.5",
+   "RUSTSEC-2026-0194"
+  ],
+  [
+   "quick-xml",
+   "0.37.5",
+   "RUSTSEC-2026-0195"
+  ],
+  [
+   "quick-xml",
+   "0.39.3",
+   "RUSTSEC-2026-0194"
+  ],
+  [
+   "quick-xml",
+   "0.39.3",
+   "RUSTSEC-2026-0195"
+  ],
+  [
+   "quinn-proto",
+   "0.11.18",
+   "RUSTSEC-2026-0523"
+  ],
+  [
+   "quinn-proto",
+   "0.11.18",
+   "RUSTSEC-2026-0524"
+  ],
+  [
+   "quinn-udp",
+   "0.5.14",
+   "RUSTSEC-2026-0538"
+  ],
+  [
+   "rsa",
+   "0.9.10",
+   "RUSTSEC-2023-0071"
+  ],
+  [
+   "serde_json",
+   "1.0.154",
+   "RUSTSEC-2026-0649"
+  ],
+  [
+   "serde_json",
+   "1.0.154",
+   "RUSTSEC-2026-0650"
+  ],
+  [
+   "serde_json",
+   "1.0.154",
+   "RUSTSEC-2026-0659"
+  ],
+  [
+   "wasmtime",
+   "48.0.11",
+   "RUSTSEC-2026-0691"
+  ],
+  [
+   "wasmtime",
+   "48.0.11",
+   "RUSTSEC-2026-0692"
+  ],
+  [
+   "wasmtime",
+   "48.0.11",
+   "RUSTSEC-2026-0693"
+  ],
+  [
+   "wasmtime-wasi",
+   "48.0.7",
+   "RUSTSEC-2026-0420"
+  ],
+  [
+   "wasmtime-wasi",
+   "48.0.7",
+   "RUSTSEC-2026-0587"
+  ],
+  [
+   "zstd",
+   "0.13.3",
+   "RUSTSEC-2026-0391"
+  ],
+  [
+   "zstd-safe",
+   "7.3.0",
+   "RUSTSEC-2026-0398"
+  ],
+  [
+   "zstd-safe",
+   "7.3.0",
+   "RUSTSEC-2026-0403"
+  ],
+  [
+   "zstd-sys",
+   "2.0.16+zstd.1.5.7",
+   "RUSTSEC-2026-0410"
+  ]
+ ]
+}

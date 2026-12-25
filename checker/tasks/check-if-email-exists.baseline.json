@@ -1,0 +1,223 @@
+{
+ "passing": [
+  "doc check_if_email_exists :: core/src/lib.rs -",
+  "src/lib.rs :: misc::tests::test_check_misc",
+  "src/lib.rs :: mx::tests::hotmail_b2b_detection",
+  "src/lib.rs :: mx::tests::hotmail_b2c_detection",
+  "src/lib.rs :: mx::tests::non_microsoft_hosts",
+  "src/lib.rs :: mx::tests::null_mx_detection",
+  "src/lib.rs :: mx::tests::proofpoint_detection_is_case_insensitive",
+  "src/lib.rs :: rules::tests::should_skip_catch_all",
+  "src/lib.rs :: smtp::connect::tests::catch_all_421_is_returned_when_server_keeps_socket_open",
+  "src/lib.rs :: smtp::connect::tests::catch_all_421_is_returned_without_sending_real_rcpt",
+  "src/lib.rs :: smtp::connect::tests::catch_all_421_survives_failed_retry",
+  "src/lib.rs :: smtp::connect::tests::connect_to_any_addr_fails_on_empty_addrs",
+  "src/lib.rs :: smtp::connect::tests::connect_to_any_addr_fails_when_all_unreachable",
+  "src/lib.rs :: smtp::connect::tests::connect_to_any_addr_falls_back_to_next_address",
+  "src/lib.rs :: smtp::connect::tests::connect_to_socks5_proxy_requests_target_domain",
+  "src/lib.rs :: smtp::connect::tests::failed_reconnect_keeps_original_error",
+  "src/lib.rs :: smtp::connect::tests::reconnect_returns_server_reply",
+  "src/lib.rs :: smtp::connect::tests::too_many_recipients_is_returned_when_reconnect_fails",
+  "src/lib.rs :: smtp::connect::tests::too_many_recipients_reconnects_for_real_rcpt",
+  "src/lib.rs :: smtp::outlook::microsoft365::tests::test_onedrive_url",
+  "src/lib.rs :: smtp::parser::tests::test_is_err_ip_blacklisted",
+  "src/lib.rs :: smtp::parser::tests::test_is_err_too_many_recipients",
+  "src/lib.rs :: smtp::parser::tests::test_is_full_inbox",
+  "src/lib.rs :: smtp::parser::tests::test_is_greylisted",
+  "src/lib.rs :: smtp::parser::tests::test_is_invalid",
+  "src/lib.rs :: smtp::parser::tests::test_is_invalid_comcast",
+  "src/lib.rs :: smtp::parser::tests::test_is_invalid_comcast_controls",
+  "src/lib.rs :: smtp::verif_method::tests::test_get_proxy",
+  "src/lib.rs :: smtp::verif_method::tests::test_validate_proxies",
+  "src/lib.rs :: smtp::yahoo::api::tests::available_username",
+  "src/lib.rs :: smtp::yahoo::api::tests::challenge_redirect_is_an_error",
+  "src/lib.rs :: smtp::yahoo::api::tests::cookie_header_requires_session_cookie",
+  "src/lib.rs :: smtp::yahoo::api::tests::existing_username",
+  "src/lib.rs :: smtp::yahoo::api::tests::hidden_input_missing",
+  "src/lib.rs :: smtp::yahoo::api::tests::hidden_input_name_before_value",
+  "src/lib.rs :: smtp::yahoo::api::tests::hidden_input_value_before_name",
+  "src/lib.rs :: smtp::yahoo::api::tests::rule_violation_is_inconclusive",
+  "src/lib.rs :: syntax::normalize::tests::test_gmail",
+  "src/lib.rs :: syntax::normalize::tests::test_gmail_idempotent",
+  "src/lib.rs :: syntax::normalize::tests::test_gmail_removes_periods",
+  "src/lib.rs :: syntax::normalize::tests::test_gmail_removes_subaddress",
+  "src/lib.rs :: syntax::normalize::tests::test_gmail_uses_gmail_com",
+  "src/lib.rs :: syntax::tests::should_return_invalid_for_invalid_email",
+  "src/lib.rs :: syntax::tests::should_return_invalid_for_invalid_email_with_at",
+  "src/lib.rs :: syntax::tests::should_suggest_a_correct_mail_if_similar",
+  "src/lib.rs :: syntax::tests::should_work_for_valid_email",
+  "src/lib.rs :: util::input_output::tests::should_deserialize_without_reacher_version",
+  "src/lib.rs :: util::input_output::tests::should_serialize_correctly",
+  "src/lib.rs :: util::input_output::tests::should_serialize_reacher_version"
+ ],
+ "failing": [
+  "src/lib.rs :: smtp::tests::should_timeout"
+ ],
+ "advisories": [
+  [
+   "bytes",
+   "1.9.0",
+   "RUSTSEC-2026-0007"
+  ],
+  [
+   "cookie",
+   "0.16.2",
+   "RUSTSEC-2026-0594"
+  ],
+  [
+   "cookie",
+   "0.18.1",
+   "RUSTSEC-2026-0594"
+  ],
+  [
+   "h2",
+   "0.3.26",
+   "RUSTSEC-2026-0258"
+  ],
+  [
+   "hickory-proto",
+   "0.24.4",
+   "RUSTSEC-2026-0119"
+  ],
+  [
+   "hickory-proto",
+   "0.24.4",
+   "RUSTSEC-2026-0487"
+  ],
+  [
+   "hickory-proto",
+   "0.24.4",
+   "RUSTSEC-2026-0489"
+  ],
+  [
+   "hickory-proto",
+   "0.24.4",
+   "RUSTSEC-2026-0490"
+  ],
+  [
+   "hickory-proto",
+   "0.24.4",
+   "RUSTSEC-2026-0491"
+  ],
+  [
+   "hickory-proto",
+   "0.24.4",
+   "RUSTSEC-2026-0505"
+  ],
+  [
+   "hickory-proto",
+   "0.24.4",
+   "RUSTSEC-2026-0511"
+  ],
+  [
+   "hickory-proto",
+   "0.24.4",
+   "RUSTSEC-2026-0512"
+  ],
+  [
+   "hickory-proto",
+   "0.24.4",
+   "RUSTSEC-2026-0530"
+  ],
+  [
+   "hickory-proto",
+   "0.24.4",
+   "RUSTSEC-2026-0531"
+  ],
+  [
+   "hickory-proto",
+   "0.24.4",
+   "RUSTSEC-2026-0550"
+  ],
+  [
+   "hickory-proto",
+   "0.24.4",
+   "RUSTSEC-2026-0551"
+  ],
+  [
+   "hickory-resolver",
+   "0.24.4",
+   "RUSTSEC-2026-0514"
+  ],
+  [
+   "libsqlite3-sys",
+   "0.30.1",
+   "RUSTSEC-2026-0459"
+  ],
+  [
+   "quinn-udp",
+   "0.5.9",
+   "RUSTSEC-2026-0538"
+  ],
+  [
+   "ring",
+   "0.17.8",
+   "RUSTSEC-2025-0009"
+  ],
+  [
+   "rsa",
+   "0.9.7",
+   "RUSTSEC-2023-0071"
+  ],
+  [
+   "rustls",
+   "0.23.45",
+   "RUSTSEC-2026-0346"
+  ],
+  [
+   "rustls",
+   "0.23.45",
+   "RUSTSEC-2026-0347"
+  ],
+  [
+   "rustls",
+   "0.23.45",
+   "RUSTSEC-2026-0348"
+  ],
+  [
+   "rustls",
+   "0.23.45",
+   "RUSTSEC-2026-0349"
+  ],
+  [
+   "rustls-webpki",
+   "0.103.15",
+   "RUSTSEC-2026-0382"
+  ],
+  [
+   "serde_json",
+   "1.0.133",
+   "RUSTSEC-2026-0649"
+  ],
+  [
+   "serde_json",
+   "1.0.133",
+   "RUSTSEC-2026-0650"
+  ],
+  [
+   "serde_json",
+   "1.0.133",
+   "RUSTSEC-2026-0659"
+  ],
+  [
+   "time",
+   "0.3.37",
+   "RUSTSEC-2026-0009"
+  ],
+  [
+   "tracing-subscriber",
+   "0.3.19",
+   "RUSTSEC-2025-0055"
+  ],
+  [
+   "url",
+   "2.5.4",
+   "RUSTSEC-2026-0592"
+  ],
+  [
+   "webpki-roots",
+   "0.26.7",
+   "RUSTSEC-2026-0381"
+  ]
+ ]
+}

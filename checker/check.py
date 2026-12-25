@@ -411,7 +411,8 @@ def make_baseline(task):
             raise Infra(f"the original does not match {sorted(missing)}")
         code, out = cargo_test(box, "--no-run")
         if code != 0:
-            raise Infra(f"the original does not build: {out[-300:]}")
+            errors = re.findall(r"^error.*", out, re.MULTILINE)[:2] or [out[-300:]]
+            raise Infra(f"the original does not build{' in time' if code is None else ''}: {'; '.join(errors)}")
         outputs = [cargo_test(box, "--no-fail-fast")[1] for _ in range(2)]
     finally:
         box.close()

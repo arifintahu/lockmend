@@ -1,0 +1,290 @@
+{
+ "passing": [
+  "doc diem_logger :: crates/diem-logger/src/kv.rs - kv",
+  "doc diem_logger :: crates/diem-logger/src/lib.rs -",
+  "doc diem_logger :: crates/diem-logger/src/security.rs - security",
+  "src/lib.rs :: diem_logger::tests::basic",
+  "src/lib.rs :: filter::tests::filter_beginning_longest_match",
+  "src/lib.rs :: filter::tests::filter_info",
+  "src/lib.rs :: filter::tests::match_beginning",
+  "src/lib.rs :: filter::tests::match_beginning_longest_match",
+  "src/lib.rs :: filter::tests::match_default",
+  "src/lib.rs :: filter::tests::match_full_path",
+  "src/lib.rs :: filter::tests::no_match",
+  "src/lib.rs :: filter::tests::parse_default",
+  "src/lib.rs :: filter::tests::parse_empty_level",
+  "src/lib.rs :: filter::tests::parse_global",
+  "src/lib.rs :: filter::tests::parse_invalid_crate",
+  "src/lib.rs :: filter::tests::parse_invalid_level",
+  "src/lib.rs :: filter::tests::parse_string_level",
+  "src/lib.rs :: filter::tests::parse_valid",
+  "src/lib.rs :: filter::tests::zero_level",
+  "src/lib.rs :: sample::tests::always",
+  "src/lib.rs :: sample::tests::frequency",
+  "src/lib.rs :: sample::tests::macro_expansion",
+  "src/lib.rs :: sample::tests::threaded",
+  "tests/boolean_instructions.rs :: bytecode_and",
+  "tests/boolean_instructions.rs :: bytecode_not",
+  "tests/boolean_instructions.rs :: bytecode_or",
+  "tests/call_graph.rs :: call_graph_call_call_into_graph_depth",
+  "tests/call_graph.rs :: call_graph_call_graph_depth",
+  "tests/call_graph.rs :: call_graph_no_self_call_recursive",
+  "tests/call_graph.rs :: call_graph_simple_recursive_call",
+  "tests/call_graph.rs :: call_graph_transitive_recursive_call",
+  "tests/comparison_instructions.rs :: bytecode_comparison_integers",
+  "tests/comparison_instructions.rs :: bytecode_eq_bool",
+  "tests/comparison_instructions.rs :: bytecode_neq_bool",
+  "tests/comparison_instructions.rs :: bytecode_neq_u64",
+  "tests/control_flow_instructions.rs :: bytecode_call",
+  "tests/control_flow_instructions.rs :: bytecode_call_function_signature_not_satisfied",
+  "tests/control_flow_instructions.rs :: bytecode_call_return_not_pushed",
+  "tests/derive.rs :: attrs",
+  "tests/derive.rs :: error_trait_object",
+  "tests/derive.rs :: generic",
+  "tests/derive.rs :: lifetime",
+  "tests/derive.rs :: simple",
+  "tests/generic_instructions.rs :: unify_no_subst",
+  "tests/generic_instructions.rs :: unify_ty_param_empty_subst1",
+  "tests/generic_instructions.rs :: unify_ty_param_empty_subst2",
+  "tests/generic_instructions.rs :: unify_ty_param_empty_subst3",
+  "tests/generic_instructions.rs :: unify_ty_param_empty_subst4",
+  "tests/generic_instructions.rs :: unify_ty_params_infinite",
+  "tests/integer_instructions.rs :: bytecode_bin_ops",
+  "tests/integer_instructions.rs :: bytecode_casting_ops",
+  "tests/integer_instructions.rs :: bytecode_shl_shr",
+  "tests/load_instructions.rs :: bytecode_ldconst",
+  "tests/load_instructions.rs :: bytecode_ldfalse",
+  "tests/load_instructions.rs :: bytecode_ldtrue",
+  "tests/load_instructions.rs :: bytecode_ldu64",
+  "tests/local_instructions.rs :: bytecode_copyloc",
+  "tests/local_instructions.rs :: bytecode_copyloc_local_unavailable",
+  "tests/local_instructions.rs :: bytecode_copyloc_no_local",
+  "tests/local_instructions.rs :: bytecode_immborrowloc",
+  "tests/local_instructions.rs :: bytecode_immborrowloc_no_local",
+  "tests/local_instructions.rs :: bytecode_moveloc",
+  "tests/local_instructions.rs :: bytecode_moveloc_local_unavailable",
+  "tests/local_instructions.rs :: bytecode_moveloc_no_local",
+  "tests/local_instructions.rs :: bytecode_mutborrowloc",
+  "tests/local_instructions.rs :: bytecode_mutborrowloc_no_local",
+  "tests/logger.rs :: verify_end_to_end",
+  "tests/logger_custom_format.rs :: test_custom_formatter",
+  "tests/reference_instructions.rs :: bytecode_feezeref",
+  "tests/reference_instructions.rs :: bytecode_feezeref_already_immutable",
+  "tests/reference_instructions.rs :: bytecode_feezeref_no_ref",
+  "tests/reference_instructions.rs :: bytecode_readref",
+  "tests/reference_instructions.rs :: bytecode_readref_no_ref",
+  "tests/reference_instructions.rs :: bytecode_readref_wrong_dereference",
+  "tests/reference_instructions.rs :: bytecode_writeref",
+  "tests/reference_instructions.rs :: bytecode_writeref_stack_len_mismatch",
+  "tests/reference_instructions.rs :: bytecode_writeref_type_mismatch",
+  "tests/remote.rs :: remote_end_to_end",
+  "tests/special_instructions.rs :: bytecode_createaccount",
+  "tests/special_instructions.rs :: bytecode_pop",
+  "tests/struct_instructions.rs :: bytecode_borrowglobal",
+  "tests/struct_instructions.rs :: bytecode_borrowglobal_no_address_on_stack",
+  "tests/struct_instructions.rs :: bytecode_borrowglobal_struct_is_not_resource",
+  "tests/struct_instructions.rs :: bytecode_exists",
+  "tests/struct_instructions.rs :: bytecode_exists_no_address_on_stack",
+  "tests/struct_instructions.rs :: bytecode_exists_struct_is_not_resource",
+  "tests/struct_instructions.rs :: bytecode_immborrowfield",
+  "tests/struct_instructions.rs :: bytecode_immborrowfield_ref_is_mutable",
+  "tests/struct_instructions.rs :: bytecode_immborrowfield_stack_has_no_reference",
+  "tests/struct_instructions.rs :: bytecode_movefrom",
+  "tests/struct_instructions.rs :: bytecode_movefrom_no_address_on_stack",
+  "tests/struct_instructions.rs :: bytecode_movefrom_struct_is_not_resource",
+  "tests/struct_instructions.rs :: bytecode_moveto",
+  "tests/struct_instructions.rs :: bytecode_moveto_no_struct_on_stack",
+  "tests/struct_instructions.rs :: bytecode_moveto_struct_is_not_resource",
+  "tests/struct_instructions.rs :: bytecode_mutborrowfield",
+  "tests/struct_instructions.rs :: bytecode_mutborrowfield_ref_is_immutable",
+  "tests/struct_instructions.rs :: bytecode_mutborrowfield_stack_has_no_reference",
+  "tests/struct_instructions.rs :: bytecode_pack",
+  "tests/struct_instructions.rs :: bytecode_pack_signature_not_satisfied",
+  "tests/struct_instructions.rs :: bytecode_unpack",
+  "tests/struct_instructions.rs :: bytecode_unpack_signature_not_satisfied",
+  "tests/tracing_translation_tests.rs :: verify_tracing_kvs"
+ ],
+ "failing": [],
+ "advisories": [
+  [
+   "bytes",
+   "1.4.0",
+   "RUSTSEC-2026-0007"
+  ],
+  [
+   "crossbeam-epoch",
+   "0.9.14",
+   "RUSTSEC-2026-0204"
+  ],
+  [
+   "h2",
+   "0.3.19",
+   "RUSTSEC-2024-0003"
+  ],
+  [
+   "h2",
+   "0.3.19",
+   "RUSTSEC-2024-0332"
+  ],
+  [
+   "h2",
+   "0.3.19",
+   "RUSTSEC-2026-0258"
+  ],
+  [
+   "idna",
+   "0.3.0",
+   "RUSTSEC-2024-0421"
+  ],
+  [
+   "libz-sys",
+   "1.1.8",
+   "RUSTSEC-2026-0418"
+  ],
+  [
+   "mio",
+   "0.8.6",
+   "RUSTSEC-2024-0019"
+  ],
+  [
+   "openssl",
+   "0.10.54",
+   "RUSTSEC-2023-0044"
+  ],
+  [
+   "openssl",
+   "0.10.54",
+   "RUSTSEC-2024-0357"
+  ],
+  [
+   "openssl",
+   "0.10.54",
+   "RUSTSEC-2025-0004"
+  ],
+  [
+   "openssl",
+   "0.10.54",
+   "RUSTSEC-2025-0022"
+  ],
+  [
+   "openssl",
+   "0.10.54",
+   "RUSTSEC-2026-0463"
+  ],
+  [
+   "openssl",
+   "0.10.54",
+   "RUSTSEC-2026-0473"
+  ],
+  [
+   "openssl",
+   "0.10.54",
+   "RUSTSEC-2026-0474"
+  ],
+  [
+   "openssl",
+   "0.10.54",
+   "RUSTSEC-2026-0475"
+  ],
+  [
+   "openssl",
+   "0.10.54",
+   "RUSTSEC-2026-0476"
+  ],
+  [
+   "openssl",
+   "0.10.54",
+   "RUSTSEC-2026-0477"
+  ],
+  [
+   "openssl",
+   "0.10.54",
+   "RUSTSEC-2026-0478"
+  ],
+  [
+   "openssl",
+   "0.10.54",
+   "RUSTSEC-2026-0479"
+  ],
+  [
+   "quick-xml",
+   "0.22.0",
+   "RUSTSEC-2026-0194"
+  ],
+  [
+   "quick-xml",
+   "0.22.0",
+   "RUSTSEC-2026-0195"
+  ],
+  [
+   "ring",
+   "0.16.20",
+   "RUSTSEC-2025-0009"
+  ],
+  [
+   "rkyv",
+   "0.7.40",
+   "RUSTSEC-2026-0001"
+  ],
+  [
+   "rkyv",
+   "0.7.40",
+   "RUSTSEC-2026-0235"
+  ],
+  [
+   "rustls",
+   "0.20.8",
+   "RUSTSEC-2024-0336"
+  ],
+  [
+   "rustls",
+   "0.20.8",
+   "RUSTSEC-2026-0349"
+  ],
+  [
+   "serde_json",
+   "1.0.94",
+   "RUSTSEC-2026-0650"
+  ],
+  [
+   "shlex",
+   "0.1.1",
+   "RUSTSEC-2024-0006"
+  ],
+  [
+   "shlex",
+   "1.1.0",
+   "RUSTSEC-2024-0006"
+  ],
+  [
+   "time",
+   "0.1.45",
+   "RUSTSEC-2020-0071"
+  ],
+  [
+   "tracing-subscriber",
+   "0.2.25",
+   "RUSTSEC-2025-0055"
+  ],
+  [
+   "tungstenite",
+   "0.13.0",
+   "RUSTSEC-2023-0065"
+  ],
+  [
+   "tungstenite",
+   "0.17.3",
+   "RUSTSEC-2023-0065"
+  ],
+  [
+   "url",
+   "2.3.1",
+   "RUSTSEC-2026-0592"
+  ],
+  [
+   "webpki",
+   "0.22.0",
+   "RUSTSEC-2023-0052"
+  ]
+ ]
+}

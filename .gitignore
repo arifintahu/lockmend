@@ -11,3 +11,4 @@ research/full-run/logs/
 checker/examples/**/*.log
 tmp/
 subnet/round/
+finder/work/

@@ -44,8 +44,16 @@ The result is `passes`, `fails`, `unclear`, `does not build` or `refused`. A tes
 | `rust-analyzer` | [rust-lang/rust-analyzer](https://github.com/rust-lang/rust-analyzer), `xtask` only | `zip` | 6 | 13 | yes |
 | `rustscan` | [bee-san/RustScan](https://github.com/bee-san/RustScan) | `hickory-resolver` | 13 | 208 | yes, but it edits tests |
 | `wordcraft` | [storytold/wordcraft](https://github.com/storytold/wordcraft), `wordcraft-validate` only | `zip` | 6 | 956 | **no** |
+| `photocraft` | [storytold/photocraft](https://github.com/storytold/photocraft), `photocraft-io` only | `lopdf` | 1 | 1,696 | **no** |
+| `artcraft` | [storytold/artcraft](https://github.com/storytold/artcraft), 3 packages | `sqlx` | 1 | 1,302 | **no** |
+| `buzz` | [block/buzz](https://github.com/block/buzz), 2 packages | `quick-xml` | 2 | 334 | **no** |
+| `diem` | [diem/diem](https://github.com/diem/diem), 2 packages | `tracing-subscriber` | 1 | 103 | **no** |
+| `fff` | [dmtrKovalenko/fff](https://github.com/dmtrKovalenko/fff), `fff-mcp` only | `rmcp` | 1 | 90 | **no** |
+| `check-if-email-exists` | [reacherhq/check-if-email-exists](https://github.com/reacherhq/check-if-email-exists), 1 package | `hickory-proto`, `hickory-resolver` | 13 | 49 | **no** |
+| `zed` | [zed-industries/zed](https://github.com/zed-industries/zed), `sqlez` only | `libsqlite3-sys` | 1 | 21 | **no** |
+| `zluda` | [vosen/ZLUDA](https://github.com/vosen/ZLUDA), 2 packages | `libsqlite3-sys`, `zip` | 9 | 4 | **no** |
 
-**The first three are for practice and demos.** Their fixes are public in [`examples/`](examples), so anyone can copy them. `wordcraft` is open: our best attempt breaks 21 of its tests, and it may not be solvable at all. Real rounds need new tasks without a public fix.
+**The first three are for practice and demos.** Their fixes are public in [`examples/`](examples), so anyone can copy them. `wordcraft` is open: our best attempt breaks 21 of its tests, and it may not be solvable at all. The last eight come from the [task finder](../finder/README.md). An automatic upgrade does not solve them, and we have not tried to solve them ourselves. `zluda` has only 4 tests, so they protect little.
 
 Each task covers only the packages named above. The projects have other advisories that are not part of the task. The patches in [`examples/tasks/`](examples/tasks) follow each project's licence: Apache-2.0 for wordcraft and rust-analyzer (also available under MIT), GPL-3.0 for RustScan.
 

@@ -1,0 +1,14 @@
+{
+  "repo": "zed-industries/zed",
+  "commit": "61d40031a8a0ff4e5ed3cdecdcdc406c4a4336c5",
+  "advisory_db": "29d9e4e844651b31bd6068413007e75158cdb6e4",
+  "toolchain": "1.100.1",
+  "advisories": [
+    "RUSTSEC-2026-0459"
+  ],
+  "test_args": [
+    "-p",
+    "sqlez"
+  ],
+  "limit_seconds": 1200
+}

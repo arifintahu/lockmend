@@ -1,0 +1,24 @@
+{
+  "repo": "vosen/ZLUDA",
+  "commit": "e9959efebdddb5f2646d6a8562d062b84a06921f",
+  "advisory_db": "29d9e4e844651b31bd6068413007e75158cdb6e4",
+  "toolchain": "1.100.1",
+  "advisories": [
+    "RUSTSEC-2026-0367",
+    "RUSTSEC-2026-0368",
+    "RUSTSEC-2026-0369",
+    "RUSTSEC-2026-0429",
+    "RUSTSEC-2026-0459",
+    "RUSTSEC-2026-0545",
+    "RUSTSEC-2026-0546",
+    "RUSTSEC-2026-0547",
+    "RUSTSEC-2026-0548"
+  ],
+  "test_args": [
+    "-p",
+    "xtask",
+    "-p",
+    "zluda_cache"
+  ],
+  "limit_seconds": 1200
+}

@@ -1,0 +1,18 @@
+{
+  "repo": "storytold/artcraft",
+  "commit": "1f3977c6a8d1245c6406e8dc9e2f191b4de5ddd1",
+  "advisory_db": "29d9e4e844651b31bd6068413007e75158cdb6e4",
+  "toolchain": "1.100.1",
+  "advisories": [
+    "RUSTSEC-2024-0363"
+  ],
+  "test_args": [
+    "-p",
+    "enums",
+    "-p",
+    "sqlite_tasks",
+    "-p",
+    "tokens"
+  ],
+  "limit_seconds": 1200
+}
