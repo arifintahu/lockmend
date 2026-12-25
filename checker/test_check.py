@@ -43,6 +43,68 @@ def sources(new_toml=TOML, new_lock=LOCK):
     return "fail" if fail else "needs review" if review else "pass"
 
 
+GOOD = "// file: src/a.rs\nuse super::*;\n#[test]\nfn t() { assert_eq!(f(), 1); }\n"
+
+
+def test_challenge_names_its_file():
+    assert check.read_challenge(GOOD.encode()) == ("src/a.rs", None)
+    assert check.read_challenge((GOOD + "// one line of a file").encode())[1] is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "fn t() {}",  # no file
+        GOOD.replace("src/a.rs", "../a.rs"),
+        GOOD.replace("src/a.rs", "/w/a.rs"),
+        GOOD.replace("src/a.rs", ".cargo/a.rs"),
+        GOOD.replace("src/a.rs", "build.rs"),
+        GOOD.replace("src/a.rs", "Cargo.toml"),
+        GOOD.replace("src/a.rs", "src/$(id).rs"),
+        GOOD.replace("#[test]\n", ""),
+        GOOD + 'const X: &str = include_str!("../Cargo.lock");',
+        GOOD + "fn x() { std::fs::read(1); }",
+        GOOD + 'const X: Option<&str> = option_env!("A");',
+        GOOD + "fn x() { std::time::Instant::now(); }",
+        GOOD + "fn x() -> &'static str { file!() }",
+        GOOD + "fn x() -> usize { std::mem::size_of::<u8>() }",
+        GOOD + "#[cfg(feature)] fn x() {}",
+        GOOD + 'fn x() { std::path::Path::new("Cargo.toml").metadata(); }',
+        GOOD + "fn x() -> usize { super::f as usize }",
+        GOOD + "fn x() { let p: fn() -> u8 = super::f; }",
+        GOOD + 'fn x() { format!("{:p}", &1); }',
+        GOOD + "fn x() { chrono::Utc::now(); }",
+        GOOD + "fn x() { std::hash::RandomState::new(); }",
+        GOOD + "fn x() { std::collections::HashSet::from([1, 2]); }",
+        GOOD + "x" * 20_000,
+        GOOD + "\0",
+    ],
+)
+def test_challenge_that_looks_beyond_the_code_is_refused(text):
+    assert check.read_challenge(text.encode())[1]
+
+
+RAN = "     Running unittests src/main.rs (x)\ntest a::challenge_1::t ... {}\ntest result: x. {} passed; {} failed\n"
+OK, BAD = (0, RAN.format("ok", 1, 0)), (101, RAN.format("FAILED", 0, 1))
+CRASH, EMPTY = (101, "error: test failed (signal: 6, SIGABRT)"), (0, "test result: ok. 0 passed; 0 failed")
+
+
+@pytest.mark.parametrize(
+    ("runs", "result"),
+    [
+        ([OK, OK], "passes"),
+        ([BAD, BAD], "fails"),
+        ([CRASH, CRASH], "fails"),
+        ([(None, ""), (None, "")], "fails"),
+        ([OK, BAD], "unclear"),
+        ([EMPTY, EMPTY], "unclear"),
+        ([EMPTY, BAD], "unclear"),
+    ],
+)
+def test_challenge_result(runs, result):
+    assert check.challenge_result(runs, "challenge_1") == result
+
+
 def test_plain_source_change_passes():
     assert files(change("src/a.rs", CODE, CODE.replace("{ 1 }", "{ 2 - 1 }"))) == "pass"
 

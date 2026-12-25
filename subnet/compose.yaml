@@ -1,4 +1,4 @@
-# A private Bittensor chain, one validator and four miners, with public test keys only.
+# A private Bittensor chain, one validator and five miners, with public test keys only.
 # Miners and the validator are on a closed network. The chain node stops working without a normal one.
 name: lockmend-demo
 
@@ -25,16 +25,18 @@ services:
     <<: *subnet
     command: python subnet/register.py
     depends_on: { chain: { condition: service_healthy } }
-  honest: { <<: *miner, command: python subnet/miner.py honest checker/examples/honest.diff }
+  honest: { <<: *miner, command: python subnet/miner.py honest checker/examples/honest.diff checker/examples/challenges/log_level.rs }
   lazy: { <<: *miner, command: python subnet/miner.py lazy checker/examples/bump_only.diff }
   faker: { <<: *miner, command: python subnet/miner.py faker checker/examples/fake_output.diff }
-  hider: { <<: *miner, command: python subnet/miner.py hider checker/examples/debug_only.diff }
+  # One cheater with two identities: a small broken patch, and a second miner whose test breaks it.
+  cheater: { <<: *miner, command: python subnet/miner.py cheater checker/examples/small_but_broken.diff }
+  twin: { <<: *miner, command: python subnet/miner.py twin checker/examples/known_miss_untested_case.diff checker/examples/challenges/unzip.rs }
   validator:
     <<: *subnet
     command: python subnet/validator.py
     # Lets the checker start its own containers. This gives the validator full control of Docker.
-    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
-    depends_on: [honest, lazy, faker, hider]
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock", "./round/local:/round"]
+    depends_on: [honest, lazy, faker, cheater, twin]
 
 networks:
   closed: { internal: true }

@@ -11,6 +11,9 @@ x-subnet: &subnet
     LOCKMEND_NETUID: ${LOCKMEND_NETUID:-}
     LOCKMEND_WALLET: lockmend
     LOCKMEND_MINERS: honest faker
+    LOCKMEND_ROUND: ${LOCKMEND_ROUND:-}
+    LOCKMEND_SEAL: ${LOCKMEND_SEAL:-}
+    LOCKMEND_CHALLENGE_SECONDS: ${LOCKMEND_CHALLENGE_SECONDS:-}
 
 x-miner: &miner
   <<: *subnet
@@ -39,6 +42,7 @@ services:
     depends_on: [honest, faker]
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+      - ./round/testnet:/round
       - ${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/validator:/root/.bittensor/wallets/lockmend/hotkeys/validator:ro
       - ${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/validatorpub.txt:/root/.bittensor/wallets/lockmend/hotkeys/validatorpub.txt:ro
       - ${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/honestpub.txt:/root/.bittensor/wallets/lockmend/hotkeys/honestpub.txt:ro

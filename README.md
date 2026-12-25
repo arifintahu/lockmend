@@ -4,7 +4,7 @@ A Bittensor subnet for tested security patches. Miners submit patches that remov
 
 **Demo video (103 seconds):** https://youtu.be/rzIOs2B79FA
 
-**Status:** early. The [daily collector](collector/README.md), a [patch checker prototype](checker/README.md) and a [subnet demo on a private local chain](subnet/README.md) work. The checker cannot see damage that the project's tests do not cover. The subnet is live on Bittensor **testnet as NetUID 774**, with [one validator and two miners, all ours](subnet/README.md#testnet). There is no mainnet subnet. The [reward design](docs/reward-design.md) is decided but not built.
+**Status:** early. The [daily collector](collector/README.md), a [patch checker prototype](checker/README.md) and a [subnet demo on a private local chain](subnet/README.md) work. The checker cannot see damage that the project's tests do not cover. The subnet is live on Bittensor **testnet as NetUID 774**, with [one validator and two miners, all ours](subnet/README.md#testnet). There is no mainnet subnet. The [reward design](docs/reward-design.md), with sealed patches and challenges, runs on the local chain but not on testnet yet.
 
 Of 108 popular Rust projects with known vulnerabilities, 66 (61%) still had at least one of them after `cargo update`. This counts vulnerable versions in dependency files. It does not show that a project can be attacked. The method, data and limits are in [research/gate1](research/gate1/README.md).
 

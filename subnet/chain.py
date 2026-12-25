@@ -4,6 +4,7 @@ By default: the private local chain and public test keys. compose.testnet.yaml s
 Mainnet is refused.
 """
 
+import hashlib
 import os
 import time
 import types
@@ -16,8 +17,11 @@ LOCAL_URL = "ws://chain:9944"  # the chain container in compose.yaml
 URL = os.environ.get("LOCKMEND_CHAIN", LOCAL_URL)
 NETUID = int(os.environ.get("LOCKMEND_NETUID") or (2 if URL == LOCAL_URL else 0))  # a new local chain has 0 and 1
 WALLET = os.environ.get("LOCKMEND_WALLET")
-MINERS = tuple(os.environ.get("LOCKMEND_MINERS", "honest lazy faker hider").split())
+MINERS = tuple(os.environ.get("LOCKMEND_MINERS", "honest lazy faker cheater twin").split())
 LOCAL = URL == LOCAL_URL
+# A round starts every ROUND blocks. Miners seal their patches in its first SEAL blocks.
+ROUND = int(os.environ.get("LOCKMEND_ROUND") or (20_000 if LOCAL else 1_800))
+SEAL = int(os.environ.get("LOCKMEND_SEAL") or (300 if LOCAL else 50))
 
 if URL not in (LOCAL_URL, "test"):
     raise SystemExit(f"refusing chain {URL}: only the local chain and testnet are allowed")
@@ -38,6 +42,27 @@ def wallet(name):
 def address(name):
     """A hotkey's public address. Does not need its private key file."""
     return public_view(wallet(name), "hotkey").ss58_address
+
+
+def window(block):
+    """The round at this block: its first block, and the first block that is too late to seal."""
+    start = block // ROUND * ROUND
+    return start, start + SEAL
+
+
+def seal(hotkey, patch):
+    """What a miner puts on the chain. It includes the miner's address, so a copied seal is worthless."""
+    return hashlib.sha256(hotkey.encode() + b"\n" + patch).hexdigest()
+
+
+def publish_seal(client, signer, value):
+    """The hotkey signs this itself and needs no TAO."""
+    info = {"fields": [{"Sha256": bytes.fromhex(value)}]}
+    call = bt.calls.Commitments.set_commitment(NETUID, info)
+    unsigned = client.prepare_call(call, address=signer.hotkey.ss58_address)
+    result = client.submit_signature(unsigned, signer.hotkey.sign(unsigned.payload), wait_for_finalization=False)
+    if not result.success:
+        raise bt.ChainError(result.message)
 
 
 def execute(client, intent, signer):

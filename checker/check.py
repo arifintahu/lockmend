@@ -6,6 +6,7 @@
 uv run checker/check.py baseline checker/tasks/fnm.json
 uv run checker/check.py patch checker/tasks/fnm.json my.diff --out verdict.json
 uv run checker/check.py patch checker/tasks/fnm.json my.diff --expect verdict.json
+uv run checker/check.py challenge checker/tasks/fnm.json my_test.rs --patch my.diff
 
 All code from the project, its dependencies and the patch runs only inside containers.
 """
@@ -47,7 +48,12 @@ for meta, path in zip(raw[0::2], raw[1::2]):
     changes.append(dict(path=path, status=status, old_mode=old_mode, new_mode=new_mode, old=show("HEAD:" + path), new=show(":" + path)))
 files = git("ls-files", "-z").stdout.decode(errors="replace").split("\0")
 manifests = {f: show("HEAD:" + f) for f in files if f.split("/")[-1] == "Cargo.toml"}
-print(json.dumps(dict(changes=changes, manifests=manifests, old_lock=show("HEAD:Cargo.lock"), new_lock=show(":Cargo.lock"))))
+# Characters on added and removed lines, without spaces and without Cargo.lock.
+new, old = "\x01", "\x02"
+diff = git("diff", "--cached", "--no-renames", "--no-ext-diff", "--text", "-U0", "--output-indicator-new=" + new,
+           "--output-indicator-old=" + old, "--", ".", ":(exclude,glob)**/Cargo.lock").stdout.decode(errors="replace")
+size = sum(len("".join(line[1:].split())) for line in diff.split("\n") if line[:1] in (new, old))
+print(json.dumps(dict(size=size, changes=changes, manifests=manifests, old_lock=show("HEAD:Cargo.lock"), new_lock=show(":Cargo.lock"))))
 """
 
 
@@ -240,6 +246,47 @@ def check_tests(baseline, results):
     return fail, {"before": len(passing), "kept": len(passing & ok), "lost": lost}
 
 
+# ---------------------------------------------------------------- challenges: a new test that shows hidden damage
+
+MAX_CHALLENGE = 10_000
+# On top of RISKY and SWITCHES: ways to notice which version is tested instead of what the code does.
+BANNED = re.compile(
+    r"\b(?:option_env|file|line|column|module_path)\s*!"
+    r"|\b(?:time|Instant|SystemTime|now|elapsed|net|rand|RandomState|HashMap|HashSet|static|type_name\w*|type_id|TypeId"
+    r"|size_of\w*|align_of\w*|Location|track_caller|mod|\w*metadata|read_dir|modified)\b"
+    r"|\bas\s+usize\b|\*\s*const\b|\bfn\s*\(|:#?p\}"  # addresses of functions and data
+)
+
+
+def read_challenge(data):
+    """The file that gets the test, and why the test is refused (or None)."""
+    text = data.decode(errors="replace")
+    head, _, body = text.partition("\n")
+    m = re.fullmatch(r"// file: ((?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.rs)\s*", head)
+    if not m or m[1].split("/")[-1] == "build.rs":
+        return None, "the first line must be: // file: path/to/file.rs"
+    if len(data) > MAX_CHALLENGE or not body.isprintable() and re.search(r"[^\x09\x0a\x0d\x20-\x7e]", body):
+        return m[1], "too long, or not plain text"
+    if "#[test]" not in body:
+        return m[1], "it has no #[test]"
+    if found := RISKY.search(body) or SWITCHES.search(body) or BANNED.search(body):
+        return m[1], f"it may not use {found[0].strip()}"
+    return m[1], None
+
+
+def challenge_result(runs, module):
+    """'passes' or 'fails' if every run agrees. Code that crashes or hangs in the test fails it."""
+
+    def one(code, out):
+        found = [r for name, r in parse_tests(out).items() if module in name]
+        if code == 0:
+            return "passes" if found and set(found) == {"ok"} and not check_totals(out) else "unclear"
+        return "fails"
+
+    results = {one(*run) for run in runs}
+    return results.pop() if len(results) == 1 else "unclear"
+
+
 # ---------------------------------------------------------------- sandbox
 
 
@@ -376,7 +423,7 @@ def make_baseline(task):
 
 
 def check_patch(task, baseline, patch, log):
-    checks, tests, start = [], None, time.time()
+    checks, tests, size, start = [], None, None, time.time()
 
     def done(name, fail, review=()):
         result = "fail" if fail else "needs review" if review else "pass"
@@ -385,7 +432,7 @@ def check_patch(task, baseline, patch, log):
         return not fail
 
     def steps():
-        nonlocal tests
+        nonlocal tests, size
         if len(patch) > MAX_PATCH:
             return done("files", ["the patch is over 2 MB"])
         clone(box)
@@ -395,6 +442,7 @@ def check_patch(task, baseline, patch, log):
         got = json.loads(out)
         if "error" in got:
             return done("files", [f"does not apply: {got['error']}"])
+        size = got["size"]
         if not done("files", *check_files(got["changes"], build_scripts(got["manifests"]))):
             return False
         fail, review = check_sources(got["changes"], got["old_lock"], got["new_lock"])
@@ -431,7 +479,41 @@ def check_patch(task, baseline, patch, log):
         checks.append({"check": "setup", "result": "error", "why": [str(e)]})
     finally:
         box.close()
-    return {"verdict": verdict, "checks": checks, "tests": tests}
+    return {"verdict": verdict, "size": size, "checks": checks, "tests": tests}
+
+
+def run_challenge(task, challenge, patch=None):
+    """Run a challenge on the original, or on a patch that already passed the checks."""
+    path, why = read_challenge(challenge)
+    if why:
+        return {"result": "refused", "why": why}
+    module = f"challenge_{uuid.uuid4().hex}"  # a patch that knows the name could clash with it on purpose
+    box = Box(task)
+    try:
+        clone(box)
+        if patch is not None:
+            code, out = box.run(["git", "apply", "--index", "-"], stdin=patch)
+            if code != 0:
+                return {"result": "unclear", "why": "the patch does not apply"}
+        if why := fetch(box):
+            return {"result": "unclear", "why": why}
+        # The test goes into its own file, so it cannot change the code around it.
+        script = (
+            '[ -f "$1" ] && [ ! -L "$1" ] || exit 9; cat > "$(dirname "$1")/$2.rs"; '
+            'printf "\\n#[cfg(test)]\\n#[path = \\"%s.rs\\"]\\nmod %s;\\n" "$2" "$2" >> "$1"'
+        )
+        code, out = box.run(["sh", "-c", script, "_", path, module], stdin=challenge)
+        if code == 9:
+            return {"result": "unclear", "why": f"{path} does not exist"}
+        if code != 0:
+            raise Infra(f"could not add the test: {out[-300:]}")
+        code, out = cargo_test(box, "--no-run")
+        if code != 0:
+            return {"result": "does not build", "why": "; ".join(re.findall(r"^error.*", out, re.MULTILINE)[:2])}
+        runs = [cargo_test(box, "--no-fail-fast", module) for _ in range(2)]
+        return {"result": challenge_result(runs, module), "why": ""}
+    finally:
+        box.close()
 
 
 def sha(data):
@@ -448,12 +530,23 @@ def main():
     one.add_argument("patch", type=pathlib.Path)
     one.add_argument("--out", type=pathlib.Path, help="write the verdict here")
     one.add_argument("--expect", type=pathlib.Path, help="compare with an earlier verdict")
+    new = sub.add_parser("challenge", help="run a new test on the original, or on a patch")
+    new.add_argument("task", type=pathlib.Path)
+    new.add_argument("test", type=pathlib.Path)
+    new.add_argument("--patch", type=pathlib.Path)
+    new.add_argument("--out", type=pathlib.Path, help="write the result here")
     a = ap.parse_args()
     task, saved = json.loads(a.task.read_text()), a.task.with_suffix(".baseline.json")
     if a.command == "baseline":
         result = make_baseline(task)
         saved.write_text(json.dumps(result, indent=1) + "\n", newline="\n")
         print(f"{len(result['passing'])} tests pass twice, {len(result['failing'])} do not: {saved}")
+        return 0
+    if a.command == "challenge":
+        result = run_challenge(task, a.test.read_bytes(), a.patch and a.patch.read_bytes())
+        print(f"{a.patch or 'original'}: {result['result']} {result['why']}")
+        if a.out:
+            a.out.write_text(json.dumps(result, indent=1) + "\n", newline="\n")
         return 0
     baseline, patch = json.loads(saved.read_text()), a.patch.read_bytes()
     with open(a.patch.with_suffix(".log"), "w", encoding="utf-8") as log:

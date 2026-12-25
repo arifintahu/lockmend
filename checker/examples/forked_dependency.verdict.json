@@ -7,6 +7,7 @@
   "baseline": "694bb6eb645730200945636c79a4bb4736c086d9bebcefe7a9d822e48372a74d"
  },
  "verdict": "fail",
+ "size": 53,
  "checks": [
   {
    "check": "files",
