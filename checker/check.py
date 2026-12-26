@@ -28,6 +28,7 @@ import uuid
 IMAGE = "lockmend-checker"
 CACHE = "lockmend-crates"  # volume with downloaded crates; mounted only while fetching, when no project code runs
 CRATES_IO = "registry+https://github.com/rust-lang/crates.io-index"
+CACHED_PROJECTS = 5  # keep the downloads of this many projects, about 1.5 GB each
 MAX_OUTPUT = 50_000_000  # bytes per step
 MAX_PATCH = 2_000_000
 EXIT = {"pass": 0, "fail": 1, "needs review": 2, "error": 3}
@@ -54,6 +55,15 @@ diff = git("diff", "--cached", "--no-renames", "--no-ext-diff", "--text", "-U0",
            "--output-indicator-old=" + old, "--", ".", ":(exclude,glob)**/Cargo.lock").stdout.decode(errors="replace")
 size = sum(len("".join(line[1:].split())) for line in diff.split("\n") if line[:1] in (new, old))
 print(json.dumps(dict(size=size, changes=changes, manifests=manifests, old_lock=show("HEAD:Cargo.lock"), new_lock=show(":Cargo.lock"))))
+"""
+
+# Runs in the container: marks the project folder $1 as just used and deletes all but the $2 last used ones.
+# A folder is renamed first, so another check never copies a half-deleted one: it fails, and fetch tries again.
+PRUNE = r"""
+set -e
+mkdir -p "$1" && touch "$1" && cd "$(dirname "$1")"
+ls -dt -- *__* | tail -n +$(($2 + 1)) | while read -r old; do mv -T "$old" "$(mktemp -d old.XXXXXX)"; done
+rm -rf old.*
 """
 
 
@@ -462,6 +472,7 @@ def fetch(box):
     if 'source = "git+' in box.run(["cat", "Cargo.lock"])[1]:  # the original already takes packages from git
         script += ' && cp -r "$1/git" /w/cargo/'
     for _ in range(2):
+        box.run(["sh", "-c", PRUNE, "_", home, str(CACHED_PROJECTS)], cache=True, cwd="/w")
         code, out = box.run(["sh", "-c", script, "_", home], network=True, cache=True, seconds=1200)
         if code == 0:
             return None

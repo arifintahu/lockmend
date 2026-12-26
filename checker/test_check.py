@@ -402,6 +402,15 @@ def test_sandbox_stops_endless_and_flooding_commands(box):
     assert box.run(["yes"], cwd="/w", seconds=60)[0] is None
 
 
+def test_cache_keeps_the_last_used_projects(box):
+    setup = "mkdir -p c/registry && for i in 1 2 3 4; do mkdir c/a__$i && echo x > c/a__$i/f && touch -d 2026-01-0$i c/a__$i; done"
+    assert box.run(["sh", "-c", setup], cwd="/w")[0] == 0
+    for home in ("/w/c/a__1", "/w/c/a__new"):  # one that is already there, and a new one
+        assert box.run(["sh", "-c", check.PRUNE, "_", home, "3"], cwd="/w") == (0, "")
+    assert box.run(["ls", "c"], cwd="/w")[1].split() == ["a__1", "a__4", "a__new", "registry"]
+    assert box.run(["cat", "c/a__1/f"], cwd="/w")[1] == "x\n"
+
+
 def test_sandbox_has_no_network_or_root(box):
     assert box.run(["getent", "hosts", "github.com"], cwd="/w")[0] != 0
     assert box.run(["id", "-u"], cwd="/w")[1].strip() == "1000"
