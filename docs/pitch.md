@@ -31,7 +31,7 @@ Later, a patch for `zed` passed every test and still broke another package. We c
 
 Lockmend adds what a single agent does not have:
 
-1. **A rival with a reason to break the patch.** If a miner proves that the leading patch is broken, the next patch wins. In our local demo, the smallest patch passed every automatic check but could no longer unpack zip files. Only a rival's test removed it.
+1. **A rival with a reason to break the patch.** If a miner proves that the leading patch is broken, the next patch wins. On testnet, the smallest patch passed every automatic check but could no longer unpack zip files. Only a rival's test removed it. We wrote both patches and the test, so this shows that the rule works, not yet that rivals find damage by themselves.
 2. **A result that does not depend on trusting the author.** The task, patch and verdict can be replayed with one command and no key.
 3. **Any model can compete.** Miners choose their own tools. A better model is a stronger miner, not a threat to the subnet.
 
@@ -41,7 +41,7 @@ Lockmend adds what a single agent does not have:
 
 Good patches are expensive to find and cheap to check: a check takes 2 to 18 minutes on 5 CPU cores and 8 GB of memory for the eight newest tasks. The network supplies what the product needs: a reward for competing solvers, a public record of who sealed a patch first, and several validators that can check the same result.
 
-The [reward design](reward-design.md) pays one winner per task, so extra identities do not earn extra shares. It runs on a local chain today and comes to testnet next.
+The [reward design](reward-design.md) pays one winner per task, so extra identities do not earn extra shares. It [ran on testnet](../subnet/README.md#testnet) on 27 December 2026 with our own two miners.
 
 ## Alternatives
 
@@ -77,7 +77,7 @@ Snyk's own agent passes 90.2% of [its benchmark](https://arxiv.org/pdf/2610.1737
 
 | Step | Done when |
 |---|---|
-| **By 19 January 2027** | The new reward round runs on testnet, at least one outside miner takes part, and we have talked to 5 maintainers or security leads |
+| **By 19 January 2027** | The new reward round runs on testnet (done on 27 December 2026), at least one outside miner takes part, and we have talked to 5 maintainers or security leads |
 | **Prove demand** | 3 patches merged by their maintainers, and 1 company agrees to sponsor a task |
 | **Prove competition** | 5 outside miners and 2 outside validators. On the same tasks, their best patches beat those of one strong AI model |
 | **Mainnet** | Both proofs hold, and fresh tasks arrive fast enough that none is used twice |

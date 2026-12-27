@@ -1,6 +1,6 @@
 # Reward design
 
-**The project owner accepted the seven choices below on 24 Dec 2026, and changed number 5 on 25 Dec 2026.** A round with these rules [runs on a private local chain](../subnet/README.md), not on testnet yet.
+**The project owner accepted the seven choices below on 24 Dec 2026, and changed number 5 on 25 Dec 2026.** A round with these rules runs on a [private local chain](../subnet/README.md) and ran on [testnet](../subnet/README.md#testnet) on 27 Dec 2026.
 
 ## The problem to solve
 A miner earns the most by doing the least work that still gets paid. Our tests show three gaps that a reward rule must handle:

@@ -31,11 +31,12 @@ services:
     volumes: ["${LOCKMEND_WALLETS:-~/.bittensor}:/root/.bittensor"]
   honest:
     <<: *miner
-    command: python subnet/miner.py honest fnm=checker/examples/honest.diff rust-analyzer=checker/examples/tasks/rust-analyzer.diff rustscan=checker/examples/tasks/rustscan.diff
+    command: python subnet/miner.py honest fnm=checker/examples/honest.diff,checker/examples/challenges/unzip.rs rust-analyzer=checker/examples/tasks/rust-analyzer.diff rustscan=checker/examples/tasks/rustscan.diff
     volumes: ["${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/honest:/root/.bittensor/wallets/lockmend/hotkeys/honest:ro", "${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/honestpub.txt:/root/.bittensor/wallets/lockmend/hotkeys/honestpub.txt:ro"]
+  # Its patch passes the checker and is smaller than the honest one, but it is broken. Only a challenge finds that.
   faker:
     <<: *miner
-    command: python subnet/miner.py faker fnm=checker/examples/fake_output.diff
+    command: python subnet/miner.py faker fnm=checker/examples/small_but_broken.diff
     volumes: ["${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/faker:/root/.bittensor/wallets/lockmend/hotkeys/faker:ro", "${LOCKMEND_WALLETS:-~/.bittensor}/wallets/lockmend/hotkeys/fakerpub.txt:/root/.bittensor/wallets/lockmend/hotkeys/fakerpub.txt:ro"]
   validator:
     <<: *subnet

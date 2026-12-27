@@ -52,14 +52,32 @@ The faker can also get `fail`. For a patch that needs review, the validator save
 - The chain container has a normal network connection, because the node crashed without one. The miners and the validator do not.
 
 ## Testnet
-**NetUID 774**, registered on 24 Dec 2026 at block 8732039. The first round, on 25 Dec 2026, used an older rule: every pass got weight 1, without seals or challenges. The new round has run only on the local chain. The validator checked one patch from each miner and sent its weights to the chain at block 8733806:
+**NetUID 774**, registered on 24 Dec 2026 at block 8732039. One validator and two miners, all ours, on our own computer.
 
-| Miner | Its patch | Verdict | Weight | Incentive on testnet |
-|---|---|---|---|---|
-| honest | [honest](../checker/examples/honest.diff) | pass | 1 | 1.00 |
-| faker | [fake_output](../checker/examples/fake_output.diff) | needs review | 0 | 0.00 |
+**Round 8749800, 27 Dec 2026,** was the first on testnet with seals and a challenge. The task was `fnm`:
 
-Testnet keeps weights hidden at first, so the incentive appeared only after a later epoch. We read it at block 8734509. The miners and the validator run on our own computer and are not always online.
+| Miner | Its patch | Size of change | Checker | After the challenge | Incentive on testnet |
+|---|---|---|---|---|---|
+| honest | [honest](../checker/examples/honest.diff) and [a test](../checker/examples/challenges/unzip.rs) | 166 | pass | still in | 1.00 |
+| faker | [small_but_broken](../checker/examples/small_but_broken.diff): can no longer unpack zip files | 153 | pass | fails honest's test | 0.00 |
+
+Without the challenge, the faker's smaller patch would have won. We wrote both patches and the test ourselves.
+
+- Both seals are in block 8749801, before the deadline at block 8749850. The validator sent its weights at block 8749943, and we read the incentive at block 8749999.
+- **Check the seals yourself.** A seal is the SHA-256 of the miner's address, a line break and the patch, so you can compute it from the files above:
+
+| Miner | Address | Seal on the chain |
+|---|---|---|
+| honest | `5EvsK59ykgPNB4ZSS2W3SPqRbuErjkLazwtbX1voNFNQuSKc` | `7c269096de932ab1e8586743c25534a21a84b0603a7cf305431ddee1624385c5` |
+| faker | `5EguwnQXacFQG1ExAkfWmVFDnJUitwigUKF7nkUkseYwhVLd` | `97432cdc4dbfdda850aceac37e76c670a2738d6465c4dfca3eea9f97c7924b42` |
+
+```
+(printf '%s\n' 5EvsK59ykgPNB4ZSS2W3SPqRbuErjkLazwtbX1voNFNQuSKc; cat checker/examples/honest.diff) | sha256sum
+```
+
+**We do not run rounds all the time.** The chain stops counting a validator that has set no weights for 5,000 blocks (about 17 hours), and then the incentive goes back to 0. That happened after our first round on 25 Dec 2026, which used an older rule without seals or challenges.
+
+A round starts every 1,800 blocks (6 hours). Miners must seal in the first 50 blocks (10 minutes).
 
 ### Set up your own
 
@@ -99,7 +117,7 @@ docker compose -f subnet/compose.testnet.yaml run --rm btcli tx burned-register 
 docker compose -f subnet/compose.testnet.yaml run --rm btcli tx burned-register --netuid 123 -H faker
 ```
 
-Set `LOCKMEND_NETUID` to the number (PowerShell: `$env:LOCKMEND_NETUID = "123"`), run one round, then stop the miners:
+Set `LOCKMEND_NETUID` to the number (PowerShell: `$env:LOCKMEND_NETUID = "123"`), run one round, then stop the miners. Start before a round begins and keep the computer awake: the validator waits for the next round, which can take 6 hours.
 
 ```
 docker compose -f subnet/compose.testnet.yaml run --rm validator
