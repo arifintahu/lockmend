@@ -13,3 +13,7 @@ We then took 11 projects that build and test in our sandbox and that automatic u
 - [Pitch and go-to-market](docs/pitch.md): why this needs a subnet, who pays, and the road to mainnet.
 - [Gate 2 build check](research/gate2/README.md): 10 projects tested before and after an automatic upgrade.
 - [Mockup](docs/mockup/index.html): open it in a browser. Its projects, miners and verdicts are samples.
+
+## Licence
+
+Lockmend's own code and documentation are under the [MIT licence](LICENSE). Patches, tests and other files taken from or written for another project (in `checker/examples/`, `research/gate2/patches/` and `research/full-run/results/`) follow that project's licence.
