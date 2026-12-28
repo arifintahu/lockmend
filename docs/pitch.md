@@ -1,10 +1,10 @@
 # Lockmend: pitch and go-to-market
 
-**AI can write a security patch in minutes. Lockmend pays for the patches that survive proof.**
+**AI can write a security patch. Lockmend pays for the patches that survive proof.**
 
 `cargo update` left a known vulnerability in 66 of 108 affected popular Rust projects (61%). Fixing the rest often means changing code, and a change can break the project without anyone noticing. On Lockmend, miners compete to submit a working patch, validators rebuild the project and re-run its original tests, and rival miners can win by proving that a better-ranked patch is broken. The result is a patch with a record that anyone can replay.
 
-Lockmend is live on Bittensor testnet as **NetUID 774**. [Demo video](https://youtu.be/rzIOs2B79FA) · [Code](https://github.com/arifintahu/lockmend)
+Lockmend is live on Bittensor testnet as **NetUID 774**. [Demo video](https://youtu.be/iTBCmYzqpHI) · [Code](https://github.com/arifintahu/lockmend)
 
 ## The problem
 

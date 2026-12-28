@@ -2,7 +2,7 @@
 
 A Bittensor subnet for tested security patches. Miners submit patches that remove known vulnerabilities from Rust projects. Validators rebuild each project and re-run its original tests before a patch counts.
 
-**Demo video (103 seconds):** https://youtu.be/rzIOs2B79FA
+**Demo and pitch video (2 minutes):** https://youtu.be/iTBCmYzqpHI
 
 **Status:** early. The [daily collector](collector/README.md), a [patch checker prototype](checker/README.md), a [task finder](finder/README.md) and a [subnet demo on a private local chain](subnet/README.md) work. The checker cannot see damage that the project's tests do not cover. The subnet is live on Bittensor **testnet as NetUID 774**, with [one validator and two miners, all ours](subnet/README.md#testnet). There is no mainnet subnet. The [reward design](docs/reward-design.md), with sealed patches and challenges, ran on testnet on 27 Dec 2026: a rival's test removed a broken patch that had passed every check.
 
